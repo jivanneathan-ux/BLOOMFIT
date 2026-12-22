@@ -53,7 +53,7 @@ begin
   insert into public.profiles (
     id, role, display_name, age, height_cm, start_weight_kg, goal_weight_kg, workplace, gym, lifestyle_note,
     primary_goal, objectives, training_days_target, calorie_target, protein_target_g, carbs_target_g, fat_target_g,
-    water_target_ml, timezone
+    water_target_ml, breakfast_budget, lunch_budget, dinner_budget, daily_budget, weekly_budget, timezone
   )
   values (
     new.id,
@@ -79,6 +79,11 @@ begin
     coalesce((v_details ->> 'carbs_target_g')::integer, 175),
     coalesce((v_details ->> 'fat_target_g')::integer, 55),
     coalesce((v_details ->> 'water_target_ml')::integer, 2000),
+    coalesce((v_details ->> 'breakfast_budget')::numeric, 17),
+    coalesce((v_details ->> 'lunch_budget')::numeric, 30),
+    coalesce((v_details ->> 'dinner_budget')::numeric, 30),
+    coalesce((v_details ->> 'daily_budget')::numeric, 77),
+    coalesce((v_details ->> 'weekly_budget')::numeric, 539),
     coalesce(nullif(v_details ->> 'timezone', ''), 'Asia/Kuala_Lumpur')
   );
 

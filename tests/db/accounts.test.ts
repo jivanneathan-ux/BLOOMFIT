@@ -18,6 +18,7 @@ const STARTER = {
   primary_goal: "Feel strong",
   objectives: ["One", "Two"],
   training_days_target: 6,
+  lunch_budget: 25.5,
 };
 
 describe("signing up", () => {
@@ -30,7 +31,7 @@ describe("signing up", () => {
   it("preloads her details, then wipes them from the invitation", async () => {
     const code = await db.invite("primary", STARTER);
     const id = await db.signUp(code.toLowerCase().replaceAll("-", " "));
-    const [profile] = await db.as(id, "select role, display_name, age, height_cm::float, start_weight_kg::float, goal_weight_kg::float, objectives, training_days_target, calorie_target, weekly_budget::float from profiles");
+    const [profile] = await db.as(id, "select role, display_name, age, height_cm::float, start_weight_kg::float, goal_weight_kg::float, objectives, training_days_target, calorie_target, lunch_budget::float, weekly_budget::float from profiles");
     expect(profile).toEqual({
       role: "primary",
       display_name: "Test Person",
@@ -41,6 +42,7 @@ describe("signing up", () => {
       objectives: ["One", "Two"],
       training_days_target: 6,
       calorie_target: 1650,
+      lunch_budget: 25.5,
       weekly_budget: 539,
     });
     const [invite] = await db.admin("select starter from private.invites where claimed_by = $1", [id]);
