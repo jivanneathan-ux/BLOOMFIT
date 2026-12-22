@@ -1,0 +1,290 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:where([data-theme="night"], [data-theme="night"] *));
+
+/* ---------------------------------------------------------------------------
+   BLOOMFIT palette
+   The eight brand colours are used exactly as specified. "Ink" shades are deeper
+   relatives of the same hues, used wherever small text needs AA contrast.
+--------------------------------------------------------------------------- */
+:root {
+  color-scheme: light;
+
+  --blush: #f8dde5;
+  --petal: #f4c7d5;
+  --rose: #d88ead;
+  --cream: #fff9f5;
+  --lavender: #e9e2f7;
+  --peach: #fce8d9;
+  --mauve: #765365;
+
+  --background: var(--cream);
+  --foreground: #553a4a;
+  --card: #ffffff;
+  --card-foreground: var(--foreground);
+  --popover: #ffffff;
+  --popover-foreground: var(--foreground);
+  --primary: var(--mauve);
+  --primary-foreground: #fff9f5;
+  --secondary: var(--blush);
+  --secondary-foreground: #643f52;
+  --muted: #fbf0ee;
+  --muted-foreground: var(--mauve);
+  --accent: var(--lavender);
+  --accent-foreground: #554069;
+  --destructive: #ad3f56;
+  --border: rgb(118 83 101 / 0.14);
+  --input: rgb(118 83 101 / 0.24);
+  --ring: #b9678b;
+
+  --rose-ink: #99466b;
+  --lavender-deep: #a48fd0;
+  --lavender-ink: #6a4f96;
+  --peach-deep: #e9a57f;
+  --peach-ink: #94522c;
+  --sage: #9bb096;
+  --sage-soft: #e6eee1;
+  --sage-ink: #4d6b4a;
+
+  --track: rgb(118 83 101 / 0.1);
+  --hero-from: #f8dde5;
+  --hero-via: #fce8d9;
+  --hero-to: #fff9f5;
+  --shadow-tint: 118 83 101;
+  --radius: 1.25rem;
+}
+
+[data-theme="night"] {
+  color-scheme: dark;
+
+  --blush: #46304a;
+  --petal: #5f3d5b;
+  --rose: #e2a0bd;
+  --cream: #211a2d;
+  --lavender: #3b3157;
+  --peach: #46363f;
+  --mauve: #cdb9d6;
+
+  --background: #211a2d;
+  --foreground: #f4ecf7;
+  --card: #2c2340;
+  --popover: #342a4a;
+  --primary: #e9b4cb;
+  --primary-foreground: #35202e;
+  --secondary: #46304a;
+  --secondary-foreground: #f6d9e5;
+  --muted: #30273f;
+  --muted-foreground: #cbbad6;
+  --accent: #3b3157;
+  --accent-foreground: #e3d9fa;
+  --destructive: #f29aac;
+  --border: rgb(233 226 247 / 0.13);
+  --input: rgb(233 226 247 / 0.24);
+  --ring: #e2a0bd;
+
+  --rose-ink: #f3bdd2;
+  --lavender-deep: #b7a4e4;
+  --lavender-ink: #d5c8f7;
+  --peach-deep: #eeb393;
+  --peach-ink: #f6cdb4;
+  --sage: #9fb99a;
+  --sage-soft: #34403f;
+  --sage-ink: #c2d8bd;
+
+  --track: rgb(233 226 247 / 0.12);
+  --hero-from: #4a3150;
+  --hero-via: #3b2f52;
+  --hero-to: #211a2d;
+  --shadow-tint: 8 4 16;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-blush: var(--blush);
+  --color-petal: var(--petal);
+  --color-rose: var(--rose);
+  --color-rose-ink: var(--rose-ink);
+  --color-cream: var(--cream);
+  --color-lavender: var(--lavender);
+  --color-lavender-deep: var(--lavender-deep);
+  --color-lavender-ink: var(--lavender-ink);
+  --color-peach: var(--peach);
+  --color-peach-deep: var(--peach-deep);
+  --color-peach-ink: var(--peach-ink);
+  --color-mauve: var(--mauve);
+  --color-sage: var(--sage);
+  --color-sage-soft: var(--sage-soft);
+  --color-sage-ink: var(--sage-ink);
+  --color-track: var(--track);
+  --color-hero-from: var(--hero-from);
+  --color-hero-via: var(--hero-via);
+  --color-hero-to: var(--hero-to);
+
+  --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-cormorant), "Iowan Old Style", Georgia, serif;
+
+  --radius-sm: 0.625rem;
+  --radius-md: 0.875rem;
+  --radius-lg: var(--radius);
+  --radius-xl: 1.5rem;
+  --radius-2xl: 1.75rem;
+  --radius-3xl: 2.25rem;
+
+  --shadow-card:
+    0 1px 2px rgb(var(--shadow-tint) / 0.05), 0 18px 36px -26px rgb(var(--shadow-tint) / 0.45);
+  --shadow-lift:
+    0 2px 6px rgb(var(--shadow-tint) / 0.08), 0 28px 56px -28px rgb(var(--shadow-tint) / 0.55);
+
+  --ease-petal: cubic-bezier(0.22, 0.9, 0.3, 1);
+
+  --animate-sway: sway 6s ease-in-out infinite;
+  --animate-shimmer: shimmer 1.8s ease-in-out infinite;
+}
+
+@keyframes sway {
+  0%,
+  100% {
+    transform: rotate(-1.6deg);
+  }
+  50% {
+    transform: rotate(1.6deg);
+  }
+}
+
+@keyframes shimmer {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes wave {
+  to {
+    transform: translateX(120px);
+  }
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+    outline-color: color-mix(in srgb, var(--ring) 55%, transparent);
+  }
+
+  html {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 5rem;
+    scroll-padding-bottom: 7rem;
+  }
+
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    min-height: 100dvh;
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  label[for],
+  summary {
+    cursor: pointer;
+  }
+
+  ::selection {
+    background: var(--petal);
+    color: var(--foreground);
+  }
+}
+
+@layer components {
+  /* Display numerals: lining figures so numbers sit on the baseline */
+  .numeral {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-variant-numeric: lining-nums;
+    letter-spacing: -0.01em;
+  }
+
+  /* A scalloped seal: twelve soft bumps around a circle */
+  .badge-seal {
+    clip-path: polygon(
+      50% 0%, 59% 5%, 69% 3%, 75% 11%, 85% 13%, 88% 23%, 96% 30%, 95% 40%, 100% 50%, 95% 60%, 96% 70%, 88% 77%,
+      85% 87%, 75% 89%, 69% 97%, 59% 95%, 50% 100%, 41% 95%, 31% 97%, 25% 89%, 15% 87%, 12% 77%, 4% 70%, 5% 60%,
+      0% 50%, 5% 40%, 4% 30%, 12% 23%, 15% 13%, 25% 11%, 31% 3%, 41% 5%
+    );
+  }
+
+  /* Painted artwork has a cream ground. Multiply melts it into any light surface. */
+  .painted {
+    mix-blend-mode: multiply;
+  }
+  [data-theme="night"] .painted {
+    mix-blend-mode: normal;
+  }
+}
+
+@utility safe-top {
+  padding-top: max(1rem, env(safe-area-inset-top));
+}
+
+@utility safe-bottom {
+  padding-bottom: max(0.625rem, env(safe-area-inset-bottom));
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
