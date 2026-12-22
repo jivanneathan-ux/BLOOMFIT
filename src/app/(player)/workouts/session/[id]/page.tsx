@@ -1,0 +1,35 @@
+import type { Metadata } from "next";
+import { Suspense } from "react";
+import { notFound } from "next/navigation";
+import type { Guide } from "@/components/workouts/exercise-guide";
+import { SessionScreen, SessionSkeleton } from "@/components/workouts/player/session-screen";
+import { requirePrimary } from "@/lib/auth/viewer";
+import { getLastPerformance, getProgramme, getSession } from "@/lib/data/workouts";
+import { guideFor } from "@/lib/exercise-library";
+import { plainName } from "@/lib/utils";
+import { uuid } from "@/lib/validation/common";
+
+export const metadata: Metadata = { title: "Workout" };
+
+export default function SessionPage({ params }: PageProps<"/workouts/session/[id]">) {
+  return (
+    <Suspense fallback={<SessionSkeleton />}>
+      <Session params={params} />
+    </Suspense>
+  );
+}
+
+async function Session({ params }: { params: PageProps<"/workouts/session/[id]">["params"] }) {
+  const { id } = await params;
+  if (!uuid.safeParse(id).success) notFound();
+  const viewer = await requirePrimary();
+  const session = await getSession(viewer, id);
+  if (!session) notFound();
+
+  const keys = session.exercises.map((exercise) => exercise.key);
+  const [last, programme] =
+    session.status === "in_progress" ? await Promise.all([getLastPerformance(viewer, keys), getProgramme(viewer)]) : [{}, []];
+  const written = new Map(programme.flatMap((day) => day.exercises).map((exercise) => [exercise.key, exercise.instructions]));
+  const guides: Record<string, Guide> = Object.fromEntries(keys.map((key) => [key, guideFor(key, written.get(key))]));
+  return <SessionScreen key={session.id} session={session} last={last} guides={guides} name={plainName(viewer.profile.display_name)} />;
+}
