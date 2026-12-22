@@ -1,0 +1,83 @@
+import type { Metadata } from "next";
+import { Suspense } from "react";
+import { BadgeWall } from "@/components/garden/badge-wall";
+import { StagePath } from "@/components/garden/stage-path";
+import { GrowthFlower } from "@/components/illustrations/flower";
+import { PageHeader } from "@/components/layout/page-header";
+import { Card, CardHeader } from "@/components/ui/card";
+import { ProgressBar } from "@/components/ui/progress";
+import { PageSkeleton } from "@/components/ui/skeleton";
+import { requirePrimary } from "@/lib/auth/viewer";
+import { getBadges, getGarden } from "@/lib/data/rewards";
+import { formatDate } from "@/lib/dates";
+import { GROWTH_SOURCES, stageInfo, stageProgress } from "@/lib/rewards";
+import { plural } from "@/lib/utils";
+
+export const metadata: Metadata = { title: "Garden" };
+
+export default function GardenPage() {
+  return (
+    <>
+      <PageHeader title="Your garden" description="A new flower grows every month." />
+      <Suspense fallback={<PageSkeleton cards={3} />}>
+        <Garden />
+      </Suspense>
+    </>
+  );
+}
+
+async function Garden() {
+  const viewer = await requirePrimary();
+  const [{ current, months }, badges] = await Promise.all([getGarden(viewer), getBadges(viewer)]);
+  const stage = stageInfo(current.stage);
+  const past = months.filter((month) => month.month < current.month && month.points > 0);
+  const toGo = current.next_at === null ? 0 : current.next_at - current.points;
+
+  return (
+    <div className="grid gap-4 lg:grid-cols-[23rem_minmax(0,1fr)] lg:items-start lg:gap-5">
+      <div className="grid gap-4 lg:gap-5">
+        <Card className="bg-linear-to-b from-hero-from via-hero-via to-card text-center">
+          <p className="text-sm font-semibold text-foreground">{formatDate(current.month, "month")}</p>
+          <GrowthFlower stage={current.stage} className="mx-auto my-3 h-60" />
+          <h2 className="text-[2rem] leading-tight">{stage.name}</h2>
+          <p className="text-sm text-muted-foreground">{stage.note}</p>
+          <ProgressBar value={stageProgress(current)} max={100} label="Progress to the next stage" className="mt-5" />
+          <p className="mt-2 text-[0.8125rem] text-muted-foreground">
+            {current.next_at === null ? `${current.points} points of care this month` : `${plural(toGo, "point")} until the next stage`}
+          </p>
+          <div className="mt-6 border-t border-border/70 pt-5">
+            <StagePath stage={current.stage} />
+          </div>
+        </Card>
+        <Card>
+          <CardHeader title="What helps it grow" description="Points only ever add up" className="mb-3" />
+          <dl className="grid gap-2 text-sm">
+            {GROWTH_SOURCES.map(({ label, points }) => (
+              <div key={label} className="flex items-baseline justify-between gap-4">
+                <dt>{label}</dt>
+                <dd className="shrink-0 text-right font-semibold text-rose-ink">{points}</dd>
+              </div>
+            ))}
+          </dl>
+        </Card>
+      </div>
+      <div className="grid gap-4 lg:gap-5">
+        {past.length > 0 ? (
+          <Card>
+            <CardHeader title="Flowers you grew" />
+            <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4">
+              {past.map((month) => (
+                <li key={month.month} className="text-center">
+                  <GrowthFlower stage={month.stage} still className="mx-auto h-24" />
+                  <span className="block text-sm font-semibold">{formatDate(month.month, "monthName")}</span>
+                  <span className="block text-xs text-muted-foreground">{plural(month.workouts, "workout")}</span>
+                </li>
+              ))}
+            </ul>
+          </Card>
+        ) : null}
+        <BadgeWall earned={badges} />
+      </div>
+    </div>
+  );
+}
