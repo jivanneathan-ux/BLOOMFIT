@@ -35,7 +35,10 @@ export function Notice({ tone = "error", children }: { tone?: "error" | "info"; 
 export function useAuthForm(action: AuthAction) {
   const [state, formAction, pending] = useActionState(action, null);
   const failed = state && !state.ok ? state : null;
-  return { state, formAction, pending, message: failed?.message, fields: failed?.fields ?? {} };
+  const fields = failed?.fields ?? {};
+  // A message that already stands next to its field is not repeated above the form.
+  const message = failed && !Object.values(fields).includes(failed.message) ? failed.message : undefined;
+  return { state, formAction, pending, message, fields };
 }
 
 export function EmailField({ error, defaultValue }: { error?: string; defaultValue?: string }) {

@@ -31,15 +31,21 @@ export function WorkoutWeek({ days, today, active }: { days: WorkoutDay[]; today
               <button
                 type="button"
                 aria-pressed={selected}
-                aria-label={`${formatDate(date, "full")}, ${done ? "done" : (plan?.title ?? "nothing planned")}`}
                 onClick={() => setChosen(date)}
                 className={cn(
                   "flex w-full flex-col items-center rounded-xl py-2 transition-colors duration-200 outline-none focus-visible:ring-4 focus-visible:ring-ring/35",
                   selected ? "bg-primary text-primary-foreground" : "hover:bg-muted",
                 )}
               >
-                <span className={cn("text-xs", !selected && "text-muted-foreground")}>{formatDate(date, "weekdayShort").slice(0, 2)}</span>
-                <span className={cn("numeral text-2xl leading-tight", date === today && !selected && "text-rose-ink")}>{formatDate(date, "dayNumber")}</span>
+                <span className="sr-only">
+                  {formatDate(date, "full")}, {done ? "done" : (plan?.title ?? "nothing planned")}
+                </span>
+                <span className={cn("text-xs", !selected && "text-muted-foreground")} aria-hidden>
+                  {formatDate(date, "weekdayShort").slice(0, 2)}
+                </span>
+                <span className={cn("numeral text-2xl leading-tight", date === today && !selected && "text-rose-ink")} aria-hidden>
+                  {formatDate(date, "dayNumber")}
+                </span>
                 <span className="mt-0.5 grid h-5 place-items-center">
                   {done ? (
                     <HabitFlower done className="size-5" />

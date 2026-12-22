@@ -12,7 +12,7 @@ export function NoteCard({ note, count }: { note: Note; count: number }) {
     >
       <Envelope className="w-16 shrink-0" />
       <span className="min-w-0 flex-1">
-        <span className="font-display block text-2xl leading-tight font-semibold">A little note for you 💌</span>
+        <span className="font-display block text-[1.35rem] leading-tight font-semibold sm:text-2xl">A little note for&nbsp;you&nbsp;💌</span>
         <span className="block text-sm text-muted-foreground">
           {count > 1 ? `${count} notes are waiting` : messageKindLabel(note.kind)}
         </span>

@@ -59,7 +59,7 @@ export function CelebrationProvider({ children }: { children: ReactNode }) {
       {shower > 0 ? <PetalShower key={shower} /> : null}
       <Dialog.Root open={Boolean(current)} onOpenChange={(open) => (open ? null : next())}>
         <Dialog.Portal>
-          <Dialog.Overlay className="fixed inset-0 z-60 bg-[#3a2432]/35 backdrop-blur-[2px] data-[state=open]:animate-in data-[state=open]:fade-in-0 dark:bg-black/55" />
+          <Dialog.Overlay className="fixed inset-0 z-60 bg-[#3a2432]/45 data-[state=open]:animate-in data-[state=open]:fade-in-0 dark:bg-black/60" />
           <Dialog.Content className="fixed top-1/2 left-1/2 z-60 w-[calc(100%-2.5rem)] max-w-sm -translate-x-1/2 -translate-y-1/2 rounded-3xl bg-popover p-7 text-center text-popover-foreground shadow-lift outline-none data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-90">
             {stage ? (
               <GrowthFlower stage={stage} className="mx-auto h-44" />

@@ -51,11 +51,11 @@ export function WaterCard({ total, goal, date, className }: { total: number; goa
         </div>
       </div>
       <div className="mt-4 flex gap-2">
-        <Button variant="outline" className="flex-1" onClick={() => add(250)} aria-label="Add 250 millilitres">
-          +250 ml
+        <Button variant="outline" className="flex-1" onClick={() => add(250)}>
+          +250 ml<span className="sr-only"> of water</span>
         </Button>
-        <Button variant="outline" className="flex-1" onClick={() => add(500)} aria-label="Add 500 millilitres">
-          +500 ml
+        <Button variant="outline" className="flex-1" onClick={() => add(500)}>
+          +500 ml<span className="sr-only"> of water</span>
         </Button>
         <Button variant="outline" size="icon" aria-label="Add another amount" onClick={() => setCustomOpen(true)}>
           <Plus className="size-5" aria-hidden />

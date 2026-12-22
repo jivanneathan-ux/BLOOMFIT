@@ -111,13 +111,15 @@ export function HabitWeek({ habits, week, today }: { habits: Habit[]; week: IsoD
                         type="button"
                         disabled={later}
                         aria-pressed={complete}
-                        aria-label={`${habit.name}, ${formatDate(day, "full")}`}
                         onClick={() => toggle(habit.id, day)}
                         className={cn(
                           "grid justify-items-center gap-0.5 rounded-xl py-1.5 outline-none focus-visible:ring-4 focus-visible:ring-ring/35 disabled:opacity-35",
                           day === today && "bg-blush/70",
                         )}
                       >
+                        <span className="sr-only">
+                          {habit.name}, {formatDate(day, "full")}
+                        </span>
                         <HabitFlower done={complete} className="size-8" />
                         <span className={cn("text-[0.6875rem]", day === today ? "font-bold" : "text-muted-foreground")} aria-hidden>
                           {formatDate(day, "weekdayShort").slice(0, 2)}

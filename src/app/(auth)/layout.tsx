@@ -13,7 +13,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
             fill
             preload
             sizes="(min-width: 1024px) 45vw, 100vw"
-            className="painted object-cover object-[50%_18%] opacity-45 lg:object-contain lg:p-14 lg:opacity-100 dark:opacity-20 lg:dark:rounded-[3rem] lg:dark:opacity-85"
+            className="mask-b-from-40% object-cover object-[50%_18%] opacity-50 lg:mask-none lg:object-contain lg:p-14 lg:opacity-100 dark:opacity-30 lg:dark:opacity-100"
           />
         </div>
       </div>

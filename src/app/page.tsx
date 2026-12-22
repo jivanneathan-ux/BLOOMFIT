@@ -14,7 +14,7 @@ export default function LandingPage() {
           fill
           preload
           sizes="(min-width: 1024px) 55vw, 100vw"
-          className="painted object-contain object-bottom p-6 pt-[max(1.5rem,env(safe-area-inset-top))] lg:p-16 dark:rounded-[3rem] dark:opacity-90"
+          className="object-contain object-bottom p-6 pt-[max(1.5rem,env(safe-area-inset-top))] lg:p-16"
         />
       </div>
       <div className="flex flex-1 flex-col px-7 pt-4 pb-[max(2rem,env(safe-area-inset-bottom))] text-center lg:max-w-xl lg:justify-center lg:px-20 lg:text-left">

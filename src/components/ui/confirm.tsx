@@ -48,7 +48,7 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
       {children}
       <AlertDialog.Root open={open} onOpenChange={(next) => (next ? null : answer(false))}>
         <AlertDialog.Portal>
-          <AlertDialog.Overlay className="fixed inset-0 z-60 bg-[#3a2432]/35 backdrop-blur-[2px] data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0 dark:bg-black/55" />
+          <AlertDialog.Overlay className="fixed inset-0 z-60 bg-[#3a2432]/45 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0 dark:bg-black/60" />
           <AlertDialog.Content className="fixed top-1/2 left-1/2 z-60 w-[calc(100%-2.5rem)] max-w-sm -translate-x-1/2 -translate-y-1/2 rounded-3xl bg-popover p-6 text-center text-popover-foreground shadow-lift outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95">
             <AlertDialog.Title className="text-2xl leading-tight">{options?.title}</AlertDialog.Title>
             <AlertDialog.Description className="mt-2 text-sm text-muted-foreground">

@@ -47,12 +47,12 @@ export function ReminderList({ reminders: saved }: { reminders: Reminder[] }) {
                 <button
                   type="button"
                   onClick={() => setEditing((current) => ({ open: true, reminder, run: current.run + 1 }))}
-                  aria-label={`Change the times for ${label.toLowerCase()}`}
                   className="flex min-h-14 min-w-0 flex-1 items-center gap-2 rounded-xl text-left outline-none focus-visible:ring-4 focus-visible:ring-ring/35"
                 >
                   <span className="min-w-0 flex-1">
                     <span className="block font-semibold">{label}</span>
                     <span className="block text-[0.8125rem] text-muted-foreground">{when}</span>
+                    <span className="sr-only">. Change the times</span>
                   </span>
                   <ChevronRight className="size-4.5 shrink-0 text-muted-foreground" aria-hidden />
                 </button>
@@ -125,10 +125,10 @@ function ReminderForm({ reminder, onSave }: { reminder: Reminder; onSave: (next:
             <ToggleGroup.Item
               key={value}
               value={value}
-              aria-label={name}
               className="grid aspect-square place-items-center rounded-full bg-muted text-[0.8125rem] font-semibold text-muted-foreground transition-colors outline-none focus-visible:ring-4 focus-visible:ring-ring/35 data-[state=on]:bg-primary data-[state=on]:text-primary-foreground"
             >
-              {label}
+              <span className="sr-only">{name}</span>
+              <span aria-hidden>{label}</span>
             </ToggleGroup.Item>
           ))}
         </ToggleGroup.Root>

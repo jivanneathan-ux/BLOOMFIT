@@ -254,13 +254,6 @@
     );
   }
 
-  /* Painted artwork has a cream ground. Multiply melts it into any light surface. */
-  .painted {
-    mix-blend-mode: multiply;
-  }
-  [data-theme="night"] .painted {
-    mix-blend-mode: normal;
-  }
 }
 
 @utility safe-top {

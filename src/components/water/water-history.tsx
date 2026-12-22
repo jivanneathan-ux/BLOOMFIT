@@ -21,7 +21,6 @@ export function WaterHistory({ days, goal, today, chosen }: { days: { day: IsoDa
               href={day === today ? "/water" : `/water?date=${day}`}
               scroll={false}
               aria-current={day === chosen ? "date" : undefined}
-              aria-label={`${formatDate(day, "full")}, ${wholeNumber(water_ml)} millilitres`}
               className="flex h-full flex-col items-center gap-1.5 rounded-lg outline-none focus-visible:ring-4 focus-visible:ring-ring/35"
             >
               <span className={cn("flex w-full flex-1 items-end overflow-hidden rounded-full bg-lavender/70", day === chosen && "ring-2 ring-lavender-deep ring-offset-2 ring-offset-card")}>
@@ -30,7 +29,12 @@ export function WaterHistory({ days, goal, today, chosen }: { days: { day: IsoDa
                   style={{ height: `${percent(water_ml, goal)}%` }}
                 />
               </span>
-              <span className={cn("text-[0.6875rem]", day === today ? "font-bold" : "text-muted-foreground")}>{formatDate(day, "dayNumber")}</span>
+              <span className="sr-only">
+                {formatDate(day, "full")}, {wholeNumber(water_ml)} millilitres
+              </span>
+              <span className={cn("text-[0.6875rem]", day === today ? "font-bold" : "text-muted-foreground")} aria-hidden>
+                {formatDate(day, "dayNumber")}
+              </span>
             </Link>
           </li>
         ))}

@@ -56,14 +56,14 @@ export function PlanEditor({ days, initialDay }: { days: ProgrammeDay[]; initial
               key={name}
               type="button"
               aria-pressed={selected}
-              aria-label={name}
               onClick={() => setWeekday(index + 1)}
               className={cn(
                 "h-12 rounded-xl text-sm font-semibold transition-colors duration-200 outline-none focus-visible:ring-4 focus-visible:ring-ring/35",
                 selected ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted",
               )}
             >
-              {name.slice(0, 2)}
+              <span className="sr-only">{name}</span>
+              <span aria-hidden>{name.slice(0, 2)}</span>
             </button>
           );
         })}

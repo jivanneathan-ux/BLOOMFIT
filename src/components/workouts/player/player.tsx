@@ -285,7 +285,7 @@ export function Player({
       counts.done === 0 ||
       (await confirm({
         title: "Discard this workout?",
-        description: `The ${plural(counts.done, "set")} you ticked will be removed. Your plan stays as it is.`,
+        description: `${counts.done === 1 ? "The set" : `The ${counts.done} sets`} you ticked will be removed. Your plan stays as it is.`,
         confirmLabel: "Discard",
         cancelLabel: "Keep going",
         danger: true,
