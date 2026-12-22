@@ -18,7 +18,8 @@ test("signing in, staying signed in after a reload, and signing out", async ({ p
   await page.reload();
   await expect(main(page).getByRole("heading", { level: 1, name: "Workouts" })).toBeVisible();
 
-  await page.goto("/profile");
+  const answer = await page.goto("/profile");
+  expect(answer?.headers()["cache-control"]).toContain("no-store");
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page).toHaveURL(/\/login$/);
   await page.goBack();

@@ -58,5 +58,7 @@ export async function updateSession(request: NextRequest) {
   }
   if (signedIn && GUEST_ONLY_PATHS.includes(pathname)) return redirectTo("/home");
 
+  // No copy of a private page may stay behind, or the back button would show it after signing out.
+  if (!isPublic(pathname)) response.headers.set("cache-control", "private, no-store");
   return response;
 }

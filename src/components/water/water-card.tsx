@@ -46,7 +46,7 @@ export function WaterCard({ total, goal, date, className }: { total: number; goa
             <span className="text-sm text-muted-foreground"> of {wholeNumber(goal)} ml</span>
           </p>
           <p className="mt-1 text-[0.8125rem] text-muted-foreground">
-            {share >= 100 ? "Fresh as dew. Well done!" : share >= 50 ? "More than halfway there." : "One sip at a time."}
+            {share >= 100 ? "Fresh as dew. Well done!" : share > 50 ? "More than halfway there." : share === 50 ? "Halfway there." : "One sip at a time."}
           </p>
         </div>
       </div>
