@@ -106,6 +106,20 @@ test("saved foods can be added, favourited, edited and deleted", async ({ page }
   await expect(main(page).getByText("Nasi lemak")).toBeHidden();
 });
 
+// It stays in the diary, so 7-screens can check that it fits everywhere.
+test("a very long name is welcome too", async ({ page }) => {
+  const name = "Slow-cooked chicken and pumpkin porridge with extra ginger and spring onion";
+  await page.goto("/nutrition");
+  await page.getByRole("button", { name: "Add to dinner" }).click();
+  await sheet(page).getByRole("button", { name: "Something new" }).click();
+  await sheet(page).getByLabel("What did you have?").fill(name);
+  await sheet(page).getByLabel("Calories").fill("430");
+  await sheet(page).getByRole("button", { name: "Add to dinner" }).click();
+  await toast(page, "Added to dinner");
+  await closeCelebrations(page);
+  await expect(main(page).getByRole("button", { name: new RegExp(name) })).toBeVisible();
+});
+
 test("the meal plan can be changed, stays in budget and reaches the diary", async ({ page }) => {
   await page.goto("/meals");
   const plan = main(page);

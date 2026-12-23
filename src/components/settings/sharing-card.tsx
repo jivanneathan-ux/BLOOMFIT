@@ -64,7 +64,7 @@ export function SharingCard({ connection }: { connection: Connection | null }) {
           />
         ))}
       </div>
-      <Button variant="ghost" size="sm" className="mt-2 -ml-3 text-destructive" pending={pending} onClick={() => void disconnect()}>
+      <Button variant="ghost" size="sm" className="mt-2 -ml-3 h-auto min-h-10 max-w-full py-1.5 text-left whitespace-normal text-destructive" pending={pending} onClick={() => void disconnect()}>
         Disconnect from {name}
       </Button>
     </Card>

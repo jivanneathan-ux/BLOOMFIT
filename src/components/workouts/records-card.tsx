@@ -33,7 +33,7 @@ export function RecordsCard({ records, limit }: { records: PersonalRecord[]; lim
             >
               <ExerciseFigure exerciseKey={record.exercise_key} name={record.exercise_name} animate={false} className="aspect-square size-12 shrink-0 rounded-xl" />
               <span className="min-w-0 flex-1">
-                <span className="block truncate font-semibold">{record.exercise_name}</span>
+                <span className="block leading-snug font-semibold">{record.exercise_name}</span>
                 <span className="block text-[0.8125rem] text-muted-foreground">{formatDate(record.achieved_on, "medium")}</span>
               </span>
               <Best record={record} />

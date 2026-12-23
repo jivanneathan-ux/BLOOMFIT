@@ -36,9 +36,9 @@ export function Hero({ viewer, avatarUrl, growth }: { viewer: Viewer; avatarUrl:
         <Link
           href="/garden"
           aria-label={`Your garden: ${stage.name}, ${stageProgress(growth)}% of the way to the next stage`}
-          className="-mr-8 -mb-1.5 -ml-8 shrink-0 rounded-3xl outline-none focus-visible:ring-4 focus-visible:ring-ring/35 lg:mr-6 lg:-mb-1"
+          className="-mr-4 -mb-1.5 -ml-12 shrink-0 rounded-3xl outline-none focus-visible:ring-4 focus-visible:ring-ring/35 focus-visible:ring-inset lg:mr-6 lg:-mb-1 lg:-ml-8"
         >
-          <GrowthFlower stage={growth.stage} className="h-40 lg:h-52" />
+          <GrowthFlower stage={growth.stage} className="h-40 translate-x-4 lg:h-52 lg:translate-x-0" />
         </Link>
       </div>
     </header>

@@ -96,16 +96,16 @@ export function FoodsManager({ foods }: { foods: Food[] }) {
                   <button
                     type="button"
                     onClick={() => open(food)}
-                    className="block max-w-full truncate rounded-md text-left font-semibold outline-none after:absolute after:inset-0 after:rounded-2xl focus-visible:after:ring-4 focus-visible:after:ring-ring/35"
+                    className="line-clamp-2 max-w-full rounded-md text-left leading-snug font-semibold outline-none after:absolute after:inset-0 after:rounded-2xl focus-visible:after:ring-4 focus-visible:after:ring-ring/35"
                   >
                     {food.name}
                   </button>
-                  <p className="truncate text-[0.8125rem] text-muted-foreground">
+                  <p className="line-clamp-2 text-[0.8125rem] leading-snug text-muted-foreground">
                     {food.category}, {food.serving_label}
                   </p>
-                  <p className="mt-0.5 truncate text-[0.8125rem]">
+                  <p className="mt-1 text-[0.8125rem] leading-snug">
                     {food.is_approximate ? "About " : ""}
-                    {wholeNumber(food.calories)} kcal, {wholeNumber(food.protein_g)} g protein
+                    {wholeNumber(food.calories)} kcal, P {wholeNumber(food.protein_g)}
                     {food.price_rm !== null ? `, ${formatRinggit(food.price_rm)}` : ""}
                   </p>
                 </div>

@@ -36,12 +36,12 @@ export function MealsCard({ entries, planned, today, className }: { entries: Dia
                 <p className="text-[0.8125rem] font-semibold text-rose-ink">{MEAL_LABELS[slot]}</p>
                 {eaten.length > 0 ? (
                   <>
-                    <p className="truncate font-semibold">{eaten.map((entry) => entry.name).join(", ")}</p>
+                    <p className="line-clamp-2 leading-snug font-semibold">{eaten.map((entry) => entry.name).join(", ")}</p>
                     <p className="text-[0.8125rem] text-muted-foreground">{wholeNumber(calories)} kcal logged</p>
                   </>
                 ) : plan ? (
                   <>
-                    <p className="truncate font-semibold">{plan.name}</p>
+                    <p className="line-clamp-2 leading-snug font-semibold">{plan.name}</p>
                     <p className="text-[0.8125rem] text-muted-foreground">Planned, about {wholeNumber(plan.calories)} kcal</p>
                   </>
                 ) : (

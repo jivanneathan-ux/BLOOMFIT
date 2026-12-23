@@ -49,7 +49,7 @@ export function WorkoutCard({ day, active, className }: { day: WorkoutDay | unde
             </li>
           </ul>
         )}
-        <div className="mt-4 flex gap-2">
+        <div className="mt-4 flex flex-wrap gap-2">
           {active ? (
             <Button asChild className="flex-1">
               <Link href={`/workouts/session/${active.id}`}>
@@ -65,7 +65,7 @@ export function WorkoutCard({ day, active, className }: { day: WorkoutDay | unde
           ) : plan && exercises.length > 0 ? (
             <StartWorkoutButton planId={plan.id} title={plan.title} className="flex-1" label={resting ? "Start gently" : "Start workout"} />
           ) : null}
-          <Button asChild variant="outline" className={plan && exercises.length === 0 ? "flex-1" : undefined}>
+          <Button asChild variant="outline" className={cn("grow", exercises.length > 0 && "min-[360px]:grow-0")}>
             <Link href="/workouts">See the week</Link>
           </Button>
         </div>

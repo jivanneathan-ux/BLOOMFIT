@@ -56,13 +56,18 @@ export const readAccounts = () => JSON.parse(readFileSync(`${FOLDER}/accounts.js
 const HARMLESS = /Failed to load resource|Connecting to 'blob:/;
 
 /** Fails a test when the page reports an error, so nothing breaks quietly. */
-export const test = base.extend<{ watch: void }>({
+export const test = base.extend<{ provoked: RegExp | null; watch: void }>({
+  /** An error the test causes on purpose. */
+  provoked: [null, { option: true }],
   watch: [
-    async ({ page }, use) => {
+    async ({ page, provoked }, use) => {
       const problems: string[] = [];
-      page.on("pageerror", (error) => problems.push(error.message));
+      const note = (text: string) => {
+        if (!HARMLESS.test(text) && !provoked?.test(text)) problems.push(text);
+      };
+      page.on("pageerror", (error) => note(error.message));
       page.on("console", (message) => {
-        if (message.type() === "error" && !HARMLESS.test(message.text())) problems.push(message.text());
+        if (message.type() === "error") note(message.text());
       });
       await use();
       expect(problems, "errors reported by the browser").toEqual([]);
@@ -76,6 +81,29 @@ export { expect };
 export const main = (page: Page): Locator => page.locator("main:visible");
 export const sheet = (page: Page): Locator => page.getByRole("dialog");
 export const toast = (page: Page, text: string | RegExp) => expect(page.locator("[data-sonner-toast]").filter({ hasText: text }).first()).toBeVisible();
+
+/**
+ * Everything that leaves the screen, or the card it sits in, sideways. Both cut it off, so
+ * the width of the page alone would not show it. Rows that are meant to be swiped are left out.
+ */
+export const outsideTheScreen = (page: Page) =>
+  page.evaluate(() => {
+    const cutOff = (element: Element) => {
+      const { left, right, width, height } = element.getBoundingClientRect();
+      if (width < 2 || height < 2) return false;
+      for (let parent = element.parentElement; parent; parent = parent.parentElement) {
+        const { overflowX } = getComputedStyle(parent);
+        if (overflowX === "auto" || overflowX === "scroll") return false;
+        const box = parent === document.body ? { left: 0, right: document.documentElement.clientWidth } : parent.getBoundingClientRect();
+        if ((overflowX !== "visible" || parent === document.body) && (left < box.left - 1 || right > box.right + 1)) return true;
+      }
+      return false;
+    };
+    return [...document.body.querySelectorAll("*")]
+      .filter((element) => !element.closest("svg, [aria-hidden=true], .sr-only") && element.checkVisibility() && cutOff(element))
+      .slice(0, 5)
+      .map((element) => `${element.tagName.toLowerCase()} "${(element.textContent ?? "").trim().slice(0, 40)}"`);
+  });
 
 /** New badges open a small celebration. It is closed so a test can go on. */
 export async function closeCelebrations(page: Page) {

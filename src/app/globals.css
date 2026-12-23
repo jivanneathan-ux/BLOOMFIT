@@ -207,6 +207,7 @@
     line-height: 1.55;
     min-height: 100dvh;
     overflow-x: clip;
+    overflow-wrap: break-word;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
@@ -233,6 +234,12 @@
   ::selection {
     background: var(--petal);
     color: var(--foreground);
+  }
+
+  /* One column by default, never wider than its parent. Long names are shortened instead of
+     pushing the page past the edge of the phone. Any grid-cols class replaces this. */
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

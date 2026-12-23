@@ -32,12 +32,12 @@ export function FoodRow({ food, onPick, showPrice }: { food: Food; onPick: () =>
       <MealArt imageKey={food.image_key} className="size-14" sizes="56px" />
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-1.5 font-semibold">
-          <span className="truncate">{food.name}</span>
+          <span className="line-clamp-2 leading-snug">{food.name}</span>
           {food.is_favourite ? <Heart className="size-3.5 shrink-0 fill-rose text-rose" aria-label="Favourite" /> : null}
         </span>
-        <span className="block truncate text-[0.8125rem] text-muted-foreground">
+        <span className="block text-[0.8125rem] leading-snug text-muted-foreground">
           {food.is_approximate ? "About " : ""}
-          {wholeNumber(food.calories)} kcal, {wholeNumber(food.protein_g)} g protein
+          {wholeNumber(food.calories)} kcal, P {wholeNumber(food.protein_g)}
           {showPrice && food.price_rm !== null ? `, ${formatRinggit(food.price_rm)}` : ""}
         </span>
       </span>

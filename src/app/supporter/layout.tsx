@@ -9,7 +9,7 @@ export default function SupporterLayout({ children }: { children: React.ReactNod
       <header className="safe-top mx-auto flex max-w-4xl items-center px-4 pb-2 sm:px-6">
         <Logo />
       </header>
-      <main id="content" className="mx-auto max-w-4xl px-4 pb-16 sm:px-6">
+      <main id="content" className="mx-auto w-full max-w-4xl min-w-0 overflow-x-clip px-4 pb-16 sm:px-6">
         {children}
       </main>
       <Suspense fallback={null}>

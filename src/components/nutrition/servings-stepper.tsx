@@ -14,7 +14,7 @@ export function ServingsStepper({ value, onChange, label, error }: { value: stri
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
           <Label htmlFor="servings">Servings</Label>
-          <p className="truncate text-[0.8125rem] text-muted-foreground">{label}</p>
+          <p className="line-clamp-2 text-[0.8125rem] leading-snug text-muted-foreground">{label}</p>
         </div>
         <div className="flex items-center gap-2">
           <Button variant="soft" size="icon" aria-label="Fewer servings" onClick={() => step(amount > 1 ? -0.5 : -0.25)}>

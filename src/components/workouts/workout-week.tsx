@@ -113,7 +113,7 @@ function DayPanel({ day, today, active }: { day: WorkoutDay; today: IsoDate; act
           >
             <Check className="size-5 shrink-0" aria-hidden />
             <span className="min-w-0 flex-1">
-              <span className="block truncate font-semibold">{session.title}</span>
+              <span className="line-clamp-2 leading-snug font-semibold">{session.title}</span>
               <span className="block text-[0.8125rem]">
                 Done{session.duration_seconds ? ` in ${formatDuration(Math.max(60, Math.round(session.duration_seconds / 60) * 60))}` : ""}
               </span>
@@ -124,7 +124,7 @@ function DayPanel({ day, today, active }: { day: WorkoutDay; today: IsoDate; act
 
         <div className="mt-4 flex gap-2">
           {active ? (
-            <Button asChild size="lg" className="flex-1">
+            <Button asChild size="lg" className="h-auto min-h-13 flex-1 shrink py-3 text-center leading-snug whitespace-normal">
               <Link href={`/workouts/session/${active.id}`}>
                 Continue {active.title} <ArrowRight aria-hidden />
               </Link>

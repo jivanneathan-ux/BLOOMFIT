@@ -40,7 +40,7 @@ export function TargetsCard({ targets }: { targets: Targets }) {
             <dt className="text-[0.8125rem] text-muted-foreground">{label}</dt>
             <dd>
               <span className="numeral text-[1.7rem] leading-tight">{wholeNumber(targets[key])}</span>
-              <span className="ml-1 text-sm text-muted-foreground">{unit}</span>
+              <span className="text-sm text-muted-foreground"> {unit}</span>
             </dd>
           </div>
         ))}

@@ -13,7 +13,7 @@ export function Stat({ value, unit, label }: { value: string; unit?: string; lab
       <dt className="text-[0.8125rem] text-muted-foreground">{label}</dt>
       <dd>
         <span className="numeral text-[2rem] leading-tight">{value}</span>
-        {unit ? <span className="ml-1 text-sm text-muted-foreground">{unit}</span> : null}
+        {unit ? <span className="text-sm text-muted-foreground"> {unit}</span> : null}
       </dd>
     </div>
   );

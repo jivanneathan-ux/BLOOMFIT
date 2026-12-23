@@ -49,7 +49,7 @@ export function SupporterSettings({ name: saved, partner }: { name: string; part
         </Button>
       </form>
       {partner ? (
-        <Button variant="ghost" size="sm" className="mt-4 -ml-3 text-destructive" onClick={() => void disconnect()}>
+        <Button variant="ghost" size="sm" className="mt-4 -ml-3 h-auto min-h-10 max-w-full py-1.5 text-left whitespace-normal text-destructive" onClick={() => void disconnect()}>
           Disconnect from {partner}
         </Button>
       ) : null}

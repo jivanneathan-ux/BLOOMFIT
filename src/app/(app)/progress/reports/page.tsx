@@ -129,7 +129,7 @@ async function Report({ searchParams }: { searchParams: PageProps<"/progress/rep
                       <span className="font-semibold">
                         {compactNumber(value!)} {METRIC_INFO[metric].unit}
                       </span>
-                      {change !== null ? <span className="ml-2 text-[0.8125rem] text-muted-foreground">{signed(change, METRIC_INFO[metric].unit)}</span> : null}
+                      {change !== null ? <span className="ml-1 text-[0.8125rem] text-muted-foreground"> {signed(change, METRIC_INFO[metric].unit)}</span> : null}
                     </dd>
                   </div>
                 ))}

@@ -158,6 +158,7 @@ export function MealPlanner({
                       key={meal.id}
                       meal={meal}
                       today={today}
+                      eager={slot === "breakfast" || slot === "lunch"}
                       onFavourite={() => favourite(meal)}
                       onReplace={() => show({ mode: "pick", slot, replace: meal })}
                       onEdit={() => show({ mode: "edit", slot, meal })}
@@ -226,12 +227,15 @@ export function MealPlanner({
 function MealCard({
   meal,
   today,
+  eager,
   onFavourite,
   onReplace,
   onEdit,
 }: {
   meal: PlannedMeal;
   today: IsoDate;
+  /** On screen as soon as the page opens. */
+  eager: boolean;
   onFavourite: () => void;
   onReplace: () => void;
   onEdit: () => void;
@@ -254,10 +258,10 @@ function MealCard({
   return (
     <Card className="p-3 sm:p-3">
       <div className="flex gap-4">
-        <MealArt imageKey={meal.image_key} className="size-26 rounded-xl sm:size-28" sizes="112px" />
+        <MealArt imageKey={meal.image_key} className="size-26 rounded-xl sm:size-28" sizes="112px" eager={eager} />
         <div className="min-w-0 flex-1 py-0.5">
           <div className="flex items-start justify-between gap-1">
-            <p className="leading-snug font-semibold">{meal.name}</p>
+            <p className="min-w-0 leading-snug font-semibold">{meal.name}</p>
             <Button variant="ghost" size="icon" className="-mt-2 -mr-1.5" aria-pressed={meal.is_favourite} aria-label={`Favourite ${meal.name}`} onClick={onFavourite}>
               <Heart className={cn("size-5 text-rose", meal.is_favourite && "fill-rose")} aria-hidden />
             </Button>

@@ -47,7 +47,7 @@ export function TrendCard({ measurements, goalWeight, note, today }: { measureme
           </h2>
           <p>
             <span className="numeral text-[2.8rem] leading-none">{latest ? compactNumber(metric === "weight_kg" ? round(latest.trend, 1) : latest.value) : "–"}</span>
-            <span className="ml-1 text-muted-foreground">{unit}</span>
+            <span className="text-muted-foreground"> {unit}</span>
           </p>
         </div>
         {month !== null ? (

@@ -74,7 +74,7 @@ async function History({ searchParams }: { searchParams: PageProps<"/workouts/hi
                     >
                       <HabitFlower done className="size-9 shrink-0" />
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate font-semibold">{session.title}</span>
+                        <span className="line-clamp-2 leading-snug font-semibold">{session.title}</span>
                         <span className="block text-[0.8125rem] text-muted-foreground">
                           {formatDate(session.performed_on, "medium")}, {plural(session.sets, "set")}
                           {session.duration_seconds ? `, ${formatDuration(Math.max(60, Math.round(session.duration_seconds / 60) * 60))}` : ""}

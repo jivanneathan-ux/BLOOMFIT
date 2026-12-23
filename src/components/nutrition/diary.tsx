@@ -54,7 +54,7 @@ export function Diary({
           return (
             <Card key={slot} className="content-start">
               <header className="mb-2 flex items-center justify-between gap-3">
-                <div>
+                <div className="min-w-0">
                   <h2 className="text-[1.45rem] leading-tight">{MEAL_LABELS[slot]}</h2>
                   {eaten.length > 0 ? (
                     <p className="text-[0.8125rem] text-muted-foreground">
@@ -76,8 +76,8 @@ export function Diary({
                     >
                       <MealArt imageKey={entry.image_key} className="size-14" sizes="56px" />
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate font-semibold">{entry.name}</span>
-                        <span className="block truncate text-[0.8125rem] text-muted-foreground">
+                        <span className="line-clamp-2 leading-snug font-semibold">{entry.name}</span>
+                        <span className="block text-[0.8125rem] leading-snug text-muted-foreground">
                           {entry.servings === 1 ? entry.serving_label : `${compactNumber(entry.servings, 2)} × ${entry.serving_label}`}
                           {entry.is_approximate ? ", estimated" : ""}
                         </span>
@@ -95,7 +95,7 @@ export function Diary({
                       <li key={meal.id} className="flex items-center gap-3 p-1.5">
                         <MealArt imageKey={meal.image_key} className="size-14" sizes="56px" />
                         <span className="min-w-0 flex-1">
-                          <span className="block truncate font-semibold">{meal.name}</span>
+                          <span className="line-clamp-2 leading-snug font-semibold">{meal.name}</span>
                           <span className="block text-[0.8125rem] text-muted-foreground">
                             Planned, about {wholeNumber(meal.calories)} kcal
                           </span>
@@ -176,7 +176,7 @@ function PlannedChoices({ meals, slot, date, onDone }: { meals: PlannedMeal[]; s
             >
               <MealArt imageKey={meal.image_key} className="size-14" sizes="56px" />
               <span className="min-w-0 flex-1">
-                <span className="block truncate font-semibold">{meal.name}</span>
+                <span className="line-clamp-2 leading-snug font-semibold">{meal.name}</span>
                 <span className="block text-[0.8125rem] text-muted-foreground">
                   {MEAL_LABELS[meal.meal_type]}, about {wholeNumber(meal.calories)} kcal
                 </span>

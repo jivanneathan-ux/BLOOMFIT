@@ -66,10 +66,10 @@ export function WaterDay({ drinks: saved, goal, date, isToday }: { drinks: Drink
                 : "Every sip helped."}
         </p>
         <div className="mx-auto mt-5 flex max-w-sm gap-2">
-          <Button size="lg" className="flex-1" onClick={() => add(250)}>
+          <Button size="lg" className="flex-1 px-3" onClick={() => add(250)}>
             +250 ml<span className="sr-only"> of water</span>
           </Button>
-          <Button size="lg" className="flex-1" onClick={() => add(500)}>
+          <Button size="lg" className="flex-1 px-3" onClick={() => add(500)}>
             +500 ml<span className="sr-only"> of water</span>
           </Button>
           <Button variant="outline" size="icon" className="size-13" aria-label="Add another amount" onClick={() => setCustomOpen(true)}>

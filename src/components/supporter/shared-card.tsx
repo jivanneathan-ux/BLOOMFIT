@@ -44,7 +44,7 @@ export function SharedCard({ summary }: { summary: SharedSummary }) {
               <dt className="text-[0.8125rem] text-muted-foreground">{label}</dt>
               <dd>
                 <span className="numeral text-[2rem] leading-tight">{value}</span>
-                {note ? <span className="ml-1 text-sm text-muted-foreground">{note}</span> : null}
+                {note ? <span className="text-sm text-muted-foreground"> {note}</span> : null}
               </dd>
             </div>
           ))}
