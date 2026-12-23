@@ -9,7 +9,7 @@ const SHOWN = 6;
 const periodLabel = ({ period, period_start }: Pick<EarnedBadge, "period" | "period_start">) =>
   period === "week"
     ? formatRange(period_start, addDays(period_start, 6))
-    : formatDate(period_start, period === "month" ? "month" : "long");
+    : formatDate(period_start, period === "month" ? "month" : "shortYear");
 
 export function BadgeWall({ earned }: { earned: EarnedBadge[] }) {
   const groups = new Map<string, EarnedBadge[]>();

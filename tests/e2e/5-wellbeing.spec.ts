@@ -77,4 +77,6 @@ test("the garden grew and kept the badges", async ({ page }) => {
   await expect(garden.getByRole("heading", { name: "Small sprout" }).first()).toBeVisible();
   await expect(garden.getByText("The first one")).toBeVisible();
   await expect(garden.getByText("First petal")).toBeVisible();
+  // Badges that are earned only once are stored under a placeholder date. She sees the real one.
+  await expect(garden.getByText(/\b2000\b/)).toHaveCount(0);
 });
