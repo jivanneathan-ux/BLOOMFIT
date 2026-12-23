@@ -28,8 +28,20 @@ Supabase's built-in sender only delivers to members of your Supabase organisatio
   where email = 'her@email.com';
   ```
 
-To send real emails, add an SMTP server under _Authentication > Emails > SMTP Settings_. Resend and Brevo have
-free plans. Then switch _Confirm email_ back on.
+To send real emails:
+
+1. Add an SMTP server under _Authentication > Emails > SMTP Settings_. Resend and Brevo have free plans.
+2. Under _Authentication > Emails > Templates_, replace the address of the link in these two:
+
+   | Template        | Address                                                                 |
+   | --------------- | ----------------------------------------------------------------------- |
+   | Confirm sign up | `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email`    |
+   | Reset password  | `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery` |
+
+   The original links only work in the browser that asked for them. On an iPhone that is often not the case:
+   links open in Safari, and an app on the home screen keeps its own sign-in.
+
+3. Switch _Confirm email_ back on.
 
 ## 2. Vercel
 

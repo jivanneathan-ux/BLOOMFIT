@@ -25,7 +25,7 @@ run a schedule once a day. Run this once in the Supabase SQL editor, with your o
 
 ```sql
 create extension if not exists pg_cron;
-create extension if not exists pg_net;
+create extension if not exists pg_net with schema extensions;
 
 select vault.create_secret('https://your-app.vercel.app/api/reminders', 'bloomfit_reminders_url');
 select vault.create_secret('the same value as CRON_SECRET', 'bloomfit_cron_secret');
