@@ -2,6 +2,7 @@
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { isAuthRetryableFetchError } from "@supabase/supabase-js";
 import { safeNextPath } from "@/lib/auth/paths";
 import { requireViewer } from "@/lib/auth/viewer";
 import { isSupabaseConfigured } from "@/lib/env";
@@ -19,6 +20,7 @@ import type { ActionResult } from "./result";
 import { done, failure, invalid, success } from "./support";
 
 const NOT_CONFIGURED = "BLOOMFIT isn't connected to its database yet. See the setup guide.";
+const OUT_OF_REACH = "We couldn't reach the sign-in service just now. Please try again in a moment.";
 const text = (form: FormData, name: string) => {
   const value = form.get(name);
   return typeof value === "string" ? value : "";
@@ -39,7 +41,7 @@ export async function signIn(_: FormState, form: FormData): Promise<FormState> {
     if (error.status === 429) return failure("That's a lot of tries. Take a short break and try again.");
     if (error.status === 400 || error.code === "invalid_credentials")
       return failure("That email and password don't match. Please try again.");
-    return failure("We couldn't sign you in just now. Please try again in a moment.");
+    return failure(OUT_OF_REACH);
   }
   redirect(safeNextPath(form.get("next")));
 }
@@ -117,13 +119,15 @@ export async function resetPassword(_: FormState, form: FormData): Promise<FormS
   if (!parsed.success) return invalid(parsed.error);
 
   const supabase = await createClient();
-  const { data } = await supabase.auth.getClaims();
+  const { data, error: unknown } = await supabase.auth.getClaims();
+  if (isAuthRetryableFetchError(unknown)) return failure(OUT_OF_REACH);
   if (!cameFromEmailLink(data?.claims?.amr))
     return failure("This reset link has expired. Please ask for a new one.");
   const { error } = await supabase.auth.updateUser({ password: parsed.data.password });
   if (error) {
     if (error.code === "same_password") return failure("That's already your password. Choose a new one.");
     if (error.code === "weak_password") return failure("Please choose a stronger password.");
+    if (isAuthRetryableFetchError(error)) return failure(OUT_OF_REACH);
     return failure("We couldn't change your password. Please ask for a new link.");
   }
   redirect("/home");
@@ -158,6 +162,7 @@ export async function changePassword(_: FormState, form: FormData): Promise<Form
     email: viewer.email,
     password: parsed.data.current,
   });
+  if (isAuthRetryableFetchError(check.error)) return failure(OUT_OF_REACH);
   if (check.error) {
     const message =
       check.error.status === 429
@@ -166,10 +171,11 @@ export async function changePassword(_: FormState, form: FormData): Promise<Form
     return failure(message, { current: message });
   }
   const { error } = await viewer.supabase.auth.updateUser({ password: parsed.data.password });
-  if (error)
-    return failure(
-      error.code === "same_password" ? "That's already your password." : "We couldn't change your password.",
-    );
+  if (error) {
+    if (error.code === "same_password") return failure("That's already your password. Choose a new one.");
+    if (error.code === "weak_password") return failure("Please choose a stronger password.");
+    return failure("We couldn't change your password. Please try again in a moment.");
+  }
   await viewer.supabase.auth.signOut({ scope: "others" });
   return done();
 }

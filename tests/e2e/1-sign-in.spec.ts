@@ -36,6 +36,15 @@ test("asking for a new password gives nothing away", async ({ page }) => {
   await expect(page).toHaveURL(/\/login/);
 });
 
+test("a used email link says so, and stays on the address she opened", async ({ page, request }) => {
+  const link = "/auth/confirm?token_hash=used-before&type=recovery";
+  // With a host in it, a server that goes by another name would send her away from her new session.
+  const answer = await request.get(link, { maxRedirects: 0 });
+  expect(answer.headers().location).toBe("/login?notice=reset-expired");
+  await page.goto(link);
+  await expect(page.getByText(/link has expired/i)).toBeVisible();
+});
+
 test.describe("each person has their own space", () => {
   test.describe("him", () => {
     test.use({ storageState: sessionFile("him") });

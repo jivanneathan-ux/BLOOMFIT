@@ -1,4 +1,5 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { redirect } from "next/navigation";
+import type { NextRequest } from "next/server";
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { safeNextPath } from "@/lib/auth/paths";
 import { createClient } from "@/lib/supabase/server";
@@ -13,20 +14,15 @@ export async function GET(request: NextRequest) {
   const type = TYPES.find((entry) => entry === searchParams.get("type"));
   const next = type === "recovery" ? "/reset-password" : safeNextPath(searchParams.get("next"));
 
-  const redirectTo = (path: string, query?: Record<string, string>) => {
-    const url = request.nextUrl.clone();
-    url.pathname = path.split("?")[0];
-    url.search = query ? new URLSearchParams(query).toString() : (path.split("?")[1] ?? "");
-    return NextResponse.redirect(url);
-  };
-
   const supabase = await createClient();
-  if (tokenHash && type) {
-    const { error } = await supabase.auth.verifyOtp({ type, token_hash: tokenHash });
-    if (!error) return redirectTo(next);
-  } else if (code) {
-    const { error } = await supabase.auth.exchangeCodeForSession(code);
-    if (!error) return redirectTo(next);
-  }
-  return redirectTo("/login", { notice: next === "/reset-password" ? "reset-expired" : "link-expired" });
+  const accepted =
+    tokenHash && type
+      ? !(await supabase.auth.verifyOtp({ type, token_hash: tokenHash })).error
+      : code
+        ? !(await supabase.auth.exchangeCodeForSession(code)).error
+        : false;
+
+  // A path without a host keeps her on the address she opened, where her new session is stored.
+  if (accepted) redirect(next);
+  redirect(`/login?notice=${next === "/reset-password" ? "reset-expired" : "link-expired"}`);
 }
