@@ -4,7 +4,10 @@ import { useEffect } from "react";
 import { RotateCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-/** This page is shown under the address she asked for, so reloading goes there. */
+/**
+ * Loads the address in the bar again, by itself once the connection is back. A full reload
+ * also helps when the app was updated while it was open.
+ */
 export function RetryButton() {
   useEffect(() => {
     const reload = () => window.location.reload();

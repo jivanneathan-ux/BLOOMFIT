@@ -11,3 +11,6 @@ export const authCookieOptions: CookieOptionsWithName = {
   path: "/",
   maxAge: 60 * 60 * 24 * 365,
 };
+
+/** Added to the request by the proxy when the sign-in service could not be reached. */
+export const SESSION_UNKNOWN_HEADER = "x-bloomfit-session-unknown";

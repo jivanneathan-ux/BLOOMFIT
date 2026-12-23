@@ -2,13 +2,13 @@ import { Suspense, type ReactNode } from "react";
 import Link from "next/link";
 import { ChevronLeft, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { requirePrimary } from "@/lib/auth/viewer";
+import { getViewerQuietly } from "@/lib/auth/viewer";
 import { getUnreadNotes } from "@/lib/data/notes";
 import { MoreMenu } from "./more-menu";
 
 async function UnreadDot() {
-  const viewer = await requirePrimary();
-  const unread = await getUnreadNotes(viewer);
+  const viewer = await getViewerQuietly();
+  const unread = viewer ? await getUnreadNotes(viewer).catch(() => []) : [];
   if (unread.length === 0) return null;
   return (
     <span className="absolute -top-0.5 -right-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1 text-[0.6875rem] leading-none font-bold text-primary-foreground ring-2 ring-background">

@@ -1,16 +1,18 @@
 import { ThemeSync } from "./theme-sync";
 import { Avatar } from "@/components/shared/avatar";
-import { requirePrimary, requireViewer } from "@/lib/auth/viewer";
+import { getViewerQuietly } from "@/lib/auth/viewer";
 import { getAvatarUrl } from "@/lib/data/progress";
 import { themeSchema } from "@/lib/validation/schemas";
 
 export async function AccountTheme() {
-  const viewer = await requireViewer();
+  const viewer = await getViewerQuietly();
+  if (!viewer) return null;
   return <ThemeSync theme={themeSchema.catch("light").parse(viewer.profile.theme)} />;
 }
 
 export async function SidebarAccount() {
-  const viewer = await requirePrimary();
+  const viewer = await getViewerQuietly();
+  if (!viewer) return null;
   const url = await getAvatarUrl(viewer);
   return (
     <div className="flex items-center gap-3 px-3">
