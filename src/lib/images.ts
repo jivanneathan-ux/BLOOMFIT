@@ -1,5 +1,8 @@
 /** What a file really is, judged by its first bytes and never by its name. */
-export type ImageType = { mime: "image/jpeg" | "image/png" | "image/webp"; extension: "jpg" | "png" | "webp" };
+export type ImageType = {
+  mime: "image/jpeg" | "image/png" | "image/webp";
+  extension: "jpg" | "png" | "webp";
+};
 
 export function detectImage(bytes: Uint8Array): ImageType | null {
   const starts = (...signature: number[]) => signature.every((value, index) => bytes[index] === value);

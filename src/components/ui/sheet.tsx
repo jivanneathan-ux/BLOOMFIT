@@ -20,7 +20,16 @@ interface SheetProps {
 }
 
 /** A bottom sheet on phones that can be flicked away, and a centred dialog on larger screens. */
-export function Sheet({ open, onOpenChange, title, description, children, footer, size = "md", hideTitle }: SheetProps) {
+export function Sheet({
+  open,
+  onOpenChange,
+  title,
+  description,
+  children,
+  footer,
+  size = "md",
+  hideTitle,
+}: SheetProps) {
   const isDesktop = useIsDesktop();
   const reduceMotion = useReducedMotion();
   const drag = useDragControls();
@@ -33,7 +42,11 @@ export function Sheet({ open, onOpenChange, title, description, children, footer
   // Next.js keeps recent pages alive in the background. Leaving one closes its sheet.
   React.useLayoutEffect(() => () => close.current(false), []);
 
-  const hidden = reduceMotion ? { opacity: 0 } : isDesktop ? { opacity: 0, y: 24, scale: 0.98 } : { y: "105%" };
+  const hidden = reduceMotion
+    ? { opacity: 0 }
+    : isDesktop
+      ? { opacity: 0, y: 24, scale: 0.98 }
+      : { y: "105%" };
   const visible = reduceMotion ? { opacity: 1 } : isDesktop ? { opacity: 1, y: 0, scale: 1 } : { y: 0 };
 
   return (
@@ -89,12 +102,17 @@ export function Sheet({ open, onOpenChange, title, description, children, footer
                       if (!isDesktop && !(event.target as HTMLElement).closest("button")) drag.start(event);
                     }}
                   >
-                    <div className="mx-auto mb-3 h-1.5 w-11 rounded-full bg-foreground/18 sm:hidden" aria-hidden />
+                    <div
+                      className="mx-auto mb-3 h-1.5 w-11 rounded-full bg-foreground/18 sm:hidden"
+                      aria-hidden
+                    />
                     <div className="flex items-start justify-between gap-3">
                       <div className={cn("min-w-0", hideTitle && "sr-only")}>
                         <Dialog.Title className="text-[1.7rem] leading-tight">{title}</Dialog.Title>
                         {description ? (
-                          <Dialog.Description className="mt-1 text-sm text-muted-foreground">{description}</Dialog.Description>
+                          <Dialog.Description className="mt-1 text-sm text-muted-foreground">
+                            {description}
+                          </Dialog.Description>
                         ) : null}
                       </div>
                       <Dialog.Close className="ml-auto grid size-10 shrink-0 place-items-center rounded-full bg-foreground/6 text-muted-foreground transition-colors outline-none hover:bg-foreground/10 focus-visible:ring-4 focus-visible:ring-ring/35">
@@ -103,9 +121,13 @@ export function Sheet({ open, onOpenChange, title, description, children, footer
                       </Dialog.Close>
                     </div>
                   </div>
-                  <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-6 sm:px-7">{children}</div>
+                  <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-6 sm:px-7">
+                    {children}
+                  </div>
                   {footer ? (
-                    <div className="safe-bottom shrink-0 border-t border-border bg-popover px-5 pt-3 sm:px-7 sm:pb-5">{footer}</div>
+                    <div className="safe-bottom shrink-0 border-t border-border bg-popover px-5 pt-3 sm:px-7 sm:pb-5">
+                      {footer}
+                    </div>
                   ) : (
                     <div className="h-[env(safe-area-inset-bottom)] shrink-0 sm:hidden" />
                   )}

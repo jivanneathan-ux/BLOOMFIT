@@ -35,7 +35,12 @@ export interface PeriodStats {
 /** Totals for a week or a month. Days still in the future are left out. */
 export function summarisePeriod(
   days: DaySummary[],
-  { today, activeHabits, proteinTarget, waterTarget }: { today: IsoDate; activeHabits: number; proteinTarget: number; waterTarget: number },
+  {
+    today,
+    activeHabits,
+    proteinTarget,
+    waterTarget,
+  }: { today: IsoDate; activeHabits: number; proteinTarget: number; waterTarget: number },
 ): PeriodStats {
   const past = days.filter((day) => day.day <= today);
   const averages = loggedAverages(past);

@@ -43,7 +43,9 @@ export function FinishSheet({
   if (done === 0) {
     return (
       <Sheet open={open} onOpenChange={onOpenChange} title="Nothing ticked yet">
-        <p className="mb-5 text-muted-foreground">Tap the flower next to a set when you finish it. Not feeling it today? That is fine too.</p>
+        <p className="mb-5 text-muted-foreground">
+          Tap the flower next to a set when you finish it. Not feeling it today? That is fine too.
+        </p>
         <div className="grid gap-2">
           <Button size="lg" onClick={() => onOpenChange(false)}>
             Keep going
@@ -61,7 +63,9 @@ export function FinishSheet({
       open={open}
       onOpenChange={onOpenChange}
       title="How did it feel?"
-      description={done === total ? "Every set done. Wonderful work." : `${done} of ${total} sets. That counts in full.`}
+      description={
+        done === total ? "Every set done. Wonderful work." : `${done} of ${total} sets. That counts in full.`
+      }
     >
       <form
         className="grid gap-5"
@@ -94,7 +98,11 @@ export function FinishSheet({
           </p>
         </div>
         <Field label="Time" suffix="min" error={errors.duration_seconds}>
-          <Input inputMode="numeric" value={minutes ?? String(suggested)} onChange={(event) => setMinutes(event.target.value)} />
+          <Input
+            inputMode="numeric"
+            value={minutes ?? String(suggested)}
+            onChange={(event) => setMinutes(event.target.value)}
+          />
         </Field>
         <Field label="A note for next time" optional error={errors.note}>
           <Textarea

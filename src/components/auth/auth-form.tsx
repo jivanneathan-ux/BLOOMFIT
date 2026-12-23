@@ -44,7 +44,16 @@ export function useAuthForm(action: AuthAction) {
 export function EmailField({ error, defaultValue }: { error?: string; defaultValue?: string }) {
   return (
     <Field label="Email" error={error}>
-      <Input name="email" type="email" autoComplete="email" inputMode="email" autoCapitalize="none" spellCheck={false} defaultValue={defaultValue} required />
+      <Input
+        name="email"
+        type="email"
+        autoComplete="email"
+        inputMode="email"
+        autoCapitalize="none"
+        spellCheck={false}
+        defaultValue={defaultValue}
+        required
+      />
     </Field>
   );
 }
@@ -100,7 +109,9 @@ export function PasswordField({
         <p
           id={`${id}-help`}
           role={error ? "alert" : undefined}
-          className={error ? "text-[0.8125rem] font-medium text-destructive" : "text-[0.8125rem] text-muted-foreground"}
+          className={
+            error ? "text-[0.8125rem] font-medium text-destructive" : "text-[0.8125rem] text-muted-foreground"
+          }
         >
           {error ?? hint}
         </p>

@@ -19,7 +19,10 @@ import { POSES, PhotoForm, type Pose } from "./photo-form";
 
 export function PhotoGallery({ photos, today }: { photos: ProgressPhoto[]; today: IsoDate }) {
   const [adding, setAdding] = useState({ open: false, run: 0 });
-  const [viewing, setViewing] = useState<{ open: boolean; photo: ProgressPhoto | null }>({ open: false, photo: null });
+  const [viewing, setViewing] = useState<{ open: boolean; photo: ProgressPhoto | null }>({
+    open: false,
+    photo: null,
+  });
   const [pose, setPose] = useState<Pose | "all">("all");
   const { run, pending } = useAction();
   const confirm = useConfirm();
@@ -35,7 +38,11 @@ export function PhotoGallery({ photos, today }: { photos: ProgressPhoto[]; today
       confirmLabel: "Delete photo",
       danger: true,
     });
-    if (sure) run(() => deleteProgressPhoto(photo.id), { success: "Photo deleted", onSuccess: () => setViewing({ open: false, photo }) });
+    if (sure)
+      run(() => deleteProgressPhoto(photo.id), {
+        success: "Photo deleted",
+        onSuccess: () => setViewing({ open: false, photo }),
+      });
   };
   const add = () => setAdding((current) => ({ open: true, run: current.run + 1 }));
 
@@ -52,7 +59,8 @@ export function PhotoGallery({ photos, today }: { photos: ProgressPhoto[]; today
               </Button>
             }
           >
-            Photos often show what a scale can&apos;t. They stay in your private album and nobody else can open them.
+            Photos often show what a scale can&apos;t. They stay in your private album and nobody else can
+            open them.
           </EmptyState>
         </Card>
       ) : (
@@ -67,7 +75,13 @@ export function PhotoGallery({ photos, today }: { photos: ProgressPhoto[]; today
               </Button>
             </div>
             {used.length > 1 ? (
-              <PillGroup<Pose | "all"> label="Pose" value={pose} onChange={setPose} options={[{ value: "all", label: "All" }, ...used]} className="mb-3" />
+              <PillGroup<Pose | "all">
+                label="Pose"
+                value={pose}
+                onChange={setPose}
+                options={[{ value: "all", label: "All" }, ...used]}
+                className="mb-3"
+              />
             ) : null}
             <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
               {shown.map((photo) => (
@@ -79,9 +93,12 @@ export function PhotoGallery({ photos, today }: { photos: ProgressPhoto[]; today
                   >
                     <PrivateImage url={photo.url} alt="" className="aspect-3/4 w-full" />
                     <span className="block px-3 py-2">
-                      <span className="block text-sm font-semibold">{formatDate(photo.taken_on, "short")}</span>
+                      <span className="block text-sm font-semibold">
+                        {formatDate(photo.taken_on, "short")}
+                      </span>
                       <span className="block text-xs text-muted-foreground">
-                        {POSES.find((entry) => entry.value === photo.pose)?.label}, {photo.taken_on.slice(0, 4)}
+                        {POSES.find((entry) => entry.value === photo.pose)?.label},{" "}
+                        {photo.taken_on.slice(0, 4)}
                       </span>
                     </span>
                   </button>
@@ -97,15 +114,36 @@ export function PhotoGallery({ photos, today }: { photos: ProgressPhoto[]; today
         </div>
       )}
 
-      <Sheet open={adding.open} onOpenChange={(value) => setAdding((current) => ({ ...current, open: value }))} title="Add a photo">
-        <PhotoForm key={adding.run} today={today} onDone={() => setAdding((current) => ({ ...current, open: false }))} />
+      <Sheet
+        open={adding.open}
+        onOpenChange={(value) => setAdding((current) => ({ ...current, open: value }))}
+        title="Add a photo"
+      >
+        <PhotoForm
+          key={adding.run}
+          today={today}
+          onDone={() => setAdding((current) => ({ ...current, open: false }))}
+        />
       </Sheet>
-      <Sheet open={viewing.open} onOpenChange={(value) => setViewing((current) => ({ ...current, open: value }))} title={open ? formatDate(open.taken_on, "long") : "Photo"}>
+      <Sheet
+        open={viewing.open}
+        onOpenChange={(value) => setViewing((current) => ({ ...current, open: value }))}
+        title={open ? formatDate(open.taken_on, "long") : "Photo"}
+      >
         {open ? (
           <div className="grid gap-4">
-            <PrivateImage url={open.url} alt={`Progress photo from ${formatDate(open.taken_on, "long")}`} className="max-h-[62dvh] w-full rounded-2xl object-contain" />
+            <PrivateImage
+              url={open.url}
+              alt={`Progress photo from ${formatDate(open.taken_on, "long")}`}
+              className="max-h-[62dvh] w-full rounded-2xl object-contain"
+            />
             {open.note ? <p className="break-words">{open.note}</p> : null}
-            <Button variant="ghost" className="text-destructive" pending={pending} onClick={() => void remove(open)}>
+            <Button
+              variant="ghost"
+              className="text-destructive"
+              pending={pending}
+              onClick={() => void remove(open)}
+            >
               <Trash2 aria-hidden /> Delete photo
             </Button>
           </div>

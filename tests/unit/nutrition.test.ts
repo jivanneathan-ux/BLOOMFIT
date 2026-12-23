@@ -16,7 +16,12 @@ const meal = { calories: 520, protein_g: 42, carbs_g: 58, fat_g: 13 };
 
 describe("macro arithmetic", () => {
   it("adds without floating point noise", () => {
-    expect(sumMacros([{ ...meal, protein_g: 0.1 }, { ...meal, protein_g: 0.2 }]).protein_g).toBe(0.3);
+    expect(
+      sumMacros([
+        { ...meal, protein_g: 0.1 },
+        { ...meal, protein_g: 0.2 },
+      ]).protein_g,
+    ).toBe(0.3);
   });
   it("scales by servings", () => {
     expect(scaleMacros(meal, 1.5)).toEqual({ calories: 780, protein_g: 63, carbs_g: 87, fat_g: 19.5 });
@@ -82,7 +87,11 @@ describe("budget", () => {
     expect(result).toMatchObject({ total: 102.5, remaining: 436.5, over: 0 });
   });
   it("formats ringgit without trailing zeros", () => {
-    expect([formatRinggit(17), formatRinggit(17.5), formatRinggit(1539)]).toEqual(["RM17", "RM17.50", "RM1,539"]);
+    expect([formatRinggit(17), formatRinggit(17.5), formatRinggit(1539)]).toEqual([
+      "RM17",
+      "RM17.50",
+      "RM1,539",
+    ]);
   });
 });
 

@@ -63,7 +63,10 @@ async function Dashboard() {
     lunch: eaten.has("lunch"),
     dinner: eaten.has("dinner"),
     water: water >= targets.water_ml,
-    gym: !workoutDay?.plan || workoutDay.plan.intensity === "rest" || (days.find((day) => day.day === today)?.workouts_completed ?? 0) > 0,
+    gym:
+      !workoutDay?.plan ||
+      workoutDay.plan.intensity === "rest" ||
+      (days.find((day) => day.day === today)?.workouts_completed ?? 0) > 0,
   });
 
   return (
@@ -86,12 +89,7 @@ async function Dashboard() {
           </div>
         ) : null}
         <CalorieCard totals={diary.totals} targets={targets} className="lg:col-span-7" />
-        <WaterCard
-          total={water}
-          goal={targets.water_ml}
-          date={today}
-          className="lg:col-span-5"
-        />
+        <WaterCard total={water} goal={targets.water_ml} date={today} className="lg:col-span-5" />
         <WorkoutCard day={workoutDay} active={active} className="lg:col-span-5" />
         <MealsCard entries={diary.entries} planned={planned} today={today} className="lg:col-span-7" />
         <HabitBed habits={habits} today={today} className="lg:col-span-7" />

@@ -19,7 +19,17 @@ export type Drink = Pick<WaterEntry, "id" | "amount_ml"> & { time: string | null
 
 type Change = { type: "add"; amount: number } | { type: "remove"; id: string };
 
-export function WaterDay({ drinks: saved, goal, date, isToday }: { drinks: Drink[]; goal: number; date: IsoDate; isToday: boolean }) {
+export function WaterDay({
+  drinks: saved,
+  goal,
+  date,
+  isToday,
+}: {
+  drinks: Drink[];
+  goal: number;
+  date: IsoDate;
+  isToday: boolean;
+}) {
   const { run } = useAction();
   const [customOpen, setCustomOpen] = useState(false);
   const [goalOpen, setGoalOpen] = useState(false);
@@ -72,7 +82,13 @@ export function WaterDay({ drinks: saved, goal, date, isToday }: { drinks: Drink
           <Button size="lg" className="flex-1 px-3" onClick={() => add(500)}>
             +500 ml<span className="sr-only"> of water</span>
           </Button>
-          <Button variant="outline" size="icon" className="size-13" aria-label="Add another amount" onClick={() => setCustomOpen(true)}>
+          <Button
+            variant="outline"
+            size="icon"
+            className="size-13"
+            aria-label="Add another amount"
+            onClick={() => setCustomOpen(true)}
+          >
             <Plus className="size-5" aria-hidden />
           </Button>
         </div>
@@ -109,7 +125,12 @@ export function WaterDay({ drinks: saved, goal, date, isToday }: { drinks: Drink
       ) : null}
 
       <WaterAmountSheet open={customOpen} onOpenChange={setCustomOpen} onAdd={add} />
-      <Sheet open={goalOpen} onOpenChange={setGoalOpen} title="Your water goal" description="Drink more on hot days and gym days, and less when you don't need it.">
+      <Sheet
+        open={goalOpen}
+        onOpenChange={setGoalOpen}
+        title="Your water goal"
+        description="Drink more on hot days and gym days, and less when you don't need it."
+      >
         <GoalForm goal={goal} onDone={() => setGoalOpen(false)} />
       </Sheet>
     </>
@@ -140,7 +161,12 @@ function GoalForm({ goal, onDone }: { goal: number; onDone: () => void }) {
     >
       <div className="grid grid-cols-3 gap-2">
         {GOALS.map((amount) => (
-          <Button key={amount} variant={value === String(amount) ? "primary" : "lavender"} className="px-2" onClick={() => setValue(String(amount))}>
+          <Button
+            key={amount}
+            variant={value === String(amount) ? "primary" : "lavender"}
+            className="px-2"
+            onClick={() => setValue(String(amount))}
+          >
             {amount / 1000} L
           </Button>
         ))}

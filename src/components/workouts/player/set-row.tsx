@@ -54,7 +54,11 @@ export function SetRow({
       onKeyDown={(event) => {
         if (event.key === "Enter") event.currentTarget.blur();
       }}
-      className={cn(FIELD, set.done && "border-transparent bg-blush", missing === key && "border-destructive")}
+      className={cn(
+        FIELD,
+        set.done && "border-transparent bg-blush",
+        missing === key && "border-destructive",
+      )}
     />
   );
 
@@ -64,7 +68,9 @@ export function SetRow({
         {number}
       </span>
       <div className="flex min-w-0 flex-1 gap-2.5">
-        {usesWeight(exercise.kind) ? field("weight", exercise.kind === "assisted" ? "kilograms of help" : "kilograms", "decimal") : null}
+        {usesWeight(exercise.kind)
+          ? field("weight", exercise.kind === "assisted" ? "kilograms of help" : "kilograms", "decimal")
+          : null}
         {usesReps(exercise.kind) ? field("reps", "reps", "numeric") : null}
         {usesDuration(exercise.kind) ? (
           <>
@@ -73,10 +79,16 @@ export function SetRow({
               <button
                 type="button"
                 onClick={onHold}
-                aria-label={holding ? `Stop the timer for set ${number}` : `Start the timer for set ${number}`}
+                aria-label={
+                  holding ? `Stop the timer for set ${number}` : `Start the timer for set ${number}`
+                }
                 className="flex h-12 flex-1 items-center justify-center gap-2 rounded-lg bg-accent font-semibold text-accent-foreground transition-transform outline-none focus-visible:ring-4 focus-visible:ring-ring/35 active:scale-[0.97]"
               >
-                {holding ? <Square className="size-4 fill-current" aria-hidden /> : <Play className="size-4 fill-current" aria-hidden />}
+                {holding ? (
+                  <Square className="size-4 fill-current" aria-hidden />
+                ) : (
+                  <Play className="size-4 fill-current" aria-hidden />
+                )}
                 {holding ? "Stop" : "Timer"}
               </button>
             )}

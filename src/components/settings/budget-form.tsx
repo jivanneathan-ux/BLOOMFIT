@@ -21,7 +21,10 @@ type Key = keyof Budgets;
 const amount = (value: string) => Number(value.trim().replace(",", ".")) || 0;
 
 export function BudgetCard({ budgets }: { budgets: Budgets }) {
-  const saved = Object.fromEntries(FIELDS.map(({ key }) => [key, String(budgets[key])])) as Record<Key, string>;
+  const saved = Object.fromEntries(FIELDS.map(({ key }) => [key, String(budgets[key])])) as Record<
+    Key,
+    string
+  >;
   const [values, setValues] = useState(saved);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const { run, pending } = useAction();
@@ -50,13 +53,27 @@ export function BudgetCard({ budgets }: { budgets: Budgets }) {
       >
         <div className="grid grid-cols-6 gap-3">
           {FIELDS.map(({ key, label }, index) => (
-            <Field key={key} label={label} error={errors[key]} className={index < 3 ? "col-span-2" : "col-span-3"}>
-              <Input inputMode="decimal" value={values[key]} onChange={(event) => setValues((current) => ({ ...current, [key]: event.target.value }))} />
+            <Field
+              key={key}
+              label={label}
+              error={errors[key]}
+              className={index < 3 ? "col-span-2" : "col-span-3"}
+            >
+              <Input
+                inputMode="decimal"
+                value={values[key]}
+                onChange={(event) => setValues((current) => ({ ...current, [key]: event.target.value }))}
+              />
             </Field>
           ))}
         </div>
         {fits || meals === 0 ? null : (
-          <Button variant="soft" size="sm" className="justify-self-start" onClick={() => setValues((current) => ({ ...current, ...suggested }))}>
+          <Button
+            variant="soft"
+            size="sm"
+            className="justify-self-start"
+            onClick={() => setValues((current) => ({ ...current, ...suggested }))}
+          >
             Use RM{compactNumber(meals, 2)} a day and RM{compactNumber(meals * 7, 2)} a week
           </Button>
         )}

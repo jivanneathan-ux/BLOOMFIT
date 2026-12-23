@@ -90,7 +90,10 @@ export function Sidebar({ footer }: { footer: ReactNode }) {
   );
   return (
     <aside className="sticky top-0 hidden h-dvh flex-col overflow-y-auto border-r border-border bg-card/60 px-4 py-7 lg:flex">
-      <Link href="/home" className="mb-8 rounded-xl px-3 outline-none focus-visible:ring-4 focus-visible:ring-ring/35">
+      <Link
+        href="/home"
+        className="mb-8 rounded-xl px-3 outline-none focus-visible:ring-4 focus-visible:ring-ring/35"
+      >
         <Logo />
       </Link>
       <nav aria-label="Main">

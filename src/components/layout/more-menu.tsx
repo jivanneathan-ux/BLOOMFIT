@@ -15,7 +15,13 @@ export function MoreMenu() {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <Button variant="ghost" size="icon" aria-label="More" className="bg-card/70 shadow-card lg:hidden" onClick={() => setOpen(true)}>
+      <Button
+        variant="ghost"
+        size="icon"
+        aria-label="More"
+        className="bg-card/70 shadow-card lg:hidden"
+        onClick={() => setOpen(true)}
+      >
         <LayoutGrid className="size-5" strokeWidth={1.8} aria-hidden />
       </Button>
       <Sheet open={open} onOpenChange={setOpen} title="More for you">
@@ -27,7 +33,9 @@ export function MoreMenu() {
                 onClick={() => setOpen(false)}
                 className="flex h-full flex-col gap-3 rounded-2xl border border-border bg-card p-4 shadow-card transition-transform duration-200 ease-petal outline-none focus-visible:ring-4 focus-visible:ring-ring/35 active:scale-[0.98]"
               >
-                <span className={cn("grid size-11 place-items-center rounded-full", TONES[index % TONES.length])}>
+                <span
+                  className={cn("grid size-11 place-items-center rounded-full", TONES[index % TONES.length])}
+                >
                   <Icon className="size-5" strokeWidth={1.8} aria-hidden />
                 </span>
                 <span>

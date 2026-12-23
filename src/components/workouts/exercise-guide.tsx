@@ -12,7 +12,9 @@ export function ExerciseGuideText({ guide }: { guide: Guide }) {
         <ol className="grid gap-3">
           {guide.steps.map((step, index) => (
             <li key={index} className="flex gap-3">
-              <span className="numeral grid size-8 shrink-0 place-items-center rounded-full bg-blush text-lg text-rose-ink">{index + 1}</span>
+              <span className="numeral grid size-8 shrink-0 place-items-center rounded-full bg-blush text-lg text-rose-ink">
+                {index + 1}
+              </span>
               <span className="pt-1">{step}</span>
             </li>
           ))}

@@ -18,7 +18,17 @@ import { cn } from "@/lib/utils";
 export type DatedNote = Note & { sent: string };
 
 /** Sealed envelopes on top, opened letters below. */
-export function NoteBox({ notes, from, openId, emptyAction }: { notes: DatedNote[]; from: string | null; openId: string | null; emptyAction?: React.ReactNode }) {
+export function NoteBox({
+  notes,
+  from,
+  openId,
+  emptyAction,
+}: {
+  notes: DatedNote[];
+  from: string | null;
+  openId: string | null;
+  emptyAction?: React.ReactNode;
+}) {
   const [reading, setReading] = useState<{ open: boolean; id: string | null }>({ open: false, id: null });
   const [show, setShow] = useState<"all" | "favourites">("all");
   const { run } = useAction();
@@ -77,7 +87,9 @@ export function NoteBox({ notes, from, openId, emptyAction }: { notes: DatedNote
             >
               <Envelope className="w-20 shrink-0" />
               <span className="min-w-0">
-                <span className="font-display block text-2xl leading-tight font-semibold">{messageKindLabel(note.kind)}</span>
+                <span className="font-display block text-2xl leading-tight font-semibold">
+                  {messageKindLabel(note.kind)}
+                </span>
                 <span className="block text-sm text-muted-foreground">{note.sent}</span>
                 <span className="mt-1 block text-sm font-semibold text-rose-ink">Tap to open</span>
               </span>
@@ -108,15 +120,26 @@ export function NoteBox({ notes, from, openId, emptyAction }: { notes: DatedNote
                     className="flex h-full w-full flex-col rounded-2xl border border-border/70 bg-card p-5 pr-14 text-left shadow-card outline-none focus-visible:ring-4 focus-visible:ring-ring/35"
                   >
                     <span className="text-[0.8125rem] text-muted-foreground">{note.sent}</span>
-                    <span className="font-display mt-0.5 text-[1.35rem] leading-tight font-semibold break-words">{note.title ?? messageKindLabel(note.kind)}</span>
-                    <span className="mt-1.5 line-clamp-3 text-sm break-words text-muted-foreground">{note.body}</span>
+                    <span className="font-display mt-0.5 text-[1.35rem] leading-tight font-semibold break-words">
+                      {note.title ?? messageKindLabel(note.kind)}
+                    </span>
+                    <span className="mt-1.5 line-clamp-3 text-sm break-words text-muted-foreground">
+                      {note.body}
+                    </span>
                   </button>
-                  <FavouriteButton note={note} onToggle={() => favourite(() => setNoteFavourite(note.id, !note.is_favourite))} className="absolute top-2.5 right-2.5" />
+                  <FavouriteButton
+                    note={note}
+                    onToggle={() => favourite(() => setNoteFavourite(note.id, !note.is_favourite))}
+                    className="absolute top-2.5 right-2.5"
+                  />
                 </li>
               ))}
             </ul>
           ) : (
-            <EmptyState art={<Heart className="size-12 text-rose" strokeWidth={1.5} aria-hidden />} title="No favourites yet">
+            <EmptyState
+              art={<Heart className="size-12 text-rose" strokeWidth={1.5} aria-hidden />}
+              title="No favourites yet"
+            >
               Tap the heart on a note you want to keep close.
             </EmptyState>
           )}
@@ -135,8 +158,13 @@ export function NoteBox({ notes, from, openId, emptyAction }: { notes: DatedNote
               {letter.body}
             </p>
             <div className="mt-4 flex items-center justify-between">
-              <Button variant="ghost" onClick={() => favourite(() => setNoteFavourite(letter.id, !letter.is_favourite))} aria-pressed={letter.is_favourite}>
-                <Heart className={cn(letter.is_favourite && "fill-rose text-rose")} aria-hidden /> {letter.is_favourite ? "Kept close" : "Keep close"}
+              <Button
+                variant="ghost"
+                onClick={() => favourite(() => setNoteFavourite(letter.id, !letter.is_favourite))}
+                aria-pressed={letter.is_favourite}
+              >
+                <Heart className={cn(letter.is_favourite && "fill-rose text-rose")} aria-hidden />{" "}
+                {letter.is_favourite ? "Kept close" : "Keep close"}
               </Button>
               <Button variant="ghost" className="text-muted-foreground" onClick={() => void remove(letter)}>
                 <Trash2 aria-hidden /> Delete
@@ -149,10 +177,28 @@ export function NoteBox({ notes, from, openId, emptyAction }: { notes: DatedNote
   );
 }
 
-function FavouriteButton({ note, onToggle, className }: { note: DatedNote; onToggle: () => void; className?: string }) {
+function FavouriteButton({
+  note,
+  onToggle,
+  className,
+}: {
+  note: DatedNote;
+  onToggle: () => void;
+  className?: string;
+}) {
   return (
-    <Button variant="ghost" size="icon" className={className} aria-pressed={note.is_favourite} aria-label={note.is_favourite ? "Remove from favourites" : "Add to favourites"} onClick={onToggle}>
-      <Heart className={cn("size-5", note.is_favourite ? "fill-rose text-rose" : "text-muted-foreground")} aria-hidden />
+    <Button
+      variant="ghost"
+      size="icon"
+      className={className}
+      aria-pressed={note.is_favourite}
+      aria-label={note.is_favourite ? "Remove from favourites" : "Add to favourites"}
+      onClick={onToggle}
+    >
+      <Heart
+        className={cn("size-5", note.is_favourite ? "fill-rose text-rose" : "text-muted-foreground")}
+        aria-hidden
+      />
     </Button>
   );
 }

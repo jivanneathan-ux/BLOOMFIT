@@ -136,7 +136,10 @@ export async function getRecentFoodIds(viewer: Viewer): Promise<string[]> {
       .limit(60),
     "recent foods",
   );
-  return [...new Set(data.map((row) => row.saved_food_id).filter((id): id is string => id !== null))].slice(0, 8);
+  return [...new Set(data.map((row) => row.saved_food_id).filter((id): id is string => id !== null))].slice(
+    0,
+    8,
+  );
 }
 
 const slotOrder = (slot: MealSlot) => MEAL_SLOTS.indexOf(slot);
@@ -169,7 +172,12 @@ export async function getPlannedMeals(viewer: Viewer, from: IsoDate, to: IsoDate
   const done = new Set(logged.map((row) => row.meal_plan_id));
   return planned
     .map((meal) => ({ ...meal, logged: done.has(meal.id) }))
-    .sort((a, b) => a.planned_on.localeCompare(b.planned_on) || slotOrder(a.meal_type) - slotOrder(b.meal_type) || a.position - b.position);
+    .sort(
+      (a, b) =>
+        a.planned_on.localeCompare(b.planned_on) ||
+        slotOrder(a.meal_type) - slotOrder(b.meal_type) ||
+        a.position - b.position,
+    );
 }
 
 export const budgetsOf = (viewer: Viewer) => ({

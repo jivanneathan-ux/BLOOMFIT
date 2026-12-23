@@ -6,7 +6,14 @@ test.describe.configure({ mode: "serial" });
 
 /** Both people at once: hers is the test's own page, his opens beside it. */
 const withHim = async (page: Page, work: (his: Page) => Promise<void>) => {
-  const context = await page.context().browser()!.newContext({ storageState: sessionFile("him"), viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
+  const context = await page
+    .context()
+    .browser()!
+    .newContext({
+      storageState: sessionFile("him"),
+      viewport: { width: 390, height: 844 },
+      reducedMotion: "reduce",
+    });
   await work(await context.newPage());
   await context.close();
 };
@@ -27,7 +34,9 @@ test("he sends a note, she opens it, keeps it close and finds it again", async (
   });
 
   await page.goto("/home");
-  await main(page).getByRole("link", { name: /A little note for you/ }).click();
+  await main(page)
+    .getByRole("link", { name: /A little note for you/ })
+    .click();
   await expect(sheet(page).getByText("So proud of you.")).toBeVisible();
   await expect(sheet(page).getByText("<img src=x onerror=alert(1)>")).toBeVisible();
   await expect(sheet(page).getByText(/From Sam/)).toBeVisible();
@@ -47,14 +56,16 @@ test("he sees nothing until she shares it, and nothing again once she stops", as
     await expect(his.getByText("Nothing is shared right now")).toBeVisible();
 
     await page.goto("/settings");
-    for (const name of ["Workout count", "Flower and badges", "When you read a note"]) await main(page).getByRole("switch", { name }).click();
+    for (const name of ["Workout count", "Flower and badges", "When you read a note"])
+      await main(page).getByRole("switch", { name }).click();
     await page.waitForTimeout(1200);
     await his.reload();
     await expect(his.getByText("Workouts this week")).toBeVisible();
     await expect(his.getByText("Her flower this month")).toBeVisible();
     await expect(his.getByText(/^Opened/)).toBeVisible();
     // The rest stays hidden.
-    for (const text of ["Latest weight", "Average calories", "Habits this week", "Water goal reached"]) await expect(his.getByText(text)).toBeHidden();
+    for (const text of ["Latest weight", "Average calories", "Habits this week", "Water goal reached"])
+      await expect(his.getByText(text)).toBeHidden();
 
     await main(page).getByRole("switch", { name: "Workout count" }).click();
     await page.waitForTimeout(800);

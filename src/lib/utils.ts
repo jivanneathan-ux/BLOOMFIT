@@ -16,7 +16,8 @@ export const round = (value: number, decimals = 0) => {
 export const percent = (part: number, whole: number) =>
   whole > 0 ? clamp(Math.round((part / whole) * 100), 0, 100) : 0;
 
-export const plural = (count: number, one: string, many = `${one}s`) => `${count} ${count === 1 ? one : many}`;
+export const plural = (count: number, one: string, many = `${one}s`) =>
+  `${count} ${count === 1 ? one : many}`;
 
 /** 7.5 stays 7.5 and 7.0 becomes 7. */
 export const compactNumber = (value: number, decimals = 1) =>

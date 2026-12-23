@@ -20,7 +20,11 @@ export const metadata: Metadata = { title: "Workout history" };
 export default function HistoryPage({ searchParams }: PageProps<"/workouts/history">) {
   return (
     <>
-      <PageHeader title="Your workouts" description="Every session you finished." back={{ href: "/workouts", label: "Workouts" }} />
+      <PageHeader
+        title="Your workouts"
+        description="Every session you finished."
+        back={{ href: "/workouts", label: "Workouts" }}
+      />
       <Suspense fallback={<PageSkeleton cards={4} />}>
         <History searchParams={searchParams} />
       </Suspense>
@@ -32,7 +36,10 @@ async function History({ searchParams }: { searchParams: PageProps<"/workouts/hi
   const viewer = await requirePrimary();
   const { page: requested } = await searchParams;
   const page = Math.min(500, Math.max(1, Math.floor(Number(requested)) || 1));
-  const [{ sessions, total, pages }, records] = await Promise.all([getHistory(viewer, page), getPersonalRecords(viewer)]);
+  const [{ sessions, total, pages }, records] = await Promise.all([
+    getHistory(viewer, page),
+    getPersonalRecords(viewer),
+  ]);
 
   if (total === 0) {
     return (
@@ -77,7 +84,9 @@ async function History({ searchParams }: { searchParams: PageProps<"/workouts/hi
                         <span className="line-clamp-2 leading-snug font-semibold">{session.title}</span>
                         <span className="block text-[0.8125rem] text-muted-foreground">
                           {formatDate(session.performed_on, "medium")}, {plural(session.sets, "set")}
-                          {session.duration_seconds ? `, ${formatDuration(Math.max(60, Math.round(session.duration_seconds / 60) * 60))}` : ""}
+                          {session.duration_seconds
+                            ? `, ${formatDuration(Math.max(60, Math.round(session.duration_seconds / 60) * 60))}`
+                            : ""}
                           {session.volume > 0 ? `, ${wholeNumber(session.volume)} kg` : ""}
                         </span>
                       </span>

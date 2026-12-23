@@ -54,13 +54,27 @@ describe("her calendar", () => {
     expect(relativeDay("2026-12-21", "2026-12-22")).toBe("Yesterday");
     expect(formatRange("2026-12-21", "2026-12-27")).toBe("21–27 Dec");
     expect(formatRange("2026-12-28", "2027-01-03")).toBe("28 Dec – 3 Jan");
-    expect([8, 14, 20, 2].map(greetingFor)).toEqual(["Good morning", "Good afternoon", "Good evening", "Hello"]);
+    expect([8, 14, 20, 2].map(greetingFor)).toEqual([
+      "Good morning",
+      "Good afternoon",
+      "Good evening",
+      "Hello",
+    ]);
   });
 });
 
 describe("where login may send you", () => {
   it("only stays inside the app", () => {
-    for (const bad of ["https://evil.example", "//evil.example", "/\\evil.example", "javascript:alert(1)", "/auth/sign-out", "/login", "", null]) {
+    for (const bad of [
+      "https://evil.example",
+      "//evil.example",
+      "/\\evil.example",
+      "javascript:alert(1)",
+      "/auth/sign-out",
+      "/login",
+      "",
+      null,
+    ]) {
       expect(safeNextPath(bad)).toBe("/home");
     }
     expect(safeNextPath("/meals?week=2026-12-21")).toBe("/meals?week=2026-12-21");

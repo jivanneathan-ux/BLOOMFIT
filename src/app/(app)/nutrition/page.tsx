@@ -56,7 +56,12 @@ async function NutritionDay({ searchParams }: { searchParams: Search }) {
   return (
     <>
       <DayNavigator date={date} today={viewer.today} basePath="/nutrition" max={latest} />
-      <CalorieCard totals={diary.totals} targets={targets} isToday={date === viewer.today} className="mb-4 lg:mb-5" />
+      <CalorieCard
+        totals={diary.totals}
+        targets={targets}
+        isToday={date === viewer.today}
+        className="mb-4 lg:mb-5"
+      />
       <Diary
         key={`${date}-${slot.success ? slot.data : ""}`}
         date={date}

@@ -1,7 +1,17 @@
 "use client";
 
 import { useState } from "react";
-import { Bar, BarChart, CartesianGrid, Cell, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Cell,
+  ReferenceLine,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 import { Segmented } from "@/components/ui/segmented";
 import { formatDate, type IsoDate } from "@/lib/dates";
 import { compactNumber, wholeNumber } from "@/lib/utils";
@@ -15,11 +25,33 @@ export interface DayValues {
 
 type Metric = "calories" | "protein" | "water";
 
-const METRICS: { value: Metric; label: string; target: string; unit: string; color: string; step: number }[] = [
-  { value: "calories", label: "Calories", target: "calorie target", unit: "kcal", color: "var(--rose)", step: 500 },
-  { value: "protein", label: "Protein", target: "protein target", unit: "g", color: "var(--peach-deep)", step: 30 },
-  { value: "water", label: "Water", target: "water goal", unit: "ml", color: "var(--lavender-deep)", step: 500 },
-];
+const METRICS: { value: Metric; label: string; target: string; unit: string; color: string; step: number }[] =
+  [
+    {
+      value: "calories",
+      label: "Calories",
+      target: "calorie target",
+      unit: "kcal",
+      color: "var(--rose)",
+      step: 500,
+    },
+    {
+      value: "protein",
+      label: "Protein",
+      target: "protein target",
+      unit: "g",
+      color: "var(--peach-deep)",
+      step: 30,
+    },
+    {
+      value: "water",
+      label: "Water",
+      target: "water goal",
+      unit: "ml",
+      color: "var(--lavender-deep)",
+      step: 500,
+    },
+  ];
 
 /** One bar per day against her target. Above or below, the colour stays the same. */
 export function DayBars({ days, targets }: { days: DayValues[]; targets: Record<Metric, number> }) {
@@ -44,11 +76,18 @@ export function DayBars({ days, targets }: { days: DayValues[]; targets: Record<
           .join(", ")}`}
       >
         <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 320, height: 208 }}>
-          <BarChart data={days} margin={{ top: 14, right: 4, bottom: 0, left: -12 }} barCategoryGap={weekly ? "28%" : "18%"} accessibilityLayer={false}>
+          <BarChart
+            data={days}
+            margin={{ top: 14, right: 4, bottom: 0, left: -12 }}
+            barCategoryGap={weekly ? "28%" : "18%"}
+            accessibilityLayer={false}
+          >
             <CartesianGrid vertical={false} stroke="var(--border)" />
             <XAxis
               dataKey="day"
-              tickFormatter={(day: IsoDate) => (weekly ? formatDate(day, "weekdayShort").slice(0, 2) : formatDate(day, "dayNumber"))}
+              tickFormatter={(day: IsoDate) =>
+                weekly ? formatDate(day, "weekdayShort").slice(0, 2) : formatDate(day, "dayNumber")
+              }
               tick={{ fill: "var(--muted-foreground)", fontSize: 11 }}
               tickLine={false}
               axisLine={false}
@@ -73,7 +112,9 @@ export function DayBars({ days, targets }: { days: DayValues[]; targets: Record<
                 return (
                   <div className="rounded-lg border border-border bg-popover px-3 py-2 text-[0.8125rem] shadow-lift">
                     <p className="text-muted-foreground">{formatDate(row.day, "medium")}</p>
-                    <p className="font-semibold">{row[metric] > 0 ? `${wholeNumber(row[metric])} ${unit}` : "Nothing logged"}</p>
+                    <p className="font-semibold">
+                      {row[metric] > 0 ? `${wholeNumber(row[metric])} ${unit}` : "Nothing logged"}
+                    </p>
                   </div>
                 );
               }}

@@ -41,7 +41,8 @@ test("water: one tap, a custom amount, a new goal, undo and history", async ({ p
 test("habits: tick, add, pause, resume and delete", async ({ page }) => {
   await page.goto("/habits");
   const habits = main(page);
-  const todayFlower = (name: string) => habits.getByRole("button", { name: new RegExp(`^${name}, `), disabled: false }).last();
+  const todayFlower = (name: string) =>
+    habits.getByRole("button", { name: new RegExp(`^${name}, `), disabled: false }).last();
   await todayFlower("Slept 7–9 hours").click();
   await expect(todayFlower("Slept 7–9 hours")).toHaveAttribute("aria-pressed", "true");
   await page.waitForTimeout(800);

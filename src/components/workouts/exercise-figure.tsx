@@ -79,7 +79,12 @@ export function ExerciseFigure({
       aria-hidden={animate ? undefined : true}
     >
       {scene ? (
-        <svg viewBox="0 0 240 180" className="absolute inset-0 size-full" role="img" aria-label={`Illustration of ${name}`}>
+        <svg
+          viewBox="0 0 240 180"
+          className="absolute inset-0 size-full"
+          role="img"
+          aria-label={`Illustration of ${name}`}
+        >
           <ellipse cx="120" cy="170" rx="96" ry="6" fill="#765365" opacity="0.08" />
           <Figure scene={scene} t={moving && moment !== null ? moment : scene.still} />
         </svg>

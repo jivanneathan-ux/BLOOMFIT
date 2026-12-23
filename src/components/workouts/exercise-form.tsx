@@ -12,7 +12,8 @@ import type { ProgrammeExercise } from "@/lib/data/workouts";
 import type { ExerciseGuide } from "@/lib/exercise-library";
 import { KIND_LABELS, usesReps, usesWeight, type ExerciseKind } from "@/lib/workouts";
 
-const text = (value: number | null | undefined) => (value === null || value === undefined ? "" : String(value));
+const text = (value: number | null | undefined) =>
+  value === null || value === undefined ? "" : String(value);
 
 export type ExerciseSource =
   | { type: "edit"; exercise: ProgrammeExercise }
@@ -30,7 +31,9 @@ function startingValues(source: ExerciseSource) {
       reps_min: text(exercise.reps_min),
       reps_max: text(exercise.reps_max),
       per_side: exercise.per_side,
-      duration: text(exercise.kind === "cardio" ? (exercise.duration_seconds ?? 600) / 60 : exercise.duration_seconds),
+      duration: text(
+        exercise.kind === "cardio" ? (exercise.duration_seconds ?? 600) / 60 : exercise.duration_seconds,
+      ),
       rest_seconds: text(exercise.rest_seconds),
       target_weight_kg: text(exercise.target_weight_kg),
       note: exercise.note ?? "",
@@ -46,7 +49,11 @@ function startingValues(source: ExerciseSource) {
     reps_min: text(guide?.defaults.reps_min ?? 10),
     reps_max: text(guide?.defaults.reps_max ?? 12),
     per_side: guide?.defaults.per_side ?? false,
-    duration: text(guide?.kind === "cardio" ? (guide.defaults.duration_seconds ?? 600) / 60 : (guide?.defaults.duration_seconds ?? 30)),
+    duration: text(
+      guide?.kind === "cardio"
+        ? (guide.defaults.duration_seconds ?? 600) / 60
+        : (guide?.defaults.duration_seconds ?? 30),
+    ),
     rest_seconds: text(guide?.defaults.rest_seconds ?? 60),
     target_weight_kg: "",
     note: "",
@@ -54,7 +61,15 @@ function startingValues(source: ExerciseSource) {
   };
 }
 
-export function ExerciseForm({ planId, source, onDone }: { planId: string; source: ExerciseSource; onDone: () => void }) {
+export function ExerciseForm({
+  planId,
+  source,
+  onDone,
+}: {
+  planId: string;
+  source: ExerciseSource;
+  onDone: () => void;
+}) {
   const [values, setValues] = useState(() => startingValues(source));
   const [errors, setErrors] = useState<Record<string, string>>({});
   const { run, pending } = useAction();
@@ -78,7 +93,11 @@ export function ExerciseForm({ planId, source, onDone }: { planId: string; sourc
           reps_min: values.reps_min,
           reps_max: values.reps_max,
           per_side: values.per_side,
-          duration_seconds: usesReps(values.kind) ? null : Number.isFinite(length) ? Math.round(length * (cardio ? 60 : 1)) : values.duration,
+          duration_seconds: usesReps(values.kind)
+            ? null
+            : Number.isFinite(length)
+              ? Math.round(length * (cardio ? 60 : 1))
+              : values.duration,
           rest_seconds: values.rest_seconds,
           target_weight_kg: values.target_weight_kg,
           note: values.note,
@@ -109,7 +128,8 @@ export function ExerciseForm({ planId, source, onDone }: { planId: string; sourc
     if (sure) run(() => deleteExercise(editing.id), { success: "Removed from this day", onSuccess: onDone });
   };
 
-  const listError = (key: string) => errors[key] ?? Object.entries(errors).find(([path]) => path.startsWith(`${key}.`))?.[1];
+  const listError = (key: string) =>
+    errors[key] ?? Object.entries(errors).find(([path]) => path.startsWith(`${key}.`))?.[1];
 
   return (
     <form
@@ -121,10 +141,18 @@ export function ExerciseForm({ planId, source, onDone }: { planId: string; sourc
       }}
     >
       <Field label="Exercise" error={errors.name}>
-        <Input value={values.name} maxLength={80} placeholder="Cable crunch" onChange={(event) => change({ name: event.target.value })} />
+        <Input
+          value={values.name}
+          maxLength={80}
+          placeholder="Cable crunch"
+          onChange={(event) => change({ name: event.target.value })}
+        />
       </Field>
       <Field label="Type">
-        <Select value={values.kind} onChange={(event) => change({ kind: event.target.value as ExerciseKind })}>
+        <Select
+          value={values.kind}
+          onChange={(event) => change({ kind: event.target.value as ExerciseKind })}
+        >
           {Object.entries(KIND_LABELS).map(([kind, label]) => (
             <option key={kind} value={kind}>
               {label}
@@ -134,30 +162,64 @@ export function ExerciseForm({ planId, source, onDone }: { planId: string; sourc
       </Field>
       <div className="grid grid-cols-3 gap-3">
         <Field label="Sets" error={errors.sets}>
-          <Input inputMode="numeric" value={values.sets} onChange={(event) => change({ sets: event.target.value })} />
+          <Input
+            inputMode="numeric"
+            value={values.sets}
+            onChange={(event) => change({ sets: event.target.value })}
+          />
         </Field>
         {usesReps(values.kind) ? (
           <>
             <Field label="Reps from" error={errors.reps_min}>
-              <Input inputMode="numeric" value={values.reps_min} onChange={(event) => change({ reps_min: event.target.value })} />
+              <Input
+                inputMode="numeric"
+                value={values.reps_min}
+                onChange={(event) => change({ reps_min: event.target.value })}
+              />
             </Field>
             <Field label="to" error={errors.reps_max}>
-              <Input inputMode="numeric" value={values.reps_max} onChange={(event) => change({ reps_max: event.target.value })} />
+              <Input
+                inputMode="numeric"
+                value={values.reps_max}
+                onChange={(event) => change({ reps_max: event.target.value })}
+              />
             </Field>
           </>
         ) : (
-          <Field label="Time" suffix={cardio ? "min" : "sec"} error={errors.duration_seconds} className="col-span-2">
-            <Input inputMode="decimal" value={values.duration} onChange={(event) => change({ duration: event.target.value })} />
+          <Field
+            label="Time"
+            suffix={cardio ? "min" : "sec"}
+            error={errors.duration_seconds}
+            className="col-span-2"
+          >
+            <Input
+              inputMode="decimal"
+              value={values.duration}
+              onChange={(event) => change({ duration: event.target.value })}
+            />
           </Field>
         )}
       </div>
       <div className="grid grid-cols-2 gap-3">
         <Field label="Rest" suffix="sec" error={errors.rest_seconds}>
-          <Input inputMode="numeric" value={values.rest_seconds} onChange={(event) => change({ rest_seconds: event.target.value })} />
+          <Input
+            inputMode="numeric"
+            value={values.rest_seconds}
+            onChange={(event) => change({ rest_seconds: event.target.value })}
+          />
         </Field>
         {usesWeight(values.kind) ? (
-          <Field label={values.kind === "assisted" ? "Help" : "Weight"} suffix="kg" optional error={errors.target_weight_kg}>
-            <Input inputMode="decimal" value={values.target_weight_kg} onChange={(event) => change({ target_weight_kg: event.target.value })} />
+          <Field
+            label={values.kind === "assisted" ? "Help" : "Weight"}
+            suffix="kg"
+            optional
+            error={errors.target_weight_kg}
+          >
+            <Input
+              inputMode="decimal"
+              value={values.target_weight_kg}
+              onChange={(event) => change({ target_weight_kg: event.target.value })}
+            />
           </Field>
         ) : null}
       </div>
@@ -171,17 +233,38 @@ export function ExerciseForm({ planId, source, onDone }: { planId: string; sourc
         />
       )}
       <Field label="Muscles" hint="Separate them with commas" optional error={listError("muscles")}>
-        <Input value={values.muscles} maxLength={330} placeholder="Glutes, Hamstrings" onChange={(event) => change({ muscles: event.target.value })} />
+        <Input
+          value={values.muscles}
+          maxLength={330}
+          placeholder="Glutes, Hamstrings"
+          onChange={(event) => change({ muscles: event.target.value })}
+        />
       </Field>
       <Field label="How to do it" hint="One step on each line" optional error={listError("instructions")}>
-        <Textarea value={values.instructions} maxLength={4800} onChange={(event) => change({ instructions: event.target.value })} />
+        <Textarea
+          value={values.instructions}
+          maxLength={4800}
+          onChange={(event) => change({ instructions: event.target.value })}
+        />
       </Field>
       <Field label="Note to yourself" optional error={errors.note}>
-        <Input value={values.note} maxLength={500} placeholder="Seat on 4, feet high" onChange={(event) => change({ note: event.target.value })} />
+        <Input
+          value={values.note}
+          maxLength={500}
+          placeholder="Seat on 4, feet high"
+          onChange={(event) => change({ note: event.target.value })}
+        />
       </Field>
       <div className="flex gap-2">
         {editing ? (
-          <Button variant="outline" size="icon" className="size-13" aria-label="Remove exercise" onClick={() => void remove()} disabled={pending}>
+          <Button
+            variant="outline"
+            size="icon"
+            className="size-13"
+            aria-label="Remove exercise"
+            onClick={() => void remove()}
+            disabled={pending}
+          >
             <Trash2 className="text-destructive" aria-hidden />
           </Button>
         ) : null}

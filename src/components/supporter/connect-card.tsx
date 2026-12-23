@@ -14,7 +14,10 @@ export function ConnectCard() {
   const { run, pending } = useAction();
   return (
     <Card>
-      <CardHeader title="Not connected yet" description="Your notes are kept and arrive once you're connected. If she created an invitation for you, enter its code here." />
+      <CardHeader
+        title="Not connected yet"
+        description="Your notes are kept and arrive once you're connected. If she created an invitation for you, enter its code here."
+      />
       <form
         noValidate
         className="grid gap-4"
@@ -30,7 +33,13 @@ export function ConnectCard() {
         }}
       >
         <Field label="Invitation code" error={error}>
-          <Input value={code} autoCapitalize="characters" autoComplete="off" spellCheck={false} onChange={(event) => setCode(event.target.value)} />
+          <Input
+            value={code}
+            autoCapitalize="characters"
+            autoComplete="off"
+            spellCheck={false}
+            onChange={(event) => setCode(event.target.value)}
+          />
         </Field>
         <Button type="submit" pending={pending}>
           Connect

@@ -11,7 +11,8 @@ import { formatDate } from "@/lib/dates";
 import { POSES } from "./photo-form";
 
 const poseLabel = (photo: ProgressPhoto) => POSES.find((pose) => pose.value === photo.pose)?.label ?? "";
-const describe = (photo: ProgressPhoto) => `${formatDate(photo.taken_on, "long")}, ${poseLabel(photo).toLowerCase()}`;
+const describe = (photo: ProgressPhoto) =>
+  `${formatDate(photo.taken_on, "long")}, ${poseLabel(photo).toLowerCase()}`;
 
 /** Starts with the oldest and newest photo in the same pose, so the comparison is fair. */
 function startingPair(photos: ProgressPhoto[]): [ProgressPhoto, ProgressPhoto] {
@@ -64,26 +65,50 @@ export function PhotoCompare({ photos }: { photos: ProgressPhoto[] }) {
         <div className="mt-4 grid grid-cols-2 gap-2">
           {[first, second].map((photo, index) => (
             <figure key={index}>
-              <PrivateImage url={photo.url} alt={`${index === 0 ? "Then" : "Now"}, ${describe(photo)}`} className="aspect-3/4 w-full rounded-2xl" />
-              <figcaption className="mt-1.5 text-center text-[0.8125rem] text-muted-foreground">{formatDate(photo.taken_on, "long")}</figcaption>
+              <PrivateImage
+                url={photo.url}
+                alt={`${index === 0 ? "Then" : "Now"}, ${describe(photo)}`}
+                className="aspect-3/4 w-full rounded-2xl"
+              />
+              <figcaption className="mt-1.5 text-center text-[0.8125rem] text-muted-foreground">
+                {formatDate(photo.taken_on, "long")}
+              </figcaption>
             </figure>
           ))}
         </div>
       ) : (
         <div className="relative mt-4 aspect-3/4 w-full touch-pan-y overflow-hidden rounded-2xl select-none">
-          <PrivateImage url={second.url} alt={`Now, ${describe(second)}`} className="absolute inset-0 size-full" />
+          <PrivateImage
+            url={second.url}
+            alt={`Now, ${describe(second)}`}
+            className="absolute inset-0 size-full"
+          />
           <div className="absolute inset-0" style={{ clipPath: `inset(0 ${100 - position}% 0 0)` }}>
-            <PrivateImage url={first.url} alt={`Then, ${describe(first)}`} className="absolute inset-0 size-full" />
+            <PrivateImage
+              url={first.url}
+              alt={`Then, ${describe(first)}`}
+              className="absolute inset-0 size-full"
+            />
           </div>
-          <span className="pointer-events-none absolute inset-y-0 w-0.5 bg-white shadow-lift" style={{ left: `${position}%` }} aria-hidden>
+          <span
+            className="pointer-events-none absolute inset-y-0 w-0.5 bg-white shadow-lift"
+            style={{ left: `${position}%` }}
+            aria-hidden
+          >
             <span className="absolute top-1/2 left-1/2 grid size-11 -translate-1/2 place-items-center rounded-full bg-white text-[#59384a] shadow-lift">
               <MoveHorizontal className="size-5" />
             </span>
           </span>
-          <span className="pointer-events-none absolute bottom-3 left-3 rounded-full bg-black/45 px-3 py-1 text-xs font-semibold text-white" aria-hidden>
+          <span
+            className="pointer-events-none absolute bottom-3 left-3 rounded-full bg-black/45 px-3 py-1 text-xs font-semibold text-white"
+            aria-hidden
+          >
             {formatDate(first.taken_on, "short")}
           </span>
-          <span className="pointer-events-none absolute right-3 bottom-3 rounded-full bg-black/45 px-3 py-1 text-xs font-semibold text-white" aria-hidden>
+          <span
+            className="pointer-events-none absolute right-3 bottom-3 rounded-full bg-black/45 px-3 py-1 text-xs font-semibold text-white"
+            aria-hidden
+          >
             {formatDate(second.taken_on, "short")}
           </span>
           <input

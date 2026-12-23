@@ -13,16 +13,31 @@ import { cn, compactNumber, plural } from "@/lib/utils";
 import { ExerciseFigure } from "./exercise-figure";
 import { StartWorkoutButton } from "./start-workout";
 
-const TONES = { focus: "bg-blush text-rose-ink", light: "bg-lavender text-lavender-ink", rest: "bg-sage-soft text-sage-ink" } as const;
+const TONES = {
+  focus: "bg-blush text-rose-ink",
+  light: "bg-lavender text-lavender-ink",
+  rest: "bg-sage-soft text-sage-ink",
+} as const;
 
 /** The week as a calendar, with the chosen day's plan underneath. */
-export function WorkoutWeek({ days, today, active }: { days: WorkoutDay[]; today: IsoDate; active: SessionSummary | null }) {
+export function WorkoutWeek({
+  days,
+  today,
+  active,
+}: {
+  days: WorkoutDay[];
+  today: IsoDate;
+  active: SessionSummary | null;
+}) {
   const [chosen, setChosen] = useState(() => (days.some((day) => day.date === today) ? today : days[0].date));
   const day = days.find((entry) => entry.date === chosen) ?? days[0];
 
   return (
     <>
-      <ol className="mb-4 grid grid-cols-7 gap-1 rounded-2xl border border-border/70 bg-card p-1.5 shadow-card" aria-label="Days of the week">
+      <ol
+        className="mb-4 grid grid-cols-7 gap-1 rounded-2xl border border-border/70 bg-card p-1.5 shadow-card"
+        aria-label="Days of the week"
+      >
         {days.map(({ date, plan, sessions }) => {
           const selected = date === day.date;
           const done = sessions.some((session) => session.status === "completed");
@@ -43,7 +58,13 @@ export function WorkoutWeek({ days, today, active }: { days: WorkoutDay[]; today
                 <span className={cn("text-xs", !selected && "text-muted-foreground")} aria-hidden>
                   {formatDate(date, "weekdayShort").slice(0, 2)}
                 </span>
-                <span className={cn("numeral text-2xl leading-tight", date === today && !selected && "text-rose-ink")} aria-hidden>
+                <span
+                  className={cn(
+                    "numeral text-2xl leading-tight",
+                    date === today && !selected && "text-rose-ink",
+                  )}
+                  aria-hidden
+                >
                   {formatDate(date, "dayNumber")}
                 </span>
                 <span className="mt-0.5 grid h-5 place-items-center">
@@ -53,7 +74,13 @@ export function WorkoutWeek({ days, today, active }: { days: WorkoutDay[]; today
                     <span
                       className={cn(
                         "size-1.5 rounded-full",
-                        plan?.intensity === "rest" || !plan ? "bg-transparent" : selected ? "bg-primary-foreground/80" : plan.intensity === "light" ? "bg-lavender-deep" : "bg-rose",
+                        plan?.intensity === "rest" || !plan
+                          ? "bg-transparent"
+                          : selected
+                            ? "bg-primary-foreground/80"
+                            : plan.intensity === "light"
+                              ? "bg-lavender-deep"
+                              : "bg-rose",
                       )}
                     />
                   )}
@@ -68,7 +95,15 @@ export function WorkoutWeek({ days, today, active }: { days: WorkoutDay[]; today
   );
 }
 
-function DayPanel({ day, today, active }: { day: WorkoutDay; today: IsoDate; active: SessionSummary | null }) {
+function DayPanel({
+  day,
+  today,
+  active,
+}: {
+  day: WorkoutDay;
+  today: IsoDate;
+  active: SessionSummary | null;
+}) {
   const { plan, date } = day;
   const isToday = date === today;
   const finished = day.sessions.filter((session) => session.status === "completed");
@@ -79,7 +114,11 @@ function DayPanel({ day, today, active }: { day: WorkoutDay; today: IsoDate; act
   return (
     <Card className="overflow-hidden p-0 sm:p-0">
       {lead ? (
-        <ExerciseFigure exerciseKey={lead.key} name={lead.name} className="aspect-16/9 rounded-none sm:aspect-5/2" />
+        <ExerciseFigure
+          exerciseKey={lead.key}
+          name={lead.name}
+          className="aspect-16/9 rounded-none sm:aspect-5/2"
+        />
       ) : (
         <div className="grid aspect-5/2 place-items-center bg-linear-to-br from-lavender to-blush">
           <BloomMark className="size-20" />
@@ -87,7 +126,11 @@ function DayPanel({ day, today, active }: { day: WorkoutDay; today: IsoDate; act
       )}
       <div className="p-5 sm:p-6">
         {plan ? (
-          <span className={cn("inline-block rounded-full px-3 py-1 text-xs font-semibold", TONES[plan.intensity])}>{INTENSITY_LABELS[plan.intensity]}</span>
+          <span
+            className={cn("inline-block rounded-full px-3 py-1 text-xs font-semibold", TONES[plan.intensity])}
+          >
+            {INTENSITY_LABELS[plan.intensity]}
+          </span>
         ) : null}
         <h2 className="mt-2 text-[1.9rem] leading-tight">{plan?.title ?? "Nothing planned"}</h2>
         <p className="text-sm text-muted-foreground">{formatDate(date, "full")}</p>
@@ -115,7 +158,10 @@ function DayPanel({ day, today, active }: { day: WorkoutDay; today: IsoDate; act
             <span className="min-w-0 flex-1">
               <span className="line-clamp-2 leading-snug font-semibold">{session.title}</span>
               <span className="block text-[0.8125rem]">
-                Done{session.duration_seconds ? ` in ${formatDuration(Math.max(60, Math.round(session.duration_seconds / 60) * 60))}` : ""}
+                Done
+                {session.duration_seconds
+                  ? ` in ${formatDuration(Math.max(60, Math.round(session.duration_seconds / 60) * 60))}`
+                  : ""}
               </span>
             </span>
             <ChevronRight className="size-5 shrink-0" aria-hidden />
@@ -124,7 +170,11 @@ function DayPanel({ day, today, active }: { day: WorkoutDay; today: IsoDate; act
 
         <div className="mt-4 flex gap-2">
           {active ? (
-            <Button asChild size="lg" className="h-auto min-h-13 flex-1 shrink py-3 text-center leading-snug whitespace-normal">
+            <Button
+              asChild
+              size="lg"
+              className="h-auto min-h-13 flex-1 shrink py-3 text-center leading-snug whitespace-normal"
+            >
               <Link href={`/workouts/session/${active.id}`}>
                 Continue {active.title} <ArrowRight aria-hidden />
               </Link>
@@ -149,7 +199,12 @@ function DayPanel({ day, today, active }: { day: WorkoutDay; today: IsoDate; act
                   href={`/workouts/exercises/${exercise.key}`}
                   className="flex items-center gap-3 rounded-xl p-1.5 transition-colors outline-none hover:bg-muted focus-visible:ring-4 focus-visible:ring-ring/35"
                 >
-                  <ExerciseFigure exerciseKey={exercise.key} name={exercise.name} animate={false} className="aspect-square size-14 shrink-0 rounded-xl" />
+                  <ExerciseFigure
+                    exerciseKey={exercise.key}
+                    name={exercise.name}
+                    animate={false}
+                    className="aspect-square size-14 shrink-0 rounded-xl"
+                  />
                   <span className="min-w-0 flex-1">
                     <span className="block leading-snug font-semibold">{exercise.name}</span>
                     <span className="block text-[0.8125rem] text-muted-foreground">
@@ -163,7 +218,9 @@ function DayPanel({ day, today, active }: { day: WorkoutDay; today: IsoDate; act
             ))}
           </ol>
         ) : (
-          <p className="mt-4 text-sm text-muted-foreground">Rest is part of the plan. A walk, a stretch or a nap all count.</p>
+          <p className="mt-4 text-sm text-muted-foreground">
+            Rest is part of the plan. A walk, a stretch or a nap all count.
+          </p>
         )}
       </div>
     </Card>

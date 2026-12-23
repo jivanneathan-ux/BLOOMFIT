@@ -21,7 +21,9 @@ export function RecordsCard({ records, limit }: { records: PersonalRecord[]; lim
     <Card>
       <CardHeader
         title="Personal bests"
-        description={records.length > 0 ? "From every workout you finished" : "They appear here after your first workout"}
+        description={
+          records.length > 0 ? "From every workout you finished" : "They appear here after your first workout"
+        }
         className={records.length > 0 ? "mb-2" : "mb-0"}
       />
       <ul className="-mx-1.5">
@@ -31,10 +33,17 @@ export function RecordsCard({ records, limit }: { records: PersonalRecord[]; lim
               href={`/workouts/exercises/${record.exercise_key}`}
               className="flex items-center gap-3 rounded-xl p-1.5 transition-colors outline-none hover:bg-muted focus-visible:ring-4 focus-visible:ring-ring/35"
             >
-              <ExerciseFigure exerciseKey={record.exercise_key} name={record.exercise_name} animate={false} className="aspect-square size-12 shrink-0 rounded-xl" />
+              <ExerciseFigure
+                exerciseKey={record.exercise_key}
+                name={record.exercise_name}
+                animate={false}
+                className="aspect-square size-12 shrink-0 rounded-xl"
+              />
               <span className="min-w-0 flex-1">
                 <span className="block leading-snug font-semibold">{record.exercise_name}</span>
-                <span className="block text-[0.8125rem] text-muted-foreground">{formatDate(record.achieved_on, "medium")}</span>
+                <span className="block text-[0.8125rem] text-muted-foreground">
+                  {formatDate(record.achieved_on, "medium")}
+                </span>
               </span>
               <Best record={record} />
             </Link>

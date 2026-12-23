@@ -29,7 +29,12 @@ export function TargetsCard({ targets }: { targets: Targets }) {
         title="Daily targets"
         description="Starting points, not limits"
         action={
-          <Button variant="ghost" size="icon" aria-label="Edit daily targets" onClick={() => setForm((current) => ({ open: true, run: current.run + 1 }))}>
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label="Edit daily targets"
+            onClick={() => setForm((current) => ({ open: true, run: current.run + 1 }))}
+          >
             <Pencil className="size-4.5" aria-hidden />
           </Button>
         }
@@ -45,8 +50,17 @@ export function TargetsCard({ targets }: { targets: Targets }) {
           </div>
         ))}
       </dl>
-      <Sheet open={form.open} onOpenChange={(open) => setForm((current) => ({ ...current, open }))} title="Daily targets" description="Only you change these. If you feel tired or hungry, more food is a good answer.">
-        <TargetsForm key={form.run} targets={targets} onDone={() => setForm((current) => ({ ...current, open: false }))} />
+      <Sheet
+        open={form.open}
+        onOpenChange={(open) => setForm((current) => ({ ...current, open }))}
+        title="Daily targets"
+        description="Only you change these. If you feel tired or hungry, more food is a good answer."
+      >
+        <TargetsForm
+          key={form.run}
+          targets={targets}
+          onDone={() => setForm((current) => ({ ...current, open: false }))}
+        />
       </Sheet>
     </Card>
   );
@@ -54,12 +68,18 @@ export function TargetsCard({ targets }: { targets: Targets }) {
 
 function TargetsForm({ targets, onDone }: { targets: Targets; onDone: () => void }) {
   const [values, setValues] = useState(
-    () => Object.fromEntries(FIELDS.map(({ key, input }) => [input, String(targets[key])])) as Record<InputKey, string>,
+    () =>
+      Object.fromEntries(FIELDS.map(({ key, input }) => [input, String(targets[key])])) as Record<
+        InputKey,
+        string
+      >,
   );
   const [errors, setErrors] = useState<Record<string, string>>({});
   const { run, pending } = useAction();
   const grams = (key: InputKey) => Number(values[key].replace(",", ".")) || 0;
-  const fromMacros = Math.round(grams("protein_target_g") * 4 + grams("carbs_target_g") * 4 + grams("fat_target_g") * 9);
+  const fromMacros = Math.round(
+    grams("protein_target_g") * 4 + grams("carbs_target_g") * 4 + grams("fat_target_g") * 9,
+  );
   return (
     <form
       noValidate
@@ -78,8 +98,18 @@ function TargetsForm({ targets, onDone }: { targets: Targets; onDone: () => void
     >
       <div className="grid grid-cols-2 gap-3">
         {FIELDS.map(({ input, label, unit }, index) => (
-          <Field key={input} label={label} suffix={unit} error={errors[input]} className={index === 0 ? "col-span-2" : undefined}>
-            <Input inputMode="numeric" value={values[input]} onChange={(event) => setValues((current) => ({ ...current, [input]: event.target.value }))} />
+          <Field
+            key={input}
+            label={label}
+            suffix={unit}
+            error={errors[input]}
+            className={index === 0 ? "col-span-2" : undefined}
+          >
+            <Input
+              inputMode="numeric"
+              value={values[input]}
+              onChange={(event) => setValues((current) => ({ ...current, [input]: event.target.value }))}
+            />
           </Field>
         ))}
       </div>

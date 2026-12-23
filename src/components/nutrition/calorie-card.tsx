@@ -9,16 +9,35 @@ const MACROS = [
   { key: "fat_g", label: "Fat", color: "var(--lavender-deep)" },
 ] as const;
 
-export function CalorieCard({ totals, targets, isToday = true, className }: { totals: Macros; targets: Targets; isToday?: boolean; className?: string }) {
+export function CalorieCard({
+  totals,
+  targets,
+  isToday = true,
+  className,
+}: {
+  totals: Macros;
+  targets: Targets;
+  isToday?: boolean;
+  className?: string;
+}) {
   const { remaining, over } = balance(totals.calories, targets.calories);
   return (
     <Card className={cn("grid content-start", className)}>
       <h2 className="sr-only">Calories and macros</h2>
       {/* On the smallest phones the bars move below the ring. */}
       <div className="flex flex-wrap items-center gap-5 sm:gap-8">
-        <ProgressRing value={totals.calories} max={targets.calories} label="Calories" size={150} stroke={13} className="mx-auto">
+        <ProgressRing
+          value={totals.calories}
+          max={targets.calories}
+          label="Calories"
+          size={150}
+          stroke={13}
+          className="mx-auto"
+        >
           <span className="numeral block text-[2.6rem] leading-none">{wholeNumber(totals.calories)}</span>
-          <span className="mt-0.5 block text-xs text-muted-foreground">of {wholeNumber(targets.calories)} kcal</span>
+          <span className="mt-0.5 block text-xs text-muted-foreground">
+            of {wholeNumber(targets.calories)} kcal
+          </span>
         </ProgressRing>
         <div className="grid min-w-32 flex-1 gap-3.5">
           {MACROS.map(({ key, label, color }) => (
@@ -36,10 +55,14 @@ export function CalorieCard({ totals, targets, isToday = true, className }: { to
       </div>
       <div className="mt-5 rounded-xl bg-muted px-4 py-3">
         <p className="font-semibold">
-          {over > 0 ? `${wholeNumber(over)} kcal above your guide` : `${wholeNumber(remaining)} kcal remaining`}
+          {over > 0
+            ? `${wholeNumber(over)} kcal above your guide`
+            : `${wholeNumber(remaining)} kcal remaining`}
         </p>
         <p className="mt-0.5 text-[0.8125rem] leading-snug text-muted-foreground">
-          {isToday ? calorieMessage(totals.calories, targets.calories) : "Every day looks a little different, and that's fine."}
+          {isToday
+            ? calorieMessage(totals.calories, targets.calories)
+            : "Every day looks a little different, and that's fine."}
         </p>
       </div>
     </Card>

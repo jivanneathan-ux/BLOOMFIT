@@ -27,7 +27,10 @@ async function Day({ searchParams }: { searchParams: PageProps<"/water">["search
   const viewer = await requirePrimary();
   const { date: asked } = await searchParams;
   const date = isIsoDate(asked) && asked <= viewer.today ? asked : viewer.today;
-  const [{ entries }, days] = await Promise.all([getWater(viewer, date), getDailySummary(viewer, addDays(viewer.today, -13), viewer.today)]);
+  const [{ entries }, days] = await Promise.all([
+    getWater(viewer, date),
+    getDailySummary(viewer, addDays(viewer.today, -13), viewer.today),
+  ]);
   const { timezone, water_target_ml: goal } = viewer.profile;
   const drinks = entries.map(({ id, amount_ml, created_at }) => {
     const added = new Date(created_at);

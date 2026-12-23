@@ -7,7 +7,17 @@ import { logPlannedMeal } from "@/lib/actions/nutrition";
 import type { IsoDate } from "@/lib/dates";
 
 /** Adds a planned meal to the diary with one tap. */
-export function LogMealButton({ id, name, date, logged }: { id: string; name: string; date: IsoDate; logged: boolean }) {
+export function LogMealButton({
+  id,
+  name,
+  date,
+  logged,
+}: {
+  id: string;
+  name: string;
+  date: IsoDate;
+  logged: boolean;
+}) {
   const { run, pending } = useAction();
   if (logged) {
     return (

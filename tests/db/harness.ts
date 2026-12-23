@@ -56,7 +56,10 @@ export async function createTestDb(): Promise<TestDb> {
     },
     async signUp(code, displayName) {
       const id = randomUUID();
-      const meta = { ...(code ? { invite_code: code } : {}), ...(displayName ? { display_name: displayName } : {}) };
+      const meta = {
+        ...(code ? { invite_code: code } : {}),
+        ...(displayName ? { display_name: displayName } : {}),
+      };
       // The auth server inserts the user as its own role, not as the owner.
       await raw.transaction(async (tx) => {
         await tx.exec("set local role supabase_auth_admin");

@@ -7,7 +7,14 @@ import { requireViewer } from "@/lib/auth/viewer";
 import { isSupabaseConfigured } from "@/lib/env";
 import { getSiteUrl } from "@/lib/site-url";
 import { createClient } from "@/lib/supabase/server";
-import { changePasswordSchema, forgotSchema, inviteCode, loginSchema, registerSchema, resetSchema } from "@/lib/validation/schemas";
+import {
+  changePasswordSchema,
+  forgotSchema,
+  inviteCode,
+  loginSchema,
+  registerSchema,
+  resetSchema,
+} from "@/lib/validation/schemas";
 import type { ActionResult } from "./result";
 import { done, failure, invalid, success } from "./support";
 
@@ -46,7 +53,8 @@ export async function checkInvitation(code: string): Promise<ActionResult<"prima
   const { data, error } = await supabase.rpc("check_invite", { p_code: parsed.data });
   if (error) return failure("We couldn't check that code just now. Please try again.");
   const result = data as { valid?: boolean; role?: "primary" | "supporter" } | null;
-  if (!result?.valid || !result.role) return failure("That invitation isn't valid, or it has already been used.");
+  if (!result?.valid || !result.role)
+    return failure("That invitation isn't valid, or it has already been used.");
   return success(result.role);
 }
 
@@ -95,7 +103,8 @@ export async function requestPasswordReset(_: FormState, form: FormData): Promis
     redirectTo: `${getSiteUrl()}/auth/confirm?next=/reset-password`,
   });
   // The answer is the same whether or not the address has an account.
-  if (error?.status === 429) return failure("An email was requested just now. Please wait a minute and try again.");
+  if (error?.status === 429)
+    return failure("An email was requested just now. Please wait a minute and try again.");
   if (error) {
     console.error("[bloomfit] password reset email", error.code, error.message);
     return failure("We couldn't send the email. Please ask the person who invited you for help.");
@@ -109,7 +118,8 @@ export async function resetPassword(_: FormState, form: FormData): Promise<FormS
 
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
-  if (!cameFromEmailLink(data?.claims?.amr)) return failure("This reset link has expired. Please ask for a new one.");
+  if (!cameFromEmailLink(data?.claims?.amr))
+    return failure("This reset link has expired. Please ask for a new one.");
   const { error } = await supabase.auth.updateUser({ password: parsed.data.password });
   if (error) {
     if (error.code === "same_password") return failure("That's already your password. Choose a new one.");
@@ -144,13 +154,22 @@ export async function changePassword(_: FormState, form: FormData): Promise<Form
   if (!parsed.success) return invalid(parsed.error);
   if (!viewer.email) return failure("Please sign in again first.");
 
-  const check = await viewer.supabase.auth.signInWithPassword({ email: viewer.email, password: parsed.data.current });
+  const check = await viewer.supabase.auth.signInWithPassword({
+    email: viewer.email,
+    password: parsed.data.current,
+  });
   if (check.error) {
-    const message = check.error.status === 429 ? "Too many tries for now. Please wait a little." : "That isn't your current password";
+    const message =
+      check.error.status === 429
+        ? "Too many tries for now. Please wait a little."
+        : "That isn't your current password";
     return failure(message, { current: message });
   }
   const { error } = await viewer.supabase.auth.updateUser({ password: parsed.data.password });
-  if (error) return failure(error.code === "same_password" ? "That's already your password." : "We couldn't change your password.");
+  if (error)
+    return failure(
+      error.code === "same_password" ? "That's already your password." : "We couldn't change your password.",
+    );
   await viewer.supabase.auth.signOut({ scope: "others" });
   return done();
 }

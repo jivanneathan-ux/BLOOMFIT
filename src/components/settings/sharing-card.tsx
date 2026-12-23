@@ -16,17 +16,27 @@ import { SHARE_INFO, SHARE_KEYS, type ShareKey } from "@/lib/sharing";
 export function SharingCard({ connection }: { connection: Connection | null }) {
   const { run, pending } = useAction();
   const confirm = useConfirm();
-  const [shares, change] = useOptimistic(connection?.shares ?? ({} as Partial<Record<ShareKey, boolean>>), (current, [key, value]: [ShareKey, boolean]) => ({ ...current, [key]: value }));
+  const [shares, change] = useOptimistic(
+    connection?.shares ?? ({} as Partial<Record<ShareKey, boolean>>),
+    (current, [key, value]: [ShareKey, boolean]) => ({ ...current, [key]: value }),
+  );
   const [code, setCode] = useState<string | null>(null);
 
   if (!connection) {
     return (
       <Card>
-        <CardHeader title="Someone who loves you" description="They can send you little notes. They see nothing of yours unless you switch it on." />
+        <CardHeader
+          title="Someone who loves you"
+          description="They can send you little notes. They see nothing of yours unless you switch it on."
+        />
         {code ? (
           <InviteCode code={code} />
         ) : (
-          <Button variant="soft" pending={pending} onClick={() => run(() => inviteSupporter(), { onSuccess: setCode })}>
+          <Button
+            variant="soft"
+            pending={pending}
+            onClick={() => run(() => inviteSupporter(), { onSuccess: setCode })}
+          >
             <HeartHandshake aria-hidden /> Create an invitation
           </Button>
         )}
@@ -47,7 +57,11 @@ export function SharingCard({ connection }: { connection: Connection | null }) {
 
   return (
     <Card>
-      <CardHeader title={`What ${name} can see`} description="Everything is off until you say otherwise. Your diary, photos and body measurements are never shared." className="mb-1" />
+      <CardHeader
+        title={`What ${name} can see`}
+        description="Everything is off until you say otherwise. Your diary, photos and body measurements are never shared."
+        className="mb-1"
+      />
       <div className="divide-y divide-border">
         {SHARE_KEYS.map((key) => (
           <SwitchRow
@@ -64,7 +78,13 @@ export function SharingCard({ connection }: { connection: Connection | null }) {
           />
         ))}
       </div>
-      <Button variant="ghost" size="sm" className="mt-2 -ml-3 h-auto min-h-10 max-w-full py-1.5 text-left whitespace-normal text-destructive" pending={pending} onClick={() => void disconnect()}>
+      <Button
+        variant="ghost"
+        size="sm"
+        className="mt-2 -ml-3 h-auto min-h-10 max-w-full py-1.5 text-left whitespace-normal text-destructive"
+        pending={pending}
+        onClick={() => void disconnect()}
+      >
         Disconnect from {name}
       </Button>
     </Card>
@@ -80,7 +100,8 @@ function InviteCode({ code }: { code: string }) {
       await navigator.clipboard.writeText(data.url);
       toast.success("Link copied");
     } catch (error) {
-      if (!(error instanceof DOMException && error.name === "AbortError")) toast.error("That didn't work here. Please copy the code instead.");
+      if (!(error instanceof DOMException && error.name === "AbortError"))
+        toast.error("That didn't work here. Please copy the code instead.");
     }
   };
   const copy = async () => {
@@ -103,7 +124,9 @@ function InviteCode({ code }: { code: string }) {
           <Copy aria-hidden /> Copy
         </Button>
       </div>
-      <p className="mt-3 text-[0.8125rem]">Works once, for seven days. It won&apos;t be shown again, but you can always make a new one.</p>
+      <p className="mt-3 text-[0.8125rem]">
+        Works once, for seven days. It won&apos;t be shown again, but you can always make a new one.
+      </p>
     </div>
   );
 }

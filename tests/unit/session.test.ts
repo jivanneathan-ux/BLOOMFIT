@@ -29,9 +29,25 @@ const squat: PlannedExercise = {
   duration_seconds: null,
   rest_seconds: 60,
 };
-const plank: PlannedExercise = { ...squat, key: "plank", name: "Plank", kind: "timed", reps_min: null, reps_max: null, duration_seconds: 30 };
+const plank: PlannedExercise = {
+  ...squat,
+  key: "plank",
+  name: "Plank",
+  kind: "timed",
+  reps_min: null,
+  reps_max: null,
+  duration_seconds: 30,
+};
 
-const draft = (values: Partial<SetDraft> = {}): SetDraft => ({ weight: "", reps: "10", seconds: "", rir: null, done: false, saved: false, ...values });
+const draft = (values: Partial<SetDraft> = {}): SetDraft => ({
+  weight: "",
+  reps: "10",
+  seconds: "",
+  rir: null,
+  done: false,
+  saved: false,
+  ...values,
+});
 const result = (set_number: number, reps: number, weight_kg: number | null): SetResult => ({
   set_number,
   reps,
@@ -61,7 +77,11 @@ describe("starting a session", () => {
 describe("coming back to a session", () => {
   it("keeps a set that never reached the database", () => {
     const phone = [draft({ done: true, saved: false, weight: "20" }), draft()];
-    expect(restoreSets([draft(), draft()], phone)[0]).toMatchObject({ done: true, saved: false, weight: "20" });
+    expect(restoreSets([draft(), draft()], phone)[0]).toMatchObject({
+      done: true,
+      saved: false,
+      weight: "20",
+    });
   });
 
   it("trusts the database over a set the phone thinks is saved", () => {
@@ -70,7 +90,10 @@ describe("coming back to a session", () => {
   });
 
   it("keeps numbers she typed without ticking", () => {
-    expect(restoreSets([draft()], [draft({ weight: "17,5" })])[0]).toMatchObject({ weight: "17,5", done: false });
+    expect(restoreSets([draft()], [draft({ weight: "17,5" })])[0]).toMatchObject({
+      weight: "17,5",
+      done: false,
+    });
   });
 
   it("never loses a stored set when the phone remembers fewer rows", () => {
@@ -88,11 +111,19 @@ describe("ticking sets", () => {
   });
 
   it("understands a comma as a decimal point", () => {
-    expect(toSetInput(squat, 0, 0, draft({ weight: "12,5" }))).toMatchObject({ weight_kg: 12.5, set_number: 1 });
+    expect(toSetInput(squat, 0, 0, draft({ weight: "12,5" }))).toMatchObject({
+      weight_kg: 12.5,
+      set_number: 1,
+    });
   });
 
   it("carries a weight forward without replacing typed ones", () => {
-    const sets = [draft({ weight: "30", done: true }), draft(), draft({ weight: "35" }), draft({ done: true })];
+    const sets = [
+      draft({ weight: "30", done: true }),
+      draft(),
+      draft({ weight: "35" }),
+      draft({ done: true }),
+    ];
     expect(carryWeight(sets, 0).map((set) => set.weight)).toEqual(["30", "30", "35", ""]);
   });
 

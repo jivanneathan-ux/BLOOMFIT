@@ -16,15 +16,21 @@ import { compactNumber, round } from "@/lib/utils";
 import { MeasurementForm } from "./measurement-form";
 
 const SHOWN = 6;
-const contextLabel = (value: string) => CONTEXT_OPTIONS.find((option) => option.value === value)?.label ?? value;
+const contextLabel = (value: string) =>
+  CONTEXT_OPTIONS.find((option) => option.value === value)?.label ?? value;
 
 export function CheckIns({ measurements, today }: { measurements: Measurement[]; today: IsoDate }) {
-  const [form, setForm] = useState<{ open: boolean; entry: Measurement | null; run: number }>({ open: false, entry: null, run: 0 });
+  const [form, setForm] = useState<{ open: boolean; entry: Measurement | null; run: number }>({
+    open: false,
+    entry: null,
+    run: 0,
+  });
   const [showAll, setShowAll] = useState(false);
   const { run } = useAction();
   const confirm = useConfirm();
   const shown = showAll ? measurements : measurements.slice(0, SHOWN);
-  const edit = (entry: Measurement | null) => setForm((current) => ({ open: true, entry, run: current.run + 1 }));
+  const edit = (entry: Measurement | null) =>
+    setForm((current) => ({ open: true, entry, run: current.run + 1 }));
 
   const remove = async (entry: Measurement) => {
     const sure = await confirm({
@@ -49,11 +55,18 @@ export function CheckIns({ measurements, today }: { measurements: Measurement[];
             {shown.map((entry) => (
               <li key={entry.id} className="flex items-start gap-2 py-3">
                 <div className="min-w-0 flex-1">
-                  <p className="text-[0.8125rem] text-muted-foreground">{formatDate(entry.measured_on, entry.measured_on.slice(0, 4) === today.slice(0, 4) ? "medium" : "long")}</p>
+                  <p className="text-[0.8125rem] text-muted-foreground">
+                    {formatDate(
+                      entry.measured_on,
+                      entry.measured_on.slice(0, 4) === today.slice(0, 4) ? "medium" : "long",
+                    )}
+                  </p>
                   <p className="flex flex-wrap gap-x-4 gap-y-0.5">
                     {METRICS.filter((metric) => entry[metric] !== null).map((metric) => (
                       <span key={metric}>
-                        <span className="text-[0.8125rem] text-muted-foreground">{METRIC_INFO[metric].label}</span>{" "}
+                        <span className="text-[0.8125rem] text-muted-foreground">
+                          {METRIC_INFO[metric].label}
+                        </span>{" "}
                         <span className="font-semibold">
                           {compactNumber(entry[metric] as number)} {METRIC_INFO[metric].unit}
                         </span>
@@ -63,17 +76,27 @@ export function CheckIns({ measurements, today }: { measurements: Measurement[];
                   {entry.context.length > 0 ? (
                     <p className="mt-1.5 flex flex-wrap gap-1.5">
                       {entry.context.map((value) => (
-                        <span key={value} className="rounded-full bg-lavender px-2.5 py-0.5 text-xs font-medium text-lavender-ink">
+                        <span
+                          key={value}
+                          className="rounded-full bg-lavender px-2.5 py-0.5 text-xs font-medium text-lavender-ink"
+                        >
                           {contextLabel(value)}
                         </span>
                       ))}
                     </p>
                   ) : null}
-                  {entry.note ? <p className="mt-1.5 text-sm break-words text-muted-foreground italic">{entry.note}</p> : null}
+                  {entry.note ? (
+                    <p className="mt-1.5 text-sm break-words text-muted-foreground italic">{entry.note}</p>
+                  ) : null}
                 </div>
                 <Menu>
                   <MenuTrigger asChild>
-                    <Button variant="ghost" size="icon" className="-mr-2" aria-label={`Options for ${formatDate(entry.measured_on, "medium")}`}>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="-mr-2"
+                      aria-label={`Options for ${formatDate(entry.measured_on, "medium")}`}
+                    >
                       <MoreHorizontal className="size-5" aria-hidden />
                     </Button>
                   </MenuTrigger>
@@ -99,7 +122,11 @@ export function CheckIns({ measurements, today }: { measurements: Measurement[];
 
       {measurements.length > 1 ? <CompareCard measurements={measurements} /> : null}
 
-      <Sheet open={form.open} onOpenChange={(open) => setForm((current) => ({ ...current, open }))} title={form.entry ? "Edit check-in" : "A gentle check-in"}>
+      <Sheet
+        open={form.open}
+        onOpenChange={(open) => setForm((current) => ({ ...current, open }))}
+        title={form.entry ? "Edit check-in" : "A gentle check-in"}
+      >
         <MeasurementForm
           key={form.run}
           entry={form.entry}
@@ -115,7 +142,8 @@ export function CheckIns({ measurements, today }: { measurements: Measurement[];
 /** The oldest check-in that shares the most numbers with the newest one. */
 function startingPoint(measurements: Measurement[]) {
   const [newest, ...older] = measurements;
-  const shared = (entry: Measurement) => METRICS.filter((metric) => entry[metric] !== null && newest[metric] !== null).length;
+  const shared = (entry: Measurement) =>
+    METRICS.filter((metric) => entry[metric] !== null && newest[metric] !== null).length;
   return older.reduce((best, entry) => (shared(entry) >= shared(best) ? entry : best));
 }
 

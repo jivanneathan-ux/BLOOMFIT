@@ -4,9 +4,14 @@ import sharp from "sharp";
 
 const PETAL = "M0 0C-15 -10 -21 -34 -8 -49C-4 -54 4 -54 8 -49C21 -34 15 -10 0 0Z";
 const petals = (scale, fill, turn = 0) =>
-  [0, 72, 144, 216, 288].map((angle) => `<path d="${PETAL}" transform="rotate(${angle + turn}) scale(${scale})" fill="${fill}"/>`).join("");
+  [0, 72, 144, 216, 288]
+    .map((angle) => `<path d="${PETAL}" transform="rotate(${angle + turn}) scale(${scale})" fill="${fill}"/>`)
+    .join("");
 const veins = [0, 72, 144, 216, 288]
-  .map((angle) => `<path d="M0 -14C-2 -22 -2 -31 0 -39" transform="rotate(${angle})" fill="none" stroke="#e9a3bc" stroke-width="1.7" stroke-linecap="round" stroke-opacity=".75"/>`)
+  .map(
+    (angle) =>
+      `<path d="M0 -14C-2 -22 -2 -31 0 -39" transform="rotate(${angle})" fill="none" stroke="#e9a3bc" stroke-width="1.7" stroke-linecap="round" stroke-opacity=".75"/>`,
+  )
   .join("");
 
 /** `size` is how much of the square the flower fills. Android may crop maskable icons to a circle. */
@@ -30,8 +35,10 @@ const icon = (size, corner = 0) => `
   </g>
 </svg>`;
 
-const png = (svg, pixels) => sharp(Buffer.from(svg), { density: 300 }).resize(pixels, pixels).png({ compressionLevel: 9 }).toBuffer();
-const write = async (path, svg, pixels) => writeFile(new URL(`../${path}`, import.meta.url), await png(svg, pixels));
+const png = (svg, pixels) =>
+  sharp(Buffer.from(svg), { density: 300 }).resize(pixels, pixels).png({ compressionLevel: 9 }).toBuffer();
+const write = async (path, svg, pixels) =>
+  writeFile(new URL(`../${path}`, import.meta.url), await png(svg, pixels));
 
 await write("public/icons/icon-192.png", icon(1.34, 44), 192);
 await write("public/icons/icon-512.png", icon(1.34, 44), 512);

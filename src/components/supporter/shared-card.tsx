@@ -10,19 +10,48 @@ import { compactNumber, plainName, plural, wholeNumber } from "@/lib/utils";
 export function SharedCard({ summary }: { summary: SharedSummary }) {
   const { growth, badges, workouts, habits, water, nutrition, weight } = summary;
   const facts = [
-    workouts ? { label: "Workouts this week", value: `${workouts.completed}`, note: workouts.planned > 0 ? `of ${workouts.planned} planned` : "" } : null,
-    workouts && workouts.rhythm_weeks > 1 ? { label: "Steady weeks in a row", value: `${workouts.rhythm_weeks}`, note: "" } : null,
-    habits ? { label: "Habits this week", value: `${habits.done}`, note: habits.possible > 0 ? `of ${habits.possible}` : "" } : null,
-    water ? { label: "Water goal reached", value: `${water.goal_days}`, note: `of ${plural(water.days, "day")}` } : null,
-    nutrition && nutrition.average_calories !== null ? { label: "Average calories", value: wholeNumber(nutrition.average_calories), note: "kcal" } : null,
-    nutrition && nutrition.average_protein_g !== null ? { label: "Average protein", value: wholeNumber(nutrition.average_protein_g), note: "g" } : null,
-    weight ? { label: "Latest weight", value: compactNumber(weight.latest_kg), note: `kg, ${formatDate(weight.measured_on, "short")}` } : null,
+    workouts
+      ? {
+          label: "Workouts this week",
+          value: `${workouts.completed}`,
+          note: workouts.planned > 0 ? `of ${workouts.planned} planned` : "",
+        }
+      : null,
+    workouts && workouts.rhythm_weeks > 1
+      ? { label: "Steady weeks in a row", value: `${workouts.rhythm_weeks}`, note: "" }
+      : null,
+    habits
+      ? {
+          label: "Habits this week",
+          value: `${habits.done}`,
+          note: habits.possible > 0 ? `of ${habits.possible}` : "",
+        }
+      : null,
+    water
+      ? { label: "Water goal reached", value: `${water.goal_days}`, note: `of ${plural(water.days, "day")}` }
+      : null,
+    nutrition && nutrition.average_calories !== null
+      ? { label: "Average calories", value: wholeNumber(nutrition.average_calories), note: "kcal" }
+      : null,
+    nutrition && nutrition.average_protein_g !== null
+      ? { label: "Average protein", value: wholeNumber(nutrition.average_protein_g), note: "g" }
+      : null,
+    weight
+      ? {
+          label: "Latest weight",
+          value: compactNumber(weight.latest_kg),
+          note: `kg, ${formatDate(weight.measured_on, "short")}`,
+        }
+      : null,
   ].filter((fact) => fact !== null);
   const nothing = !growth && !badges && facts.length === 0;
 
   return (
     <Card>
-      <CardHeader title={`${plainName(summary.name)}'s week`} description={nothing ? undefined : "What she chose to share with you"} />
+      <CardHeader
+        title={`${plainName(summary.name)}'s week`}
+        description={nothing ? undefined : "What she chose to share with you"}
+      />
       {nothing ? (
         <p className="text-muted-foreground">
           Nothing is shared right now, and that&apos;s hers to decide. Your notes mean more than any number.
@@ -55,7 +84,9 @@ export function SharedCard({ summary }: { summary: SharedSummary }) {
           {badges.slice(0, 6).map((badge) => (
             <li key={`${badge.badge_key}-${badge.period_start}`}>
               <BadgeIcon badgeKey={badge.badge_key} className="mx-auto" />
-              <span className="mt-1.5 block text-[0.8125rem] leading-tight font-semibold">{badgeInfo(badge.badge_key).title}</span>
+              <span className="mt-1.5 block text-[0.8125rem] leading-tight font-semibold">
+                {badgeInfo(badge.badge_key).title}
+              </span>
             </li>
           ))}
         </ul>

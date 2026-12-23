@@ -18,12 +18,22 @@ import { compactNumber, wholeNumber } from "@/lib/utils";
 import { ENERGY_LABELS } from "./finish-sheet";
 
 /** A finished session. Right after finishing it opens with a celebration. */
-export function SessionReview({ session, finished, name }: { session: WorkoutSession; finished: FinishedWorkout | null; name: string }) {
+export function SessionReview({
+  session,
+  finished,
+  name,
+}: {
+  session: WorkoutSession;
+  finished: FinishedWorkout | null;
+  name: string;
+}) {
   const confirm = useConfirm();
   const { run, pending } = useAction();
   const minutes = Math.max(1, Math.round((session.duration_seconds ?? 0) / 60));
   const kinds = new Map(session.exercises.map((exercise, position) => [position, exercise.kind]));
-  const volume = totalVolume(session.sets.map((set) => ({ ...set, kind: kinds.get(set.exercise_position) ?? "strength" })));
+  const volume = totalVolume(
+    session.sets.map((set) => ({ ...set, kind: kinds.get(set.exercise_position) ?? "strength" })),
+  );
   const facts = [
     { label: "minutes", value: wholeNumber(minutes) },
     { label: session.sets.length === 1 ? "set" : "sets", value: String(session.sets.length) },
@@ -46,7 +56,9 @@ export function SessionReview({ session, finished, name }: { session: WorkoutSes
         <header className="safe-top -mx-4 mb-5 bg-linear-to-b from-hero-from via-hero-via to-hero-to px-4 pt-8 pb-2 text-center sm:-mx-6 sm:px-6">
           <GrowthFlower stage="bloom" className="mx-auto h-52" />
           <h1 className="mt-2 text-[2.6rem] leading-none">You did it, {name}!</h1>
-          <p className="mx-auto mt-2 max-w-xs text-muted-foreground">{session.title} is done. Drink some water and be proud of yourself.</p>
+          <p className="mx-auto mt-2 max-w-xs text-muted-foreground">
+            {session.title} is done. Drink some water and be proud of yourself.
+          </p>
         </header>
       ) : (
         <header className="safe-top mb-5">
@@ -74,7 +86,8 @@ export function SessionReview({ session, finished, name }: { session: WorkoutSes
       {finished && finished.records.length > 0 ? (
         <Card className="mb-4 bg-linear-to-br from-blush to-lavender">
           <h2 className="flex items-center gap-2.5 text-[1.45rem] leading-tight">
-            <Trophy className="size-5 text-rose-ink" aria-hidden /> New personal {finished.records.length === 1 ? "best" : "bests"}
+            <Trophy className="size-5 text-rose-ink" aria-hidden /> New personal{" "}
+            {finished.records.length === 1 ? "best" : "bests"}
           </h2>
           <ul className="mt-2">
             {finished.records.map((record) => (
@@ -111,10 +124,17 @@ export function SessionReview({ session, finished, name }: { session: WorkoutSes
                   href={`/workouts/exercises/${exercise.key}`}
                   className="-mx-1.5 flex items-center gap-3 rounded-xl p-1.5 transition-colors outline-none hover:bg-muted focus-visible:ring-4 focus-visible:ring-ring/35"
                 >
-                  <ExerciseFigure exerciseKey={exercise.key} name={exercise.name} animate={false} className="aspect-square size-14 shrink-0 rounded-xl" />
+                  <ExerciseFigure
+                    exerciseKey={exercise.key}
+                    name={exercise.name}
+                    animate={false}
+                    className="aspect-square size-14 shrink-0 rounded-xl"
+                  />
                   <span className="min-w-0">
                     <span className="block leading-snug font-semibold">{exercise.name}</span>
-                    <span className="block text-[0.8125rem] text-muted-foreground">{sets.map((set) => describeSet(exercise.kind, set)).join(", ")}</span>
+                    <span className="block text-[0.8125rem] text-muted-foreground">
+                      {sets.map((set) => describeSet(exercise.kind, set)).join(", ")}
+                    </span>
                   </span>
                 </Link>
               </li>
@@ -132,7 +152,12 @@ export function SessionReview({ session, finished, name }: { session: WorkoutSes
           </Link>
         </Button>
       ) : (
-        <Button variant="ghost" className="mt-3 w-full text-destructive" onClick={() => void remove()} pending={pending}>
+        <Button
+          variant="ghost"
+          className="mt-3 w-full text-destructive"
+          onClick={() => void remove()}
+          pending={pending}
+        >
           <Trash2 aria-hidden /> Delete this workout
         </Button>
       )}
@@ -155,7 +180,12 @@ function SessionNote({ id, note: saved }: { id: string; note: string }) {
         onChange={(event) => setNote(event.target.value)}
       />
       {changed ? (
-        <Button variant="soft" className="mt-3 w-full" pending={pending} onClick={() => run(() => saveSessionNote(id, note), { success: "Note saved" })}>
+        <Button
+          variant="soft"
+          className="mt-3 w-full"
+          pending={pending}
+          onClick={() => run(() => saveSessionNote(id, note), { success: "Note saved" })}
+        >
           Save note
         </Button>
       ) : null}

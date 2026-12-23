@@ -24,7 +24,10 @@ export const EMPTY_DRAFT: FoodDraft = {
   is_approximate: true,
 };
 
-type Source = Pick<Food, "name" | "serving_label" | "calories" | "protein_g" | "carbs_g" | "fat_g" | "price_rm" | "is_approximate">;
+type Source = Pick<
+  Food,
+  "name" | "serving_label" | "calories" | "protein_g" | "carbs_g" | "fat_g" | "price_rm" | "is_approximate"
+>;
 
 export const draftFrom = (item: Source | DiaryEntry | PlannedMeal): FoodDraft => ({
   name: item.name,
@@ -57,4 +60,3 @@ export const submitted = (draft: FoodDraft) => ({
   carbs_g: draft.carbs_g.trim() || "0",
   fat_g: draft.fat_g.trim() || "0",
 });
-

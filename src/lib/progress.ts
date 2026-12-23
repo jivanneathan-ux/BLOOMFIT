@@ -92,14 +92,16 @@ export function weightNote(measurements: Measurement[], today: IsoDate): string 
   const points = seriesFor(measurements, "weight_kg");
   const latest = latestChange(points);
   if (!latest) return "Whenever you feel ready, add your first check-in. Once a week is plenty.";
-  if (latest.change === null) return "Your starting point is saved. The line gets clearer after a few check-ins.";
+  if (latest.change === null)
+    return "Your starting point is saved. The line gets clearer after a few check-ins.";
 
   const entry = measurements.find((item) => item.measured_on === latest.latest.date);
   const context = entry?.context ?? [];
   if (latest.change > 0) {
     if (context.includes("cycle"))
       return "Holding a little more water around your cycle is completely normal. It usually settles within a week.";
-    if (context.includes("salty_meal")) return "Salty meals hold on to water for a day or two. This isn't fat gain.";
+    if (context.includes("salty_meal"))
+      return "Salty meals hold on to water for a day or two. This isn't fat gain.";
     if (context.includes("sore")) return "Sore muscles hold extra water while they repair and grow stronger.";
     return "Small rises like this are usually water, salt, sleep or hormones, not fat. The trend matters more than one day.";
   }
@@ -107,7 +109,8 @@ export function weightNote(measurements: Measurement[], today: IsoDate): string 
   const month = trendChange(points, 28, today);
   if (month !== null && month <= -2.5)
     return "Things are moving quickly. Make sure you're eating enough and feeling energised. Slow is lovely.";
-  if (latest.change === 0) return "Holding steady. Your body may be swapping fat for muscle without the scale noticing.";
+  if (latest.change === 0)
+    return "Holding steady. Your body may be swapping fat for muscle without the scale noticing.";
   return "Gently moving in your direction. Every little step counts.";
 }
 
@@ -125,7 +128,8 @@ export function comparePeriod(measurements: Measurement[], from: IsoDate, to: Is
     const points = seriesFor(measurements, metric).filter((point) => point.date <= to);
     const inside = points.filter((point) => point.date >= from);
     const end = inside.at(-1) ?? null;
-    const start = points.filter((point) => point.date < from).at(-1) ?? (inside.length > 1 ? inside[0] : null);
+    const start =
+      points.filter((point) => point.date < from).at(-1) ?? (inside.length > 1 ? inside[0] : null);
     return {
       metric,
       from: start?.value ?? null,

@@ -11,7 +11,15 @@ const retried = new Set<string>();
  * A photo behind a link that stops working after a few minutes. When it has expired, the
  * page is asked once for a fresh one.
  */
-export function PrivateImage({ url, alt, className }: { url: string | null; alt: string; className?: string }) {
+export function PrivateImage({
+  url,
+  alt,
+  className,
+}: {
+  url: string | null;
+  alt: string;
+  className?: string;
+}) {
   const router = useRouter();
   const [failed, setFailed] = useState<string | null>(null);
   if (!url || failed === url) {

@@ -7,7 +7,15 @@ import { formatDate, greetingFor } from "@/lib/dates";
 import { dailyMessage } from "@/lib/encouragement";
 import { stageInfo, stageProgress, type Growth } from "@/lib/rewards";
 
-export function Hero({ viewer, avatarUrl, growth }: { viewer: Viewer; avatarUrl: string | null; growth: Growth }) {
+export function Hero({
+  viewer,
+  avatarUrl,
+  growth,
+}: {
+  viewer: Viewer;
+  avatarUrl: string | null;
+  growth: Growth;
+}) {
   const stage = stageInfo(growth.stage);
   return (
     <header className="relative lg:mt-8 lg:mb-6 lg:overflow-hidden lg:rounded-3xl lg:bg-linear-to-r lg:from-hero-from lg:via-hero-via lg:to-hero-to lg:px-10 lg:pt-2 lg:shadow-card">
@@ -31,7 +39,9 @@ export function Hero({ viewer, avatarUrl, growth }: { viewer: Viewer; avatarUrl:
           <h1 className="mt-1 text-[clamp(2.05rem,9.6vw,2.7rem)] leading-[1.02] lg:text-6xl">
             {greetingFor(Math.floor(viewer.minutes / 60))}, beautiful!&nbsp;🌷
           </h1>
-          <p className="mt-3 max-w-xs text-[0.9375rem] leading-snug lg:max-w-md lg:text-base">{dailyMessage(viewer.today)}</p>
+          <p className="mt-3 max-w-xs text-[0.9375rem] leading-snug lg:max-w-md lg:text-base">
+            {dailyMessage(viewer.today)}
+          </p>
         </div>
         <Link
           href="/garden"

@@ -24,7 +24,11 @@ export async function addWater(amount: number | string, date: string): Promise<A
 export async function deleteWater(id: string): Promise<ActionResult> {
   const viewer = await requirePrimary();
   if (!uuid.safeParse(id).success) return failure("Please refresh and try again.");
-  const { error } = await viewer.supabase.from("water_logs").delete().eq("id", id).eq("user_id", viewer.userId);
+  const { error } = await viewer.supabase
+    .from("water_logs")
+    .delete()
+    .eq("id", id)
+    .eq("user_id", viewer.userId);
   if (error) return databaseFailure(error, "delete water");
   refreshApp();
   return done();
@@ -34,7 +38,10 @@ export async function setWaterGoal(goal: number | string): Promise<ActionResult>
   const viewer = await requirePrimary();
   const parsed = waterGoal.safeParse(goal);
   if (!parsed.success) return invalid(parsed.error);
-  const { error } = await viewer.supabase.from("profiles").update({ water_target_ml: parsed.data }).eq("id", viewer.userId);
+  const { error } = await viewer.supabase
+    .from("profiles")
+    .update({ water_target_ml: parsed.data })
+    .eq("id", viewer.userId);
   if (error) return databaseFailure(error, "set water goal");
   refreshApp();
   return done();
@@ -117,7 +124,11 @@ export async function setHabitActive(id: string, active: boolean): Promise<Actio
 export async function deleteHabit(id: string): Promise<ActionResult> {
   const viewer = await requirePrimary();
   if (!uuid.safeParse(id).success) return failure("Please refresh and try again.");
-  const { error } = await viewer.supabase.from("habit_definitions").delete().eq("id", id).eq("user_id", viewer.userId);
+  const { error } = await viewer.supabase
+    .from("habit_definitions")
+    .delete()
+    .eq("id", id)
+    .eq("user_id", viewer.userId);
   if (error) return databaseFailure(error, "delete habit");
   refreshApp();
   return done();

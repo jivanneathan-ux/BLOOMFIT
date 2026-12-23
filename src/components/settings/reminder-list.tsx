@@ -23,8 +23,14 @@ const DAYS = [
 
 export function ReminderList({ reminders: saved }: { reminders: Reminder[] }) {
   const { run } = useAction();
-  const [reminders, change] = useOptimistic(saved, (current, next: Reminder) => current.map((entry) => (entry.kind === next.kind ? next : entry)));
-  const [editing, setEditing] = useState<{ open: boolean; reminder: Reminder | null; run: number }>({ open: false, reminder: null, run: 0 });
+  const [reminders, change] = useOptimistic(saved, (current, next: Reminder) =>
+    current.map((entry) => (entry.kind === next.kind ? next : entry)),
+  );
+  const [editing, setEditing] = useState<{ open: boolean; reminder: Reminder | null; run: number }>({
+    open: false,
+    reminder: null,
+    run: 0,
+  });
   const save = (next: Reminder, onSuccess?: () => void) =>
     run(
       () => {
@@ -40,7 +46,10 @@ export function ReminderList({ reminders: saved }: { reminders: Reminder[] }) {
         {reminders.map((reminder) => {
           const { label, hint } = REMINDER_INFO[reminder.kind];
           const timed = reminder.kind !== "new_note";
-          const when = timed && reminder.times.length > 0 ? `${reminder.times.map(timeLabel).join(", ")}. ${daysLabel(reminder.days)}` : hint;
+          const when =
+            timed && reminder.times.length > 0
+              ? `${reminder.times.map(timeLabel).join(", ")}. ${daysLabel(reminder.days)}`
+              : hint;
           return (
             <li key={reminder.kind} className="flex items-center gap-2 py-1.5">
               {timed ? (
@@ -62,7 +71,11 @@ export function ReminderList({ reminders: saved }: { reminders: Reminder[] }) {
                   <span className="text-[0.8125rem] text-muted-foreground">{when}</span>
                 </span>
               )}
-              <Switch checked={reminder.is_enabled} aria-label={label} onCheckedChange={(is_enabled) => save({ ...reminder, is_enabled })} />
+              <Switch
+                checked={reminder.is_enabled}
+                aria-label={label}
+                onCheckedChange={(is_enabled) => save({ ...reminder, is_enabled })}
+              />
             </li>
           );
         })}
@@ -74,7 +87,11 @@ export function ReminderList({ reminders: saved }: { reminders: Reminder[] }) {
         description={editing.reminder ? REMINDER_INFO[editing.reminder.kind].hint : undefined}
       >
         {editing.reminder ? (
-          <ReminderForm key={editing.run} reminder={editing.reminder} onSave={(next) => save(next, () => setEditing((current) => ({ ...current, open: false })))} />
+          <ReminderForm
+            key={editing.run}
+            reminder={editing.reminder}
+            onSave={(next) => save(next, () => setEditing((current) => ({ ...current, open: false })))}
+          />
         ) : null}
       </Sheet>
     </>
@@ -82,7 +99,9 @@ export function ReminderList({ reminders: saved }: { reminders: Reminder[] }) {
 }
 
 function ReminderForm({ reminder, onSave }: { reminder: Reminder; onSave: (next: Reminder) => void }) {
-  const [times, setTimes] = useState(() => (reminder.times.length > 0 ? reminder.times : ["09:00"]).map((value, id) => ({ id, value })));
+  const [times, setTimes] = useState(() =>
+    (reminder.times.length > 0 ? reminder.times : ["09:00"]).map((value, id) => ({ id, value })),
+  );
   const [days, setDays] = useState(() => reminder.days.map(String));
   return (
     <form
@@ -90,7 +109,12 @@ function ReminderForm({ reminder, onSave }: { reminder: Reminder; onSave: (next:
       noValidate
       onSubmit={(event) => {
         event.preventDefault();
-        onSave({ ...reminder, is_enabled: true, times: times.map((time) => time.value).filter(Boolean), days: days.map(Number) });
+        onSave({
+          ...reminder,
+          is_enabled: true,
+          times: times.map((time) => time.value).filter(Boolean),
+          days: days.map(Number),
+        });
       }}
     >
       <fieldset className="grid gap-2">
@@ -101,17 +125,38 @@ function ReminderForm({ reminder, onSave }: { reminder: Reminder; onSave: (next:
               type="time"
               aria-label={`Time ${index + 1}`}
               value={time.value}
-              onChange={(event) => setTimes((current) => current.map((entry) => (entry.id === time.id ? { ...entry, value: event.target.value } : entry)))}
+              onChange={(event) =>
+                setTimes((current) =>
+                  current.map((entry) =>
+                    entry.id === time.id ? { ...entry, value: event.target.value } : entry,
+                  ),
+                )
+              }
             />
             {times.length > 1 ? (
-              <Button variant="ghost" size="icon" aria-label={`Remove time ${index + 1}`} onClick={() => setTimes((current) => current.filter((entry) => entry.id !== time.id))}>
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label={`Remove time ${index + 1}`}
+                onClick={() => setTimes((current) => current.filter((entry) => entry.id !== time.id))}
+              >
                 <X className="size-4.5" aria-hidden />
               </Button>
             ) : null}
           </div>
         ))}
         {times.length < 8 ? (
-          <Button variant="soft" size="sm" className="justify-self-start" onClick={() => setTimes((current) => [...current, { id: Math.max(...current.map((entry) => entry.id)) + 1, value: "12:00" }])}>
+          <Button
+            variant="soft"
+            size="sm"
+            className="justify-self-start"
+            onClick={() =>
+              setTimes((current) => [
+                ...current,
+                { id: Math.max(...current.map((entry) => entry.id)) + 1, value: "12:00" },
+              ])
+            }
+          >
             <Plus aria-hidden /> Another time
           </Button>
         ) : null}
@@ -120,7 +165,13 @@ function ReminderForm({ reminder, onSave }: { reminder: Reminder; onSave: (next:
         <p id="reminder-days" className="text-[0.8125rem] font-semibold">
           Days
         </p>
-        <ToggleGroup.Root type="multiple" value={days} onValueChange={(next) => (next.length > 0 ? setDays(next) : null)} aria-labelledby="reminder-days" className="grid grid-cols-7 gap-1.5">
+        <ToggleGroup.Root
+          type="multiple"
+          value={days}
+          onValueChange={(next) => (next.length > 0 ? setDays(next) : null)}
+          aria-labelledby="reminder-days"
+          className="grid grid-cols-7 gap-1.5"
+        >
           {DAYS.map(({ value, label, name }) => (
             <ToggleGroup.Item
               key={value}

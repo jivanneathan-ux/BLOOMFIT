@@ -1,12 +1,17 @@
 import type { NextConfig } from "next";
 
 /** Extra hosts allowed to reach the dev server, such as a phone or a cloud preview. */
-const devOrigins = process.env.DEV_ORIGINS?.split(",").map((origin) => origin.trim()).filter(Boolean) ?? [];
+const devOrigins =
+  process.env.DEV_ORIGINS?.split(",")
+    .map((origin) => origin.trim())
+    .filter(Boolean) ?? [];
 
 const isProduction = process.env.NODE_ENV === "production";
 /** A production build tried over plain http on your own computer, see .env.example. */
 const isLocalTrial = process.env.ALLOW_INSECURE_COOKIES === "true";
-const supabaseOrigin = URL.canParse(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "") ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL!).origin : "";
+const supabaseOrigin = URL.canParse(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "")
+  ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL!).origin
+  : "";
 
 /**
  * The browser only ever talks to this app. Private photos are the one exception: they

@@ -13,8 +13,8 @@ export function ForgotPasswordForm() {
       <div className="text-center">
         <MailCheck className="mx-auto size-12 text-rose-ink" strokeWidth={1.4} aria-hidden />
         <AuthHeading title="Check your inbox">
-          If <strong className="font-semibold text-foreground">{state.data}</strong> has an account, a reset link is on its way.
-          Open it on this device.
+          If <strong className="font-semibold text-foreground">{state.data}</strong> has an account, a reset
+          link is on its way. Open it on this device.
         </AuthHeading>
         <Button asChild variant="soft" className="w-full">
           <Link href="/login">Back to sign in</Link>
@@ -24,7 +24,9 @@ export function ForgotPasswordForm() {
   }
   return (
     <>
-      <AuthHeading title="Forgot your password?">It happens. We&apos;ll email you a link to choose a new one.</AuthHeading>
+      <AuthHeading title="Forgot your password?">
+        It happens. We&apos;ll email you a link to choose a new one.
+      </AuthHeading>
       <form action={formAction} className="grid gap-4" noValidate>
         {message ? <Notice>{message}</Notice> : null}
         <EmailField error={fields.email} />
@@ -46,7 +48,12 @@ export function ResetPasswordForm() {
       <AuthHeading title="A fresh start">Choose a new password and you&apos;re back in.</AuthHeading>
       <form action={formAction} className="grid gap-4" noValidate>
         {message ? <Notice>{message}</Notice> : null}
-        <PasswordField label="New password" error={fields.password} hint="At least 8 characters" autoComplete="new-password" />
+        <PasswordField
+          label="New password"
+          error={fields.password}
+          hint="At least 8 characters"
+          autoComplete="new-password"
+        />
         <PasswordField label="Once more" name="confirm" error={fields.confirm} autoComplete="new-password" />
         <SubmitButton pending={pending}>Save and continue</SubmitButton>
       </form>

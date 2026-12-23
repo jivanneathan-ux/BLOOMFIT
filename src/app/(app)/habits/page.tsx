@@ -26,7 +26,9 @@ async function Week({ searchParams }: { searchParams: PageProps<"/habits">["sear
   const viewer = await requirePrimary();
   const { week } = await searchParams;
   // The history that is loaded goes back seventeen weeks.
-  const monday = startOfWeek(isIsoDate(week) ? clampDate(week, addDays(viewer.today, -112), viewer.today) : viewer.today);
+  const monday = startOfWeek(
+    isIsoDate(week) ? clampDate(week, addDays(viewer.today, -112), viewer.today) : viewer.today,
+  );
   const habits = await getHabits(viewer, { includeArchived: true });
   return (
     <>

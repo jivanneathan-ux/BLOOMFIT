@@ -7,7 +7,17 @@ import { Button } from "@/components/ui/button";
 import { addDays, formatDate, isIsoDate, relativeDay, type IsoDate } from "@/lib/dates";
 
 /** Previous day, next day, and a native date picker behind the label. */
-export function DayNavigator({ date, today, basePath, max }: { date: IsoDate; today: IsoDate; basePath: string; max?: IsoDate }) {
+export function DayNavigator({
+  date,
+  today,
+  basePath,
+  max,
+}: {
+  date: IsoDate;
+  today: IsoDate;
+  basePath: string;
+  max?: IsoDate;
+}) {
   const router = useRouter();
   const href = (day: IsoDate) => (day === today ? basePath : `${basePath}?date=${day}`);
   const atEnd = max !== undefined && date >= max;

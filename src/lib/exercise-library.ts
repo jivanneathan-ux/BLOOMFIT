@@ -445,7 +445,9 @@ export const EXERCISE_LIBRARY: ReadonlyMap<string, ExerciseGuide> = new Map(
   GUIDES.map((guide) => [guide.key, guide]),
 );
 
-export const EXERCISE_LIST: readonly ExerciseGuide[] = [...GUIDES].sort((a, b) => a.name.localeCompare(b.name));
+export const EXERCISE_LIST: readonly ExerciseGuide[] = [...GUIDES].sort((a, b) =>
+  a.name.localeCompare(b.name),
+);
 
 /** Turns "Cable crunch!" into "cable-crunch", for exercises she adds herself. */
 export function exerciseKeyFromName(name: string) {

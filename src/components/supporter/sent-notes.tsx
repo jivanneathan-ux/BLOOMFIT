@@ -45,10 +45,18 @@ export function SentNotes({ notes }: { notes: (SentNote & { sent: string; opened
                 {note.title ? <p className="font-semibold break-words">{note.title}</p> : null}
                 <p className="line-clamp-4 break-words whitespace-pre-wrap">{note.body}</p>
                 {note.waiting || note.opened ? (
-                  <p className="mt-1 text-[0.8125rem] font-semibold text-rose-ink">{note.waiting ? "Waiting for her to join" : `Opened ${note.opened}`}</p>
+                  <p className="mt-1 text-[0.8125rem] font-semibold text-rose-ink">
+                    {note.waiting ? "Waiting for her to join" : `Opened ${note.opened}`}
+                  </p>
                 ) : null}
               </div>
-              <Button variant="ghost" size="icon" className="-mr-2 text-muted-foreground" aria-label="Take this note back" onClick={() => void remove(note.id)}>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="-mr-2 text-muted-foreground"
+                aria-label="Take this note back"
+                onClick={() => void remove(note.id)}
+              >
                 <Trash2 className="size-4.5" aria-hidden />
               </Button>
             </li>

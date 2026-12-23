@@ -41,9 +41,16 @@ async function Garden() {
           <GrowthFlower stage={current.stage} className="mx-auto my-3 h-60" />
           <h2 className="text-[2rem] leading-tight">{stage.name}</h2>
           <p className="text-sm text-muted-foreground">{stage.note}</p>
-          <ProgressBar value={stageProgress(current)} max={100} label="Progress to the next stage" className="mt-5" />
+          <ProgressBar
+            value={stageProgress(current)}
+            max={100}
+            label="Progress to the next stage"
+            className="mt-5"
+          />
           <p className="mt-2 text-[0.8125rem] text-muted-foreground">
-            {current.next_at === null ? `${current.points} points of care this month` : `${plural(toGo, "point")} until the next stage`}
+            {current.next_at === null
+              ? `${current.points} points of care this month`
+              : `${plural(toGo, "point")} until the next stage`}
           </p>
           <div className="mt-6 border-t border-border/70 pt-5">
             <StagePath stage={current.stage} />
@@ -70,7 +77,9 @@ async function Garden() {
                 <li key={month.month} className="text-center">
                   <GrowthFlower stage={month.stage} still className="mx-auto h-24" />
                   <span className="block text-sm font-semibold">{formatDate(month.month, "monthName")}</span>
-                  <span className="block text-xs text-muted-foreground">{plural(month.workouts, "workout")}</span>
+                  <span className="block text-xs text-muted-foreground">
+                    {plural(month.workouts, "workout")}
+                  </span>
                 </li>
               ))}
             </ul>

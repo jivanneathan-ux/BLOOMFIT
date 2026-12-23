@@ -16,7 +16,15 @@ import { getBadges, getGarden } from "@/lib/data/rewards";
 import { getDailySummary, summarisePeriod, type PeriodStats } from "@/lib/data/summary";
 import { getHabits } from "@/lib/data/wellbeing";
 import { getPersonalRecords, type PersonalRecord } from "@/lib/data/workouts";
-import { addDays, addMonths, endOfMonth, isIsoDate, startOfMonth, startOfWeek, type IsoDate } from "@/lib/dates";
+import {
+  addDays,
+  addMonths,
+  endOfMonth,
+  isIsoDate,
+  startOfMonth,
+  startOfWeek,
+  type IsoDate,
+} from "@/lib/dates";
 import { comparePeriod, METRIC_INFO, signed } from "@/lib/progress";
 import { summaryWords } from "@/lib/reports";
 import { badgeInfo, stageInfo } from "@/lib/rewards";
@@ -58,7 +66,12 @@ async function Report({ searchParams }: { searchParams: PageProps<"/progress/rep
     getGarden(viewer),
   ]);
   const targets = targetsOf(viewer);
-  const options = { today, activeHabits: habits.length, proteinTarget: targets.protein_g, waterTarget: targets.water_ml };
+  const options = {
+    today,
+    activeHabits: habits.length,
+    proteinTarget: targets.protein_g,
+    waterTarget: targets.water_ml,
+  };
   const inside = days.filter((day) => day.day >= from);
   const stats = summarisePeriod(inside, options);
   const previous = summarisePeriod(
@@ -68,8 +81,19 @@ async function Report({ searchParams }: { searchParams: PageProps<"/progress/rep
   const running = to >= today;
   const words = summaryWords(stats, { period: view, running });
   const body = comparePeriod(measurements, from, to).filter((entry) => entry.to !== null);
-  const earned = badges.filter((badge) => badge.period_start >= from && badge.period_start <= to && (view === "month" || badge.period !== "month"));
-  const bests = records.filter((record) => record.achieved_on >= from && record.achieved_on <= to && record.sessions > 1 && record.best_weight_kg > 0);
+  const earned = badges.filter(
+    (badge) =>
+      badge.period_start >= from &&
+      badge.period_start <= to &&
+      (view === "month" || badge.period !== "month"),
+  );
+  const bests = records.filter(
+    (record) =>
+      record.achieved_on >= from &&
+      record.achieved_on <= to &&
+      record.sessions > 1 &&
+      record.best_weight_kg > 0,
+  );
   const month = garden.months.find((entry) => entry.month === from);
 
   return (
@@ -93,7 +117,14 @@ async function Report({ searchParams }: { searchParams: PageProps<"/progress/rep
           </Card>
           <Card>
             <CardHeader title="In numbers" description="Averages only count days with entries" />
-            <Numbers stats={stats} previous={previous} view={view} running={running} viewer={viewer} days={inside.filter((day) => day.day <= today).length} />
+            <Numbers
+              stats={stats}
+              previous={previous}
+              view={view}
+              running={running}
+              viewer={viewer}
+              days={inside.filter((day) => day.day <= today).length}
+            />
           </Card>
           {bests.length > 0 ? (
             <Card>
@@ -114,13 +145,22 @@ async function Report({ searchParams }: { searchParams: PageProps<"/progress/rep
           <Card>
             <CardHeader title="Day by day" />
             <DayBars
-              days={inside.map((day) => ({ day: day.day, calories: day.calories, protein: day.protein_g, water: day.water_ml }))}
+              days={inside.map((day) => ({
+                day: day.day,
+                calories: day.calories,
+                protein: day.protein_g,
+                water: day.water_ml,
+              }))}
               targets={{ calories: targets.calories, protein: targets.protein_g, water: targets.water_ml }}
             />
           </Card>
           {body.length > 0 ? (
             <Card>
-              <CardHeader title="Your body" description="Small ups and downs are water, food and hormones" className="mb-2" />
+              <CardHeader
+                title="Your body"
+                description="Small ups and downs are water, food and hormones"
+                className="mb-2"
+              />
               <dl className="divide-y divide-border">
                 {body.map(({ metric, to: value, change }) => (
                   <div key={metric} className="flex items-baseline justify-between gap-3 py-2.5">
@@ -129,7 +169,12 @@ async function Report({ searchParams }: { searchParams: PageProps<"/progress/rep
                       <span className="font-semibold">
                         {compactNumber(value!)} {METRIC_INFO[metric].unit}
                       </span>
-                      {change !== null ? <span className="ml-1 text-[0.8125rem] text-muted-foreground"> {signed(change, METRIC_INFO[metric].unit)}</span> : null}
+                      {change !== null ? (
+                        <span className="ml-1 text-[0.8125rem] text-muted-foreground">
+                          {" "}
+                          {signed(change, METRIC_INFO[metric].unit)}
+                        </span>
+                      ) : null}
                     </dd>
                   </div>
                 ))}
@@ -143,7 +188,9 @@ async function Report({ searchParams }: { searchParams: PageProps<"/progress/rep
                 {earned.map((badge) => (
                   <li key={badge.id}>
                     <BadgeIcon badgeKey={badge.badge_key} className="mx-auto" />
-                    <span className="mt-1.5 block text-[0.8125rem] leading-tight font-semibold">{badgeInfo(badge.badge_key).title}</span>
+                    <span className="mt-1.5 block text-[0.8125rem] leading-tight font-semibold">
+                      {badgeInfo(badge.badge_key).title}
+                    </span>
                   </li>
                 ))}
               </ul>
@@ -172,24 +219,55 @@ function Bests({ records }: { records: PersonalRecord[] }) {
   );
 }
 
-function Numbers({ stats, previous, view, running, viewer, days }: { stats: PeriodStats; previous: PeriodStats; view: ReportView; running: boolean; viewer: Viewer; days: number }) {
+function Numbers({
+  stats,
+  previous,
+  view,
+  running,
+  viewer,
+  days,
+}: {
+  stats: PeriodStats;
+  previous: PeriodStats;
+  view: ReportView;
+  running: boolean;
+  viewer: Viewer;
+  days: number;
+}) {
   const logged = stats.daysLogged > 0;
   const budget = view === "week" ? viewer.profile.weekly_budget : null;
   return (
     <>
       <dl className="grid grid-cols-2 gap-x-4 gap-y-4">
-        <Stat label="Workouts" value={String(stats.workouts)} unit={stats.workoutMinutes > 0 ? `${wholeNumber(stats.workoutMinutes)} min` : undefined} />
+        <Stat
+          label="Workouts"
+          value={String(stats.workouts)}
+          unit={stats.workoutMinutes > 0 ? `${wholeNumber(stats.workoutMinutes)} min` : undefined}
+        />
         <Stat label="Habits completed" value={`${stats.habitPercent}%`} />
-        <Stat label="Average calories" value={logged ? wholeNumber(stats.averageCalories) : "–"} unit="kcal" />
+        <Stat
+          label="Average calories"
+          value={logged ? wholeNumber(stats.averageCalories) : "–"}
+          unit="kcal"
+        />
         <Stat label="Average protein" value={logged ? wholeNumber(stats.averageProtein) : "–"} unit="g" />
         <Stat label="Water goal reached" value={String(stats.waterDays)} unit={`of ${plural(days, "day")}`} />
         <Stat label="Recovery days" value={String(stats.recoveryDays)} unit={`of ${plural(days, "day")}`} />
-        <Stat label="Meals logged on" value={String(stats.daysLogged)} unit={stats.daysLogged === 1 ? "day" : "days"} />
-        <Stat label="Spent on food" value={`RM${wholeNumber(stats.spentRm)}`} unit={budget ? `of ${wholeNumber(budget)}` : undefined} />
+        <Stat
+          label="Meals logged on"
+          value={String(stats.daysLogged)}
+          unit={stats.daysLogged === 1 ? "day" : "days"}
+        />
+        <Stat
+          label="Spent on food"
+          value={`RM${wholeNumber(stats.spentRm)}`}
+          unit={budget ? `of ${wholeNumber(budget)}` : undefined}
+        />
       </dl>
       {!running && previous.workouts > 0 && stats.workouts > previous.workouts ? (
         <p className="mt-4 rounded-xl bg-blush px-4 py-3 text-sm">
-          {plural(stats.workouts - previous.workouts, "more workout", "more workouts")} than the {view} before.
+          {plural(stats.workouts - previous.workouts, "more workout", "more workouts")} than the {view}{" "}
+          before.
         </p>
       ) : null}
     </>

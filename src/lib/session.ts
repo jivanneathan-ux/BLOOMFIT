@@ -22,12 +22,17 @@ export interface SetDraft {
 
 export const MAX_SETS = 20;
 
-const text = (value: number | null | undefined) => (value === null || value === undefined ? "" : String(value));
+const text = (value: number | null | undefined) =>
+  value === null || value === undefined ? "" : String(value);
 /** Reads a number the way she types it, with a point or a comma. */
 export const typed = (value: string) => Number(value.trim().replace(",", "."));
 
 /** What a set starts with, so that a normal session needs one tap per set. */
-export function startingSet(exercise: PlannedExercise, suggestion: Suggestion, last: SetResult | undefined): SetDraft {
+export function startingSet(
+  exercise: PlannedExercise,
+  suggestion: Suggestion,
+  last: SetResult | undefined,
+): SetDraft {
   const heavier = suggestion.tone === "up" && suggestion.weight_kg !== null;
   // More weight means starting again at the lower end of the range.
   const reps = heavier ? exercise.reps_min : (last?.reps ?? exercise.reps_min);
@@ -84,12 +89,23 @@ export function restoreSets(fromServer: SetDraft[], fromPhone: SetDraft[] | unde
 /** Something she still has to fill in before a set can be ticked. */
 export function missingFrom(exercise: PlannedExercise, set: SetDraft): "reps" | "weight" | "seconds" | null {
   if (usesReps(exercise.kind) && !(typed(set.reps) > 0 && typed(set.reps) <= 500)) return "reps";
-  if (usesDuration(exercise.kind) && !(typed(set.seconds) > 0 && typed(set.seconds) <= 14400)) return "seconds";
-  if (usesWeight(exercise.kind) && set.weight.trim() !== "" && !(typed(set.weight) >= 0 && typed(set.weight) <= 1000)) return "weight";
+  if (usesDuration(exercise.kind) && !(typed(set.seconds) > 0 && typed(set.seconds) <= 14400))
+    return "seconds";
+  if (
+    usesWeight(exercise.kind) &&
+    set.weight.trim() !== "" &&
+    !(typed(set.weight) >= 0 && typed(set.weight) <= 1000)
+  )
+    return "weight";
   return null;
 }
 
-export const toSetInput = (exercise: PlannedExercise, position: number, index: number, set: SetDraft): SetInput => ({
+export const toSetInput = (
+  exercise: PlannedExercise,
+  position: number,
+  index: number,
+  set: SetDraft,
+): SetInput => ({
   exercise_position: position,
   set_number: index + 1,
   reps: usesReps(exercise.kind) ? Math.round(typed(set.reps)) : null,
@@ -113,7 +129,9 @@ export const isExerciseDone = (sets: SetDraft[]) => sets.length > 0 && sets.ever
 
 /** Fills the sets that follow with the weight she just used, but never replaces one she typed. */
 export const carryWeight = (sets: SetDraft[], index: number): SetDraft[] =>
-  sets.map((set, row) => (row > index && !set.done && set.weight.trim() === "" ? { ...set, weight: sets[index].weight } : set));
+  sets.map((set, row) =>
+    row > index && !set.done && set.weight.trim() === "" ? { ...set, weight: sets[index].weight } : set,
+  );
 
 /** The next exercise with something left, looking forward first and then from the start. */
 export function nextOpenExercise(drafts: SetDraft[][], from: number): number | null {
@@ -147,7 +165,8 @@ export function holdAt(steps: HoldStep[], elapsedMs: number) {
   let start = 0;
   for (const [index, step] of steps.entries()) {
     const end = start + step.seconds * 1000;
-    if (elapsedMs < end) return { index, step, remaining: Math.ceil((end - Math.max(elapsedMs, start)) / 1000) };
+    if (elapsedMs < end)
+      return { index, step, remaining: Math.ceil((end - Math.max(elapsedMs, start)) / 1000) };
     start = end;
   }
   return null;

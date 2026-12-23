@@ -47,7 +47,10 @@ async function announceNote(recipient: string) {
     .maybeSingle();
   if (!preference.data?.is_enabled) return;
   const { title, body, url } = REMINDER_INFO.new_note;
-  const { data } = await admin.from("push_subscriptions").select("endpoint, p256dh, auth_key").eq("user_id", recipient);
+  const { data } = await admin
+    .from("push_subscriptions")
+    .select("endpoint, p256dh, auth_key")
+    .eq("user_id", recipient);
   await sendPush(
     (data ?? []).map((target) => ({
       target,
@@ -91,9 +94,12 @@ export async function setNoteFavourite(id: string, favourite: boolean): Promise<
     .select("message_id");
   if (error) return databaseFailure(error, "favourite note");
   if (data.length === 0) {
-    const inserted = await viewer.supabase
-      .from("message_states")
-      .insert({ message_id: id, user_id: viewer.userId, is_favourite: favourite === true, read_at: new Date().toISOString() });
+    const inserted = await viewer.supabase.from("message_states").insert({
+      message_id: id,
+      user_id: viewer.userId,
+      is_favourite: favourite === true,
+      read_at: new Date().toISOString(),
+    });
     if (inserted.error) return databaseFailure(inserted.error, "favourite note");
   }
   refreshApp();

@@ -22,7 +22,15 @@ export const matchesFood = (food: Pick<Food, "name" | "category">, query: string
     .every((word) => text.includes(word));
 };
 
-export function FoodRow({ food, onPick, showPrice }: { food: Food; onPick: () => void; showPrice?: boolean }) {
+export function FoodRow({
+  food,
+  onPick,
+  showPrice,
+}: {
+  food: Food;
+  onPick: () => void;
+  showPrice?: boolean;
+}) {
   return (
     <button
       type="button"
@@ -33,7 +41,9 @@ export function FoodRow({ food, onPick, showPrice }: { food: Food; onPick: () =>
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-1.5 font-semibold">
           <span className="line-clamp-2 leading-snug">{food.name}</span>
-          {food.is_favourite ? <Heart className="size-3.5 shrink-0 fill-rose text-rose" aria-label="Favourite" /> : null}
+          {food.is_favourite ? (
+            <Heart className="size-3.5 shrink-0 fill-rose text-rose" aria-label="Favourite" />
+          ) : null}
         </span>
         <span className="block text-[0.8125rem] leading-snug text-muted-foreground">
           {food.is_approximate ? "About " : ""}
@@ -69,7 +79,9 @@ export function FoodPicker({
 
   const sections = useMemo(() => {
     if (search) return [{ title: "Results", foods: foods.filter((food) => matchesFood(food, search)) }];
-    const recent = recentIds.map((id) => foods.find((food) => food.id === id)).filter((food): food is Food => food !== undefined);
+    const recent = recentIds
+      .map((id) => foods.find((food) => food.id === id))
+      .filter((food): food is Food => food !== undefined);
     const shown = new Set(recent.slice(0, 4).map((food) => food.id));
     const rest = foods.filter((food) => !shown.has(food.id));
     const forSlot = rest.filter((food) => food.meal_type === slot);
@@ -85,7 +97,10 @@ export function FoodPicker({
     <div>
       <div className="sticky top-0 z-10 -mx-1 bg-popover px-1 pb-3">
         <div className="relative">
-          <Search className="pointer-events-none absolute top-1/2 left-4 size-4.5 -translate-y-1/2 text-muted-foreground" aria-hidden />
+          <Search
+            className="pointer-events-none absolute top-1/2 left-4 size-4.5 -translate-y-1/2 text-muted-foreground"
+            aria-hidden
+          />
           <Input
             type="search"
             aria-label="Search your foods"
@@ -99,13 +114,16 @@ export function FoodPicker({
         </div>
       </div>
       <Button variant="soft" className="mb-4 w-full" onClick={() => onCreate(search)}>
-        <Plus aria-hidden /> {search ? `Add "${search.length > 24 ? `${search.slice(0, 24)}…` : search}" myself` : "Something new"}
+        <Plus aria-hidden />{" "}
+        {search ? `Add "${search.length > 24 ? `${search.slice(0, 24)}…` : search}" myself` : "Something new"}
       </Button>
       {search ? null : children}
       {sections.map((section) =>
         section.foods.length > 0 ? (
           <section key={section.title} className="mb-4">
-            <h3 className="mb-1 font-sans text-[0.8125rem] font-semibold text-muted-foreground">{section.title}</h3>
+            <h3 className="mb-1 font-sans text-[0.8125rem] font-semibold text-muted-foreground">
+              {section.title}
+            </h3>
             <ul>
               {section.foods.map((food) => (
                 <li key={food.id}>

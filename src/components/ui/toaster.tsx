@@ -16,7 +16,8 @@ export function Toaster() {
           title: "text-sm font-semibold",
           description: "text-[0.8125rem] text-muted-foreground",
           icon: "shrink-0 text-rose-ink [&_svg]:size-5",
-          actionButton: "ml-auto shrink-0 rounded-full bg-secondary px-3.5 py-2 text-xs font-semibold text-secondary-foreground",
+          actionButton:
+            "ml-auto shrink-0 rounded-full bg-secondary px-3.5 py-2 text-xs font-semibold text-secondary-foreground",
         },
       }}
     />

@@ -92,14 +92,29 @@ const sharedSummarySchema = z.object({
       next_at: z.number().nullable().default(null),
     })
     .optional(),
-  badges: z.array(z.object({ badge_key: z.string(), period: z.string(), period_start: z.string(), earned_at: z.string() })).optional(),
+  badges: z
+    .array(
+      z.object({
+        badge_key: z.string(),
+        period: z.string(),
+        period_start: z.string(),
+        earned_at: z.string(),
+      }),
+    )
+    .optional(),
   workouts: z.object({ completed: z.number(), planned: z.number(), rhythm_weeks: z.number() }).nullish(),
   habits: z.object({ done: z.number(), possible: z.number() }).optional(),
   water: z.object({ goal_days: z.number(), days: z.number() }).optional(),
   nutrition: z
-    .object({ days_logged: z.number(), average_calories: z.number().nullable(), average_protein_g: z.number().nullable() })
+    .object({
+      days_logged: z.number(),
+      average_calories: z.number().nullable(),
+      average_protein_g: z.number().nullable(),
+    })
     .optional(),
-  weight: z.object({ latest_kg: z.number(), measured_on: z.string(), start_kg: z.number().nullable() }).nullish(),
+  weight: z
+    .object({ latest_kg: z.number(), measured_on: z.string(), start_kg: z.number().nullable() })
+    .nullish(),
 });
 export type SharedSummary = z.infer<typeof sharedSummarySchema>;
 

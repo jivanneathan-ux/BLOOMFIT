@@ -12,7 +12,11 @@ export const metadata: Metadata = { title: "My workout plan" };
 export default function PlanPage() {
   return (
     <>
-      <PageHeader title="My plan" description="Change any day to fit your energy." back={{ href: "/workouts", label: "Workouts" }} />
+      <PageHeader
+        title="My plan"
+        description="Change any day to fit your energy."
+        back={{ href: "/workouts", label: "Workouts" }}
+      />
       <Suspense fallback={<PageSkeleton cards={2} />}>
         <Plan />
       </Suspense>

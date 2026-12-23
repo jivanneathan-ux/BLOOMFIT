@@ -30,7 +30,10 @@ export async function getHabits(viewer: Viewer, { includeArchived = false } = {}
   const [definitions, history] = await Promise.all([
     rows(query, "your habits"),
     rows(
-      viewer.supabase.rpc("habit_history", { p_from: addDays(viewer.today, -HISTORY_DAYS), p_to: viewer.today }),
+      viewer.supabase.rpc("habit_history", {
+        p_from: addDays(viewer.today, -HISTORY_DAYS),
+        p_to: viewer.today,
+      }),
       "your habit history",
     ),
   ]);
@@ -47,7 +50,10 @@ export interface WaterEntry {
   created_at: string;
 }
 
-export async function getWater(viewer: Viewer, date: IsoDate): Promise<{ entries: WaterEntry[]; total: number }> {
+export async function getWater(
+  viewer: Viewer,
+  date: IsoDate,
+): Promise<{ entries: WaterEntry[]; total: number }> {
   const entries = await rows(
     viewer.supabase
       .from("water_logs")

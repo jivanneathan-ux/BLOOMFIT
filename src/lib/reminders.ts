@@ -22,18 +22,82 @@ interface ReminderInfo {
   url: string;
 }
 
-export const REMINDER_KINDS = ["breakfast", "lunch", "dinner", "water", "gym", "weekly_measurement", "weekly_summary", "recovery", "new_note"] as const;
+export const REMINDER_KINDS = [
+  "breakfast",
+  "lunch",
+  "dinner",
+  "water",
+  "gym",
+  "weekly_measurement",
+  "weekly_summary",
+  "recovery",
+  "new_note",
+] as const;
 
 export const REMINDER_INFO: Record<ReminderKind, ReminderInfo> = {
-  breakfast: { label: "Breakfast", hint: "Skipped once breakfast is in your diary", title: "Good morning 🍓", body: "Something warm and filling is a lovely start.", url: "/nutrition" },
-  lunch: { label: "Lunch", hint: "Skipped once lunch is in your diary", title: "Lunch time 🥗", body: "Take a real break and enjoy your meal.", url: "/nutrition" },
-  dinner: { label: "Dinner", hint: "Skipped once dinner is in your diary", title: "Dinner time 🍲", body: "You looked after a lot today. Now it's your turn.", url: "/nutrition" },
-  water: { label: "Water", hint: "Stops when you reach your goal", title: "A little sip? 💧", body: "Your flower would love some water, and so would you.", url: "/water" },
-  gym: { label: "Gym", hint: "Quiet on rest days", title: "Your workout is ready 🌸", body: "Go at your own pace. Showing up is already enough.", url: "/workouts" },
-  weekly_measurement: { label: "Weekly check-in", hint: "Skipped if you checked in recently", title: "A gentle check-in", body: "Only if you feel like it today.", url: "/progress" },
-  weekly_summary: { label: "Weekly summary", hint: "A look back at your week", title: "Your week in flowers 🌷", body: "See what you grew this week.", url: "/progress/reports" },
-  recovery: { label: "Recovery", hint: "Time to stretch, rest or breathe", title: "A softer day 🌙", body: "Stretch, breathe or do nothing at all. It all counts.", url: "/habits" },
-  new_note: { label: "Little notes", hint: "When someone sends you a note", title: "A little note for you 💌", body: "Open BLOOMFIT to read it.", url: "/notes" },
+  breakfast: {
+    label: "Breakfast",
+    hint: "Skipped once breakfast is in your diary",
+    title: "Good morning 🍓",
+    body: "Something warm and filling is a lovely start.",
+    url: "/nutrition",
+  },
+  lunch: {
+    label: "Lunch",
+    hint: "Skipped once lunch is in your diary",
+    title: "Lunch time 🥗",
+    body: "Take a real break and enjoy your meal.",
+    url: "/nutrition",
+  },
+  dinner: {
+    label: "Dinner",
+    hint: "Skipped once dinner is in your diary",
+    title: "Dinner time 🍲",
+    body: "You looked after a lot today. Now it's your turn.",
+    url: "/nutrition",
+  },
+  water: {
+    label: "Water",
+    hint: "Stops when you reach your goal",
+    title: "A little sip? 💧",
+    body: "Your flower would love some water, and so would you.",
+    url: "/water",
+  },
+  gym: {
+    label: "Gym",
+    hint: "Quiet on rest days",
+    title: "Your workout is ready 🌸",
+    body: "Go at your own pace. Showing up is already enough.",
+    url: "/workouts",
+  },
+  weekly_measurement: {
+    label: "Weekly check-in",
+    hint: "Skipped if you checked in recently",
+    title: "A gentle check-in",
+    body: "Only if you feel like it today.",
+    url: "/progress",
+  },
+  weekly_summary: {
+    label: "Weekly summary",
+    hint: "A look back at your week",
+    title: "Your week in flowers 🌷",
+    body: "See what you grew this week.",
+    url: "/progress/reports",
+  },
+  recovery: {
+    label: "Recovery",
+    hint: "Time to stretch, rest or breathe",
+    title: "A softer day 🌙",
+    body: "Stretch, breathe or do nothing at all. It all counts.",
+    url: "/habits",
+  },
+  new_note: {
+    label: "Little notes",
+    hint: "When someone sends you a note",
+    title: "A little note for you 💌",
+    body: "Open BLOOMFIT to read it.",
+    url: "/notes",
+  },
 };
 
 /** Settings show sorted, readable days: "Every day", "Weekdays" or "Mon, Wed". */
@@ -64,7 +128,10 @@ const FRESH_MINUTES = 120;
  * The reminder to show inside the app: the latest one that came up in the last two
  * hours and is not done yet. It works without any notification permission.
  */
-export function dueReminder(reminders: Reminder[], { today, minutes, done }: { today: IsoDate; minutes: number; done: Partial<Record<ReminderKind, boolean>> }): ReminderKind | null {
+export function dueReminder(
+  reminders: Reminder[],
+  { today, minutes, done }: { today: IsoDate; minutes: number; done: Partial<Record<ReminderKind, boolean>> },
+): ReminderKind | null {
   const weekday = weekdayOf(today);
   let latest: { kind: ReminderKind; at: number } | null = null;
   for (const { kind, is_enabled, times, days } of reminders) {

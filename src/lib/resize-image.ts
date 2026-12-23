@@ -5,7 +5,9 @@ export interface ResizedImage {
   height: number;
 }
 
-async function decode(file: Blob): Promise<{ source: CanvasImageSource; width: number; height: number; release: () => void }> {
+async function decode(
+  file: Blob,
+): Promise<{ source: CanvasImageSource; width: number; height: number; release: () => void }> {
   try {
     const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
     return { source: bitmap, width: bitmap.width, height: bitmap.height, release: () => bitmap.close() };
@@ -15,7 +17,12 @@ async function decode(file: Blob): Promise<{ source: CanvasImageSource; width: n
     const image = new Image();
     image.src = url;
     await image.decode();
-    return { source: image, width: image.naturalWidth, height: image.naturalHeight, release: () => URL.revokeObjectURL(url) };
+    return {
+      source: image,
+      width: image.naturalWidth,
+      height: image.naturalHeight,
+      release: () => URL.revokeObjectURL(url),
+    };
   }
 }
 
@@ -27,7 +34,9 @@ export async function resizeImage(file: Blob, longestSide: number, square = fals
   const { source, width, height, release } = await decode(file);
   try {
     const side = Math.min(width, height);
-    const crop = square ? { x: (width - side) / 2, y: (height - side) / 2, width: side, height: side } : { x: 0, y: 0, width, height };
+    const crop = square
+      ? { x: (width - side) / 2, y: (height - side) / 2, width: side, height: side }
+      : { x: 0, y: 0, width, height };
     const scale = Math.min(1, longestSide / Math.max(crop.width, crop.height));
     const canvas = document.createElement("canvas");
     canvas.width = Math.max(1, Math.round(crop.width * scale));

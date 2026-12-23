@@ -21,7 +21,10 @@ export function HomeSkeleton() {
       </div>
       <div className="grid gap-4 lg:grid-cols-12 lg:gap-5">
         {["lg:col-span-7", "lg:col-span-5", "lg:col-span-5", "lg:col-span-7"].map((span, index) => (
-          <div key={index} className={`h-60 rounded-2xl border border-border/70 bg-card p-6 shadow-card ${span}`}>
+          <div
+            key={index}
+            className={`h-60 rounded-2xl border border-border/70 bg-card p-6 shadow-card ${span}`}
+          >
             <Skeleton className="h-6 w-36" />
             <Skeleton className="mt-6 h-24 w-full" />
             <Skeleton className="mt-4 h-4 w-1/2" />

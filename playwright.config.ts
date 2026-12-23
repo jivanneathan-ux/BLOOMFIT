@@ -32,10 +32,21 @@ export default defineConfig({
   projects: [
     { name: "accounts", testMatch: "accounts.setup.ts", teardown: "goodbye", use: phone },
     { name: "phone", testMatch: "*.spec.ts", dependencies: ["accounts"], use: phone },
-    { name: "desktop", testMatch: "7-screens.spec.ts", dependencies: ["phone"], use: devices["Desktop Chrome"] },
+    {
+      name: "desktop",
+      testMatch: "7-screens.spec.ts",
+      dependencies: ["phone"],
+      use: devices["Desktop Chrome"],
+    },
     { name: "goodbye", testMatch: "accounts.teardown.ts", use: phone },
   ],
   webServer: process.env.E2E_BASE_URL
     ? undefined
-    : { command: "npm run build && npm run start", url: baseURL, timeout: 240_000, reuseExistingServer: true, env: { ALLOW_INSECURE_COOKIES: "true" } },
+    : {
+        command: "npm run build && npm run start",
+        url: baseURL,
+        timeout: 240_000,
+        reuseExistingServer: true,
+        env: { ALLOW_INSECURE_COOKIES: "true" },
+      },
 });

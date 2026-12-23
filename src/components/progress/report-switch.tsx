@@ -12,7 +12,8 @@ const BASE = "/progress/reports";
 /** Week or month, and the arrows to move through them. */
 export function ReportSwitch({ view, date, today }: { view: ReportView; date: IsoDate; today: IsoDate }) {
   const thisMonth = startOfMonth(today);
-  const monthHref = (month: IsoDate) => (month === thisMonth ? `${BASE}?view=month` : `${BASE}?view=month&date=${month}`);
+  const monthHref = (month: IsoDate) =>
+    month === thisMonth ? `${BASE}?view=month` : `${BASE}?view=month&date=${month}`;
   const month = startOfMonth(date);
   return (
     <>
@@ -25,7 +26,9 @@ export function ReportSwitch({ view, date, today }: { view: ReportView; date: Is
             aria-current={value === view ? "true" : undefined}
             className={cn(
               "rounded-full px-5 py-2 text-sm font-semibold transition-colors outline-none focus-visible:ring-4 focus-visible:ring-ring/35",
-              value === view ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-foreground/6",
+              value === view
+                ? "bg-primary text-primary-foreground"
+                : "text-muted-foreground hover:bg-foreground/6",
             )}
           >
             {value === "week" ? "Weekly" : "Monthly"}

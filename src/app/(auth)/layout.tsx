@@ -18,10 +18,15 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         </div>
       </div>
       <div className="flex flex-col items-center px-5 pt-[max(2.5rem,env(safe-area-inset-top))] pb-[max(2rem,env(safe-area-inset-bottom))] lg:justify-center lg:px-12">
-        <Link href="/" className="rounded-xl p-2 outline-none focus-visible:ring-4 focus-visible:ring-ring/35">
+        <Link
+          href="/"
+          className="rounded-xl p-2 outline-none focus-visible:ring-4 focus-visible:ring-ring/35"
+        >
           <Logo />
         </Link>
-        <div className="mt-24 w-full max-w-md rounded-3xl bg-card p-6 shadow-lift sm:p-9 lg:mt-8">{children}</div>
+        <div className="mt-24 w-full max-w-md rounded-3xl bg-card p-6 shadow-lift sm:p-9 lg:mt-8">
+          {children}
+        </div>
       </div>
     </main>
   );

@@ -143,7 +143,9 @@ export const getActiveSession = (viewer: Viewer): Promise<SessionSummary | null>
 export async function getSession(viewer: Viewer, id: string): Promise<WorkoutSession | null> {
   const { data, error } = await viewer.supabase
     .from("workout_logs")
-    .select("*, workout_set_logs(set_number, reps, weight_kg, duration_seconds, reps_in_reserve, exercise_position)")
+    .select(
+      "*, workout_set_logs(set_number, reps, weight_kg, duration_seconds, reps_in_reserve, exercise_position)",
+    )
     .eq("user_id", viewer.userId)
     .eq("id", id)
     .maybeSingle();
@@ -163,7 +165,9 @@ export async function getSession(viewer: Viewer, id: string): Promise<WorkoutSes
     energy: data.energy,
     note: data.note,
     exercises: exercises.success ? exercises.data : [],
-    sets: data.workout_set_logs.sort((a, b) => a.exercise_position - b.exercise_position || a.set_number - b.set_number),
+    sets: data.workout_set_logs.sort(
+      (a, b) => a.exercise_position - b.exercise_position || a.set_number - b.set_number,
+    ),
   };
 }
 
@@ -190,7 +194,9 @@ export async function getLastPerformance(viewer: Viewer, keys: string[]): Promis
 /** Newest first. */
 export async function getPersonalRecords(viewer: Viewer): Promise<PersonalRecord[]> {
   const records = await rows(viewer.supabase.rpc("personal_records"), "your personal bests");
-  return records.toSorted((a, b) => b.achieved_on.localeCompare(a.achieved_on) || a.exercise_name.localeCompare(b.exercise_name));
+  return records.toSorted(
+    (a, b) => b.achieved_on.localeCompare(a.achieved_on) || a.exercise_name.localeCompare(b.exercise_name),
+  );
 }
 
 export async function getRhythm(viewer: Viewer) {
@@ -202,7 +208,9 @@ export async function getHistory(viewer: Viewer, page: number, perPage = 20) {
   const from = (page - 1) * perPage;
   const { data, count, error } = await viewer.supabase
     .from("workout_logs")
-    .select(`${SESSION_COLUMNS}, note, energy, readiness, workout_set_logs(kind, reps, weight_kg)`, { count: "exact" })
+    .select(`${SESSION_COLUMNS}, note, energy, readiness, workout_set_logs(kind, reps, weight_kg)`, {
+      count: "exact",
+    })
     .eq("user_id", viewer.userId)
     .eq("status", "completed")
     .order("performed_on", { ascending: false })
@@ -239,7 +247,11 @@ export async function getExerciseHistory(viewer: Viewer, key: string) {
   );
   const sessions = new Map<string, { id: string; date: IsoDate; sets: SetResult[] }>();
   for (const row of data) {
-    const session = sessions.get(row.workout_log_id) ?? { id: row.workout_log_id, date: row.performed_on, sets: [] };
+    const session = sessions.get(row.workout_log_id) ?? {
+      id: row.workout_log_id,
+      date: row.performed_on,
+      sets: [],
+    };
     session.sets.push(row);
     sessions.set(row.workout_log_id, session);
   }

@@ -9,8 +9,13 @@ export const metadata: Metadata = { title: "Offline" };
 export default function OfflinePage() {
   return (
     <main className={FULL_PAGE}>
-      <PageMessage art={<GrowthFlower stage="bud" className="mx-auto h-52" />} title="No signal right now" action={<RetryButton />}>
-        Your garden is safe online. Sets you ticked in a workout are kept on this phone and saved when you&apos;re back.
+      <PageMessage
+        art={<GrowthFlower stage="bud" className="mx-auto h-52" />}
+        title="No signal right now"
+        action={<RetryButton />}
+      >
+        Your garden is safe online. Sets you ticked in a workout are kept on this phone and saved when
+        you&apos;re back.
       </PageMessage>
     </main>
   );

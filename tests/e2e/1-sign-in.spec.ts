@@ -40,7 +40,16 @@ test.describe("each person has their own space", () => {
   test.describe("him", () => {
     test.use({ storageState: sessionFile("him") });
     test("he cannot open any of her pages", async ({ page }) => {
-      for (const path of ["/home", "/nutrition", "/progress", "/progress/photos", "/progress/reports", "/workouts", "/habits", "/settings"]) {
+      for (const path of [
+        "/home",
+        "/nutrition",
+        "/progress",
+        "/progress/photos",
+        "/progress/reports",
+        "/workouts",
+        "/habits",
+        "/settings",
+      ]) {
         await page.goto(path);
         await expect(page, path).toHaveURL(/\/supporter$/);
       }

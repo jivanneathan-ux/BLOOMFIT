@@ -20,7 +20,11 @@ function Textarea({ className, ...props }: React.ComponentProps<"textarea">) {
   return (
     <textarea
       data-slot="textarea"
-      className={cn(controlClasses, "field-sizing-content min-h-24 resize-none py-3 leading-relaxed", className)}
+      className={cn(
+        controlClasses,
+        "field-sizing-content min-h-24 resize-none py-3 leading-relaxed",
+        className,
+      )}
       {...props}
     />
   );
@@ -30,7 +34,11 @@ function Textarea({ className, ...props }: React.ComponentProps<"textarea">) {
 function Select({ className, children, ...props }: React.ComponentProps<"select">) {
   return (
     <div className="relative">
-      <select data-slot="select" className={cn(controlClasses, "h-12 appearance-none pr-10", className)} {...props}>
+      <select
+        data-slot="select"
+        className={cn(controlClasses, "h-12 appearance-none pr-10", className)}
+        {...props}
+      >
         {children}
       </select>
       <svg
@@ -68,7 +76,11 @@ interface FieldProps {
   className?: string;
   optional?: boolean;
   children: React.ReactElement<
-    React.InputHTMLAttributes<HTMLInputElement> & { id?: string; "aria-invalid"?: boolean; "aria-describedby"?: string }
+    React.InputHTMLAttributes<HTMLInputElement> & {
+      id?: string;
+      "aria-invalid"?: boolean;
+      "aria-describedby"?: string;
+    }
   >;
 }
 

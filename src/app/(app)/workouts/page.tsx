@@ -38,7 +38,9 @@ async function Week({ searchParams }: { searchParams: PageProps<"/workouts">["se
     getPersonalRecords(viewer),
     getRhythm(viewer),
   ]);
-  const done = (current ?? days).flatMap((day) => day.sessions).filter((session) => session.status === "completed").length;
+  const done = (current ?? days)
+    .flatMap((day) => day.sessions)
+    .filter((session) => session.status === "completed").length;
 
   return (
     <>

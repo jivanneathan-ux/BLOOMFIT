@@ -8,7 +8,10 @@ import { rows } from "./query";
 /** Her reminders in a fixed order. All of them start switched off. */
 export const getReminders = cache(async (viewer: Viewer): Promise<Reminder[]> => {
   const saved = await rows(
-    viewer.supabase.from("notification_preferences").select("kind, is_enabled, times, days").eq("user_id", viewer.userId),
+    viewer.supabase
+      .from("notification_preferences")
+      .select("kind, is_enabled, times, days")
+      .eq("user_id", viewer.userId),
     "your reminders",
   );
   return REMINDER_KINDS.map((kind) => {
@@ -24,7 +27,10 @@ export const getReminders = cache(async (viewer: Viewer): Promise<Reminder[]> =>
 
 /** The addresses of the phones and browsers that receive her notifications. */
 export async function getDevices(viewer: Viewer): Promise<string[]> {
-  const devices = await rows(viewer.supabase.from("push_subscriptions").select("endpoint").eq("user_id", viewer.userId), "your devices");
+  const devices = await rows(
+    viewer.supabase.from("push_subscriptions").select("endpoint").eq("user_id", viewer.userId),
+    "your devices",
+  );
   return devices.map((device) => device.endpoint);
 }
 
@@ -32,11 +38,19 @@ export async function getDevices(viewer: Viewer): Promise<string[]> {
  * The reminder to show on the home page, if one is due. `done` holds what the page
  * already knows, so only the weekly check-in needs a look at the database.
  */
-export async function getNudge(viewer: Viewer, done: Partial<Record<ReminderKind, boolean>>): Promise<ReminderKind | null> {
+export async function getNudge(
+  viewer: Viewer,
+  done: Partial<Record<ReminderKind, boolean>>,
+): Promise<ReminderKind | null> {
   const due = dueReminder(await getReminders(viewer), { today: viewer.today, minutes: viewer.minutes, done });
   if (due !== "weekly_measurement") return due;
   const recent = await rows(
-    viewer.supabase.from("body_measurements").select("id").eq("user_id", viewer.userId).gt("measured_on", addDays(viewer.today, -5)).limit(1),
+    viewer.supabase
+      .from("body_measurements")
+      .select("id")
+      .eq("user_id", viewer.userId)
+      .gt("measured_on", addDays(viewer.today, -5))
+      .limit(1),
     "your check-ins",
   );
   return recent.length > 0 ? null : due;

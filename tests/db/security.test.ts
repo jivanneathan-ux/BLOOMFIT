@@ -32,34 +32,72 @@ const PRIVATE_TABLES = [
 beforeAll(async () => {
   db = await createTestDb();
   const pair = randomUUID();
-  const herCode = await db.invite("primary", { display_name: "Test Person", age: 40, start_weight_kg: 70 }, pair);
+  const herCode = await db.invite(
+    "primary",
+    { display_name: "Test Person", age: 40, start_weight_kg: 70 },
+    pair,
+  );
   const hisCode = await db.invite("supporter", {}, pair);
   her = await db.signUp(herCode);
   him = await db.signUp(hisCode, "Sam");
   stranger = await db.signUp(await db.invite("primary"), "Stranger");
 
   // Give her at least one row everywhere so "no rows" really means "not allowed".
-  await db.as(her, `insert into food_entries (user_id, logged_on, meal_type, name, calories) values ($1, ${today}, 'lunch', 'Soup', 300)`, [her]);
-  await db.as(her, `insert into water_logs (user_id, logged_on, amount_ml) values ($1, ${today}, 250)`, [her]);
-  await db.as(her, `insert into body_measurements (user_id, measured_on, weight_kg, waist_cm) values ($1, ${today}, 69.5, 75)`, [her]);
-  await db.as(her, `insert into progress_photos (user_id, taken_on, storage_path, mime_type, size_bytes) values ($1::uuid, ${today}, $1::uuid::text || '/a.jpg', 'image/jpeg', 1000)`, [her]);
-  await db.as(her, `insert into habit_logs (user_id, habit_id, logged_on) select $1, id, ${today} from habit_definitions limit 1`, [her]);
-  await db.as(her, `insert into workout_logs (id, user_id, title, performed_on, status, completed_at) values (gen_random_uuid(), $1, 'Legs', ${today}, 'completed', now())`, [her]);
-  await db.as(her, `insert into workout_set_logs (user_id, workout_log_id, exercise_key, exercise_name, set_number, reps, weight_kg, performed_on) select $1, id, 'leg-press', 'Leg press', 1, 12, 40, ${today} from workout_logs limit 1`, [her]);
+  await db.as(
+    her,
+    `insert into food_entries (user_id, logged_on, meal_type, name, calories) values ($1, ${today}, 'lunch', 'Soup', 300)`,
+    [her],
+  );
+  await db.as(her, `insert into water_logs (user_id, logged_on, amount_ml) values ($1, ${today}, 250)`, [
+    her,
+  ]);
+  await db.as(
+    her,
+    `insert into body_measurements (user_id, measured_on, weight_kg, waist_cm) values ($1, ${today}, 69.5, 75)`,
+    [her],
+  );
+  await db.as(
+    her,
+    `insert into progress_photos (user_id, taken_on, storage_path, mime_type, size_bytes) values ($1::uuid, ${today}, $1::uuid::text || '/a.jpg', 'image/jpeg', 1000)`,
+    [her],
+  );
+  await db.as(
+    her,
+    `insert into habit_logs (user_id, habit_id, logged_on) select $1, id, ${today} from habit_definitions limit 1`,
+    [her],
+  );
+  await db.as(
+    her,
+    `insert into workout_logs (id, user_id, title, performed_on, status, completed_at) values (gen_random_uuid(), $1, 'Legs', ${today}, 'completed', now())`,
+    [her],
+  );
+  await db.as(
+    her,
+    `insert into workout_set_logs (user_id, workout_log_id, exercise_key, exercise_name, set_number, reps, weight_kg, performed_on) select $1, id, 'leg-press', 'Leg press', 1, 12, 40, ${today} from workout_logs limit 1`,
+    [her],
+  );
   await db.as(her, "select register_push_device('https://push.example/1', 'key', 'auth', 'test')");
   await db.as(her, "select refresh_rewards()");
-  await db.as(him, "insert into personal_messages (sender_id, recipient_id, body) values ($1, $2, 'Proud of you')", [him, her]);
+  await db.as(
+    him,
+    "insert into personal_messages (sender_id, recipient_id, body) values ($1, $2, 'Proud of you')",
+    [him, her],
+  );
   [{ id: noteId }] = await db.as<{ id: string }>(her, "select id from personal_messages");
 });
 
 describe("defaults that must never slip", () => {
   it("has row level security on every table", async () => {
-    const rows = await db.admin("select relname from pg_class where relnamespace in ('public'::regnamespace, 'private'::regnamespace) and relkind = 'r' and not relrowsecurity");
+    const rows = await db.admin(
+      "select relname from pg_class where relnamespace in ('public'::regnamespace, 'private'::regnamespace) and relkind = 'r' and not relrowsecurity",
+    );
     expect(rows).toEqual([]);
   });
 
   it("gives visitors no table access at all", async () => {
-    const rows = await db.admin("select table_name, privilege_type from information_schema.role_table_grants where grantee = 'anon' and table_schema in ('public', 'private')");
+    const rows = await db.admin(
+      "select table_name, privilege_type from information_schema.role_table_grants where grantee = 'anon' and table_schema in ('public', 'private')",
+    );
     expect(rows).toEqual([]);
     await expect(db.anon("select * from profiles")).rejects.toThrow(/permission denied/);
     await expect(db.anon("select * from food_entries")).rejects.toThrow(/permission denied/);
@@ -115,7 +153,11 @@ describe("her data stays hers", () => {
     const mine = await db.as<{ n: number }>(her, `select count(*)::int as n from ${table}`);
     expect(mine[0].n, `${table} should have a row to protect`).toBeGreaterThan(0);
     for (const other of [him, stranger]) {
-      const theirs = await db.as<{ n: number }>(other, `select count(*)::int as n from ${table} where user_id = $1`, [her]);
+      const theirs = await db.as<{ n: number }>(
+        other,
+        `select count(*)::int as n from ${table} where user_id = $1`,
+        [her],
+      );
       expect(theirs[0].n).toBe(0);
     }
   });
@@ -127,38 +169,73 @@ describe("her data stays hers", () => {
 
   it("ignores edits and deletes from anyone else", async () => {
     for (const other of [him, stranger]) {
-      expect(await db.as(other, "update body_measurements set weight_kg = 99 where user_id = $1 returning id", [her])).toEqual([]);
-      expect(await db.as(other, "delete from food_entries where user_id = $1 returning id", [her])).toEqual([]);
-      expect(await db.as(other, "update profiles set display_name = 'Hacked' where id = $1 returning id", [her])).toEqual([]);
+      expect(
+        await db.as(other, "update body_measurements set weight_kg = 99 where user_id = $1 returning id", [
+          her,
+        ]),
+      ).toEqual([]);
+      expect(await db.as(other, "delete from food_entries where user_id = $1 returning id", [her])).toEqual(
+        [],
+      );
+      expect(
+        await db.as(other, "update profiles set display_name = 'Hacked' where id = $1 returning id", [her]),
+      ).toEqual([]);
     }
   });
 
   it("refuses rows written in someone else's name", async () => {
-    await expect(db.as(him, `insert into water_logs (user_id, logged_on, amount_ml) values ($1, ${today}, 250)`, [her])).rejects.toThrow(/row-level security/);
-    await expect(db.as(her, "update water_logs set user_id = $1", [stranger])).rejects.toThrow(/row-level security/);
+    await expect(
+      db.as(him, `insert into water_logs (user_id, logged_on, amount_ml) values ($1, ${today}, 250)`, [her]),
+    ).rejects.toThrow(/row-level security/);
+    await expect(db.as(her, "update water_logs set user_id = $1", [stranger])).rejects.toThrow(
+      /row-level security/,
+    );
   });
 
   it("cannot attach a row to another person's food, plan or habit", async () => {
     const [food] = await db.as<{ id: string }>(her, "select id from saved_foods limit 1");
-    await expect(db.as(stranger, `insert into food_entries (user_id, logged_on, meal_type, name, saved_food_id) values ($1, ${today}, 'lunch', 'x', $2)`, [stranger, food.id])).rejects.toThrow(/foreign key/);
+    await expect(
+      db.as(
+        stranger,
+        `insert into food_entries (user_id, logged_on, meal_type, name, saved_food_id) values ($1, ${today}, 'lunch', 'x', $2)`,
+        [stranger, food.id],
+      ),
+    ).rejects.toThrow(/foreign key/);
     const [habit] = await db.as<{ id: string }>(her, "select id from habit_definitions limit 1");
-    await expect(db.as(stranger, `insert into habit_logs (user_id, habit_id, logged_on) values ($1, $2, ${today})`, [stranger, habit.id])).rejects.toThrow(/foreign key/);
+    await expect(
+      db.as(stranger, `insert into habit_logs (user_id, habit_id, logged_on) values ($1, $2, ${today})`, [
+        stranger,
+        habit.id,
+      ]),
+    ).rejects.toThrow(/foreign key/);
   });
 
   it("never lets anyone change their own role or award themselves a badge", async () => {
     await expect(db.as(him, "update profiles set role = 'primary'")).rejects.toThrow(/permission denied/);
-    await expect(db.as(her, "insert into achievements (user_id, badge_key, period, period_start) values ($1, 'month_bloom', 'month', '2026-01-01')", [her])).rejects.toThrow(/permission denied/);
+    await expect(
+      db.as(
+        her,
+        "insert into achievements (user_id, badge_key, period, period_start) values ($1, 'month_bloom', 'month', '2026-01-01')",
+        [her],
+      ),
+    ).rejects.toThrow(/permission denied/);
   });
 
   it("keeps invitations and the reminder job out of reach", async () => {
     await expect(db.as(her, "select * from private.invites")).rejects.toThrow(/permission denied/);
     await expect(db.as(her, "select private.create_invite('primary')")).rejects.toThrow(/permission denied/);
     await expect(db.as(her, "select * from claim_due_reminders()")).rejects.toThrow(/permission denied/);
-    await expect(db.as(her, "select private.link_accounts($1, $2)", [stranger, her])).rejects.toThrow(/permission denied/);
+    await expect(db.as(her, "select private.link_accounts($1, $2)", [stranger, her])).rejects.toThrow(
+      /permission denied/,
+    );
   });
 
   it("cannot summarise someone else's days through a helper", async () => {
-    const rows = await db.as<{ total: string }>(him, `select coalesce(sum(calories), 0)::int as total from private.daily_rows($1, ${today}, ${today})`, [her]);
+    const rows = await db.as<{ total: string }>(
+      him,
+      `select coalesce(sum(calories), 0)::int as total from private.daily_rows($1, ${today}, ${today})`,
+      [her],
+    );
     expect(rows[0].total).toBe(0);
   });
 });
@@ -182,13 +259,18 @@ describe("photos", () => {
 
   it("refuses a photo record that points into another folder", async () => {
     await expect(
-      db.as(stranger, `insert into progress_photos (user_id, taken_on, storage_path, mime_type, size_bytes) values ($1, ${today}, $2, 'image/jpeg', 10)`, [stranger, `${her}/front.jpg`]),
+      db.as(
+        stranger,
+        `insert into progress_photos (user_id, taken_on, storage_path, mime_type, size_bytes) values ($1, ${today}, $2, 'image/jpeg', 10)`,
+        [stranger, `${her}/front.jpg`],
+      ),
     ).rejects.toThrow(/check constraint/);
   });
 });
 
 describe("what the supporter can see", () => {
-  const shared = async () => (await db.as<{ s: Record<string, unknown> }>(him, "select get_shared_summary() as s"))[0].s;
+  const shared = async () =>
+    (await db.as<{ s: Record<string, unknown> }>(him, "select get_shared_summary() as s"))[0].s;
 
   it("starts with everything switched off", async () => {
     const summary = await shared();
@@ -225,17 +307,38 @@ describe("notes", () => {
   });
 
   it("can only be written by her own supporter, in his own name", async () => {
-    await expect(db.as(stranger, "insert into personal_messages (sender_id, recipient_id, body) values ($1, $2, 'hi')", [stranger, her])).rejects.toThrow(/row-level security/);
-    await expect(db.as(him, "insert into personal_messages (sender_id, recipient_id, body) values ($1, $2, 'hi')", [him, stranger])).rejects.toThrow(/row-level security/);
-    await expect(db.as(him, "insert into personal_messages (sender_id, recipient_id, body) values ($1, $2, 'hi')", [stranger, her])).rejects.toThrow(/row-level security/);
+    await expect(
+      db.as(stranger, "insert into personal_messages (sender_id, recipient_id, body) values ($1, $2, 'hi')", [
+        stranger,
+        her,
+      ]),
+    ).rejects.toThrow(/row-level security/);
+    await expect(
+      db.as(him, "insert into personal_messages (sender_id, recipient_id, body) values ($1, $2, 'hi')", [
+        him,
+        stranger,
+      ]),
+    ).rejects.toThrow(/row-level security/);
+    await expect(
+      db.as(him, "insert into personal_messages (sender_id, recipient_id, body) values ($1, $2, 'hi')", [
+        stranger,
+        her,
+      ]),
+    ).rejects.toThrow(/row-level security/);
   });
 
   it("cannot be rewritten after sending", async () => {
-    await expect(db.as(him, "update personal_messages set body = 'changed'")).rejects.toThrow(/permission denied/);
+    await expect(db.as(him, "update personal_messages set body = 'changed'")).rejects.toThrow(
+      /permission denied/,
+    );
   });
 
   it("keeps 'read' and 'saved' private until she shares receipts", async () => {
-    await db.as(her, "insert into message_states (message_id, user_id, read_at, is_favourite) values ($1, $2, now(), true)", [noteId, her]);
+    await db.as(
+      her,
+      "insert into message_states (message_id, user_id, read_at, is_favourite) values ($1, $2, now(), true)",
+      [noteId, her],
+    );
     expect(await db.as(him, "select * from message_states")).toEqual([]);
     await db.as(her, "update user_permissions set share_read_receipts = true");
     expect(await db.as(him, "select id from message_states")).toHaveLength(1);
@@ -244,13 +347,25 @@ describe("notes", () => {
 
   it("never hints whether a note was read, not even through an error message", async () => {
     // She has already read this one. The sender must get the same answer as for an unread note.
-    await db.as(him, "insert into personal_messages (sender_id, recipient_id, body) values ($1, $2, 'Second')", [him, her]);
-    const [unread] = await db.as<{ id: string }>(him, "select id from personal_messages where body = 'Second'");
+    await db.as(
+      him,
+      "insert into personal_messages (sender_id, recipient_id, body) values ($1, $2, 'Second')",
+      [him, her],
+    );
+    const [unread] = await db.as<{ id: string }>(
+      him,
+      "select id from personal_messages where body = 'Second'",
+    );
     const probe = (id: string, who: string) =>
-      db.as(who, "insert into message_states (message_id, user_id, read_at) values ($1, $2, now())", [id, who]).then(
-        () => "accepted",
-        (error: Error) => error.message,
-      );
+      db
+        .as(who, "insert into message_states (message_id, user_id, read_at) values ($1, $2, now())", [
+          id,
+          who,
+        ])
+        .then(
+          () => "accepted",
+          (error: Error) => error.message,
+        );
     for (const who of [him, stranger]) {
       expect(await probe(noteId, who)).toMatch(/foreign key/);
       expect(await probe(noteId, who)).toBe(await probe(unread.id, who));
@@ -264,14 +379,22 @@ describe("ending the connection", () => {
     await db.as(her, "select disconnect_partner()");
     const [row] = await db.as<{ s: unknown }>(him, "select get_shared_summary() as s");
     expect(row.s).toBeNull();
-    await expect(db.as(him, "insert into personal_messages (sender_id, recipient_id, body) values ($1, $2, 'hello?')", [him, her])).rejects.toThrow(/row-level security/);
+    await expect(
+      db.as(him, "insert into personal_messages (sender_id, recipient_id, body) values ($1, $2, 'hello?')", [
+        him,
+        her,
+      ]),
+    ).rejects.toThrow(/row-level security/);
   });
 
   it("starts again with every switch off after reconnecting", async () => {
     const [{ code }] = await db.as<{ code: string }>(her, "select create_supporter_invite() as code");
     const [{ ok }] = await db.as<{ ok: boolean }>(him, "select accept_supporter_invite($1) as ok", [code]);
     expect(ok).toBe(true);
-    const [{ c }] = await db.as<{ c: { partner_name: string; shares: Record<string, boolean> } }>(her, "select get_connection() as c");
+    const [{ c }] = await db.as<{ c: { partner_name: string; shares: Record<string, boolean> } }>(
+      her,
+      "select get_connection() as c",
+    );
     expect(c.partner_name).toBe("Sam");
     expect(Object.values(c.shares).every((on) => on === false)).toBe(true);
   });

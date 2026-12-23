@@ -4,7 +4,15 @@ import { journeyPercent, seriesFor, smoothTrend, type Measurement } from "@/lib/
 import { compactNumber } from "@/lib/utils";
 
 /** Her long-term direction. A place to grow towards, never a deadline. */
-export function DirectionCard({ start, goal, measurements }: { start: number | null; goal: number | null; measurements: Measurement[] }) {
+export function DirectionCard({
+  start,
+  goal,
+  measurements,
+}: {
+  start: number | null;
+  goal: number | null;
+  measurements: Measurement[];
+}) {
   if (start === null || goal === null) return null;
   const current = smoothTrend(seriesFor(measurements, "weight_kg")).at(-1)?.trend ?? start;
   const share = journeyPercent(start, goal, current) ?? 0;
@@ -19,9 +27,19 @@ export function DirectionCard({ start, goal, measurements }: { start: number | n
           <span className="numeral block text-2xl leading-none">{compactNumber(start)}</span>
           <span className="text-xs text-muted-foreground">start, kg</span>
         </span>
-        <div className="relative mb-4 h-2.5 flex-1 rounded-full bg-card" role="img" aria-label={`From ${compactNumber(start)} to ${compactNumber(goal)} kilograms`}>
-          <span className="absolute inset-y-0 left-0 rounded-full bg-lavender-deep/70" style={{ width: `${Math.max(share, 4)}%` }} />
-          <span className="absolute top-1/2 -translate-1/2" style={{ left: `${Math.min(96, Math.max(4, share))}%` }}>
+        <div
+          className="relative mb-4 h-2.5 flex-1 rounded-full bg-card"
+          role="img"
+          aria-label={`From ${compactNumber(start)} to ${compactNumber(goal)} kilograms`}
+        >
+          <span
+            className="absolute inset-y-0 left-0 rounded-full bg-lavender-deep/70"
+            style={{ width: `${Math.max(share, 4)}%` }}
+          />
+          <span
+            className="absolute top-1/2 -translate-1/2"
+            style={{ left: `${Math.min(96, Math.max(4, share))}%` }}
+          >
             <BloomMark className="size-9" />
           </span>
         </div>

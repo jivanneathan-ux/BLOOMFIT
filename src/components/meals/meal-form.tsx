@@ -69,7 +69,12 @@ export function MealForm({
       }}
     >
       <Field label="Meal" error={errors.name}>
-        <Input value={draft.name} maxLength={120} placeholder="Salmon rice bowl" onChange={(event) => change({ name: event.target.value })} />
+        <Input
+          value={draft.name}
+          maxLength={120}
+          placeholder="Salmon rice bowl"
+          onChange={(event) => change({ name: event.target.value })}
+        />
       </Field>
       <div className="grid gap-1.5">
         <Label asChild>
@@ -93,13 +98,22 @@ export function MealForm({
           </Select>
         </Field>
         <Field label="Price" suffix="RM" error={errors.price_rm}>
-          <Input inputMode="decimal" value={draft.price_rm} placeholder="0" onChange={(event) => change({ price_rm: event.target.value })} />
+          <Input
+            inputMode="decimal"
+            value={draft.price_rm}
+            placeholder="0"
+            onChange={(event) => change({ price_rm: event.target.value })}
+          />
         </Field>
         <Field label="Category" error={errors.category}>
           <Input value={category} maxLength={40} onChange={(event) => setCategory(event.target.value)} />
         </Field>
         <Field label="One serving is" error={errors.serving_label}>
-          <Input value={draft.serving_label} maxLength={60} onChange={(event) => change({ serving_label: event.target.value })} />
+          <Input
+            value={draft.serving_label}
+            maxLength={60}
+            onChange={(event) => change({ serving_label: event.target.value })}
+          />
         </Field>
       </div>
       <MacroFields draft={draft} onChange={change} errors={errors} />
@@ -110,7 +124,13 @@ export function MealForm({
         className="py-0"
       />
       <Field label="Note" optional error={errors.note}>
-        <Textarea value={note} maxLength={500} className="min-h-12" placeholder="Sauce on the side" onChange={(event) => setNote(event.target.value)} />
+        <Textarea
+          value={note}
+          maxLength={500}
+          className="min-h-12"
+          placeholder="Sauce on the side"
+          onChange={(event) => setNote(event.target.value)}
+        />
       </Field>
       <Button type="submit" size="lg" pending={pending}>
         {meal ? "Save changes" : "Add to plan"}

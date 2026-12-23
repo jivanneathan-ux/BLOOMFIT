@@ -46,9 +46,10 @@ export async function getPhotos(viewer: Viewer, limit = 200): Promise<ProgressPh
   );
   if (photos.length === 0) return [];
 
-  const { data: signed } = await viewer.supabase.storage
-    .from(PHOTO_BUCKET)
-    .createSignedUrls(photos.map((photo) => photo.storage_path), SIGNED_URL_SECONDS);
+  const { data: signed } = await viewer.supabase.storage.from(PHOTO_BUCKET).createSignedUrls(
+    photos.map((photo) => photo.storage_path),
+    SIGNED_URL_SECONDS,
+  );
   const urls = new Map((signed ?? []).map((item) => [item.path, item.error ? null : item.signedUrl]));
   return photos.map(({ storage_path, ...photo }) => ({ ...photo, url: urls.get(storage_path) ?? null }));
 }
@@ -56,6 +57,8 @@ export async function getPhotos(viewer: Viewer, limit = 200): Promise<ProgressPh
 export async function getAvatarUrl(viewer: Viewer): Promise<string | null> {
   const path = viewer.profile.avatar_path;
   if (!path) return null;
-  const { data } = await viewer.supabase.storage.from(AVATAR_BUCKET).createSignedUrl(path, SIGNED_URL_SECONDS);
+  const { data } = await viewer.supabase.storage
+    .from(AVATAR_BUCKET)
+    .createSignedUrl(path, SIGNED_URL_SECONDS);
   return data?.signedUrl ?? null;
 }

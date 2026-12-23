@@ -32,7 +32,11 @@ export default function SettingsPage() {
 async function Settings() {
   const viewer = await requirePrimary();
   const { profile } = viewer;
-  const [reminders, devices, connection] = await Promise.all([getReminders(viewer), getDevices(viewer), getConnection(viewer)]);
+  const [reminders, devices, connection] = await Promise.all([
+    getReminders(viewer),
+    getDevices(viewer),
+    getConnection(viewer),
+  ]);
   return (
     <div className="grid gap-4 lg:grid-cols-2 lg:items-start lg:gap-5">
       <div className="grid gap-4 lg:gap-5">
@@ -55,9 +59,13 @@ async function Settings() {
             weekly_budget: profile.weekly_budget,
           }}
         />
-        <AccountCard email={viewer.email} deletes="Your diary, workouts, measurements, photos and notes are removed for good. This can't be undone." />
+        <AccountCard
+          email={viewer.email}
+          deletes="Your diary, workouts, measurements, photos and notes are removed for good. This can't be undone."
+        />
         <p className="px-2 text-center text-[0.8125rem] text-muted-foreground">
-          BLOOMFIT offers general wellbeing ideas, not medical advice. Nutrition values are estimates you can correct.
+          BLOOMFIT offers general wellbeing ideas, not medical advice. Nutrition values are estimates you can
+          correct.
         </p>
       </div>
     </div>

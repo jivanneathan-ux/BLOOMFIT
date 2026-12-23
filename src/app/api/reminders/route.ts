@@ -10,7 +10,8 @@ import { createAdminClient } from "@/lib/supabase/admin";
 export async function POST(request: Request) {
   const secret = process.env.CRON_SECRET;
   if (!secret) return answer({ error: "Not configured" }, 503);
-  if (!sameSecret(request.headers.get("authorization") ?? "", `Bearer ${secret}`)) return answer({ error: "Unauthorized" }, 401);
+  if (!sameSecret(request.headers.get("authorization") ?? "", `Bearer ${secret}`))
+    return answer({ error: "Unauthorized" }, 401);
 
   const admin = createAdminClient();
   if (!admin || !isPushConfigured()) return answer({ error: "Not configured" }, 503);
@@ -29,7 +30,8 @@ export async function POST(request: Request) {
   return answer(result, 200);
 }
 
-const answer = (body: object, status: number) => Response.json(body, { status, headers: { "cache-control": "no-store" } });
+const answer = (body: object, status: number) =>
+  Response.json(body, { status, headers: { "cache-control": "no-store" } });
 
 /** Compares fixed-length hashes, so the time it takes says nothing about the secret. */
 function sameSecret(given: string, expected: string) {

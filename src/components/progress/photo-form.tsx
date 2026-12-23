@@ -94,7 +94,11 @@ export function PhotoForm({ today, onDone }: { today: IsoDate; onDone: () => voi
         >
           {image ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={image.url} alt="Your chosen photo" className="absolute inset-0 size-full object-cover" />
+            <img
+              src={image.url}
+              alt="Your chosen photo"
+              className="absolute inset-0 size-full object-cover"
+            />
           ) : reading ? (
             <Loader2 className="size-7 animate-spin text-rose-ink" aria-label="Opening your photo" />
           ) : (
@@ -105,7 +109,12 @@ export function PhotoForm({ today, onDone }: { today: IsoDate; onDone: () => voi
           )}
         </label>
         {image ? (
-          <Button variant="ghost" size="sm" className="mx-auto mt-2 flex" onClick={() => input.current?.click()}>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="mx-auto mt-2 flex"
+            onClick={() => input.current?.click()}
+          >
             <ImagePlus aria-hidden /> Choose another
           </Button>
         ) : null}
@@ -115,7 +124,12 @@ export function PhotoForm({ today, onDone }: { today: IsoDate; onDone: () => voi
         <Input type="date" value={date} max={today} onChange={(event) => setDate(event.target.value)} />
       </Field>
       <Field label="Note" optional>
-        <Input value={note} maxLength={500} placeholder="Morning light, same leggings" onChange={(event) => setNote(event.target.value)} />
+        <Input
+          value={note}
+          maxLength={500}
+          placeholder="Morning light, same leggings"
+          onChange={(event) => setNote(event.target.value)}
+        />
       </Field>
       {error ? (
         <p role="alert" className="text-sm font-medium text-destructive">
@@ -125,7 +139,9 @@ export function PhotoForm({ today, onDone }: { today: IsoDate; onDone: () => voi
       <Button type="submit" size="lg" pending={pending} disabled={reading}>
         Save photo
       </Button>
-      <p className="-mt-2 text-center text-[0.8125rem] text-muted-foreground">Private to your account. The location inside the photo is removed first.</p>
+      <p className="-mt-2 text-center text-[0.8125rem] text-muted-foreground">
+        Private to your account. The location inside the photo is removed first.
+      </p>
     </form>
   );
 }

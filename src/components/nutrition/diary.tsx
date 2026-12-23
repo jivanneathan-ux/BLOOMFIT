@@ -62,7 +62,12 @@ export function Diary({
                     </p>
                   ) : null}
                 </div>
-                <Button variant="soft" size="icon" aria-label={`Add to ${MEAL_LABELS[slot].toLowerCase()}`} onClick={() => open({ slot, source: null })}>
+                <Button
+                  variant="soft"
+                  size="icon"
+                  aria-label={`Add to ${MEAL_LABELS[slot].toLowerCase()}`}
+                  onClick={() => open({ slot, source: null })}
+                >
                   <Plus aria-hidden />
                 </Button>
               </header>
@@ -78,12 +83,16 @@ export function Diary({
                       <span className="min-w-0 flex-1">
                         <span className="line-clamp-2 leading-snug font-semibold">{entry.name}</span>
                         <span className="block text-[0.8125rem] leading-snug text-muted-foreground">
-                          {entry.servings === 1 ? entry.serving_label : `${compactNumber(entry.servings, 2)} × ${entry.serving_label}`}
+                          {entry.servings === 1
+                            ? entry.serving_label
+                            : `${compactNumber(entry.servings, 2)} × ${entry.serving_label}`}
                           {entry.is_approximate ? ", estimated" : ""}
                         </span>
                       </span>
                       <span className="shrink-0 text-right">
-                        <span className="numeral block text-xl leading-tight">{wholeNumber(entry.total.calories)}</span>
+                        <span className="numeral block text-xl leading-tight">
+                          {wholeNumber(entry.total.calories)}
+                        </span>
                         <span className="text-xs text-muted-foreground">kcal</span>
                       </span>
                       <span className="sr-only">Edit</span>
@@ -121,12 +130,23 @@ export function Diary({
         {shown.source ? (
           <>
             {editing ? null : (
-              <Button variant="ghost" size="sm" className="-ml-3 mb-3" onClick={() => setShown({ slot: shown.slot, source: null })}>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="-ml-3 mb-3"
+                onClick={() => setShown({ slot: shown.slot, source: null })}
+              >
                 <ChevronLeft aria-hidden /> Back to the list
               </Button>
             )}
             <EntryForm
-              key={shown.source.type === "edit" ? shown.source.entry.id : shown.source.type === "food" ? shown.source.food.id : "new"}
+              key={
+                shown.source.type === "edit"
+                  ? shown.source.entry.id
+                  : shown.source.type === "food"
+                    ? shown.source.food.id
+                    : "new"
+              }
               source={shown.source}
               slot={shown.slot}
               date={date}
@@ -154,12 +174,24 @@ export function Diary({
   );
 }
 
-function PlannedChoices({ meals, slot, date, onDone }: { meals: PlannedMeal[]; slot: MealSlot; date: IsoDate; onDone: () => void }) {
+function PlannedChoices({
+  meals,
+  slot,
+  date,
+  onDone,
+}: {
+  meals: PlannedMeal[];
+  slot: MealSlot;
+  date: IsoDate;
+  onDone: () => void;
+}) {
   const { run, pending } = useAction();
   if (meals.length === 0) return null;
   return (
     <section className="mb-4">
-      <h3 className="mb-1 font-sans text-[0.8125rem] font-semibold text-muted-foreground">Planned for this day</h3>
+      <h3 className="mb-1 font-sans text-[0.8125rem] font-semibold text-muted-foreground">
+        Planned for this day
+      </h3>
       <ul>
         {meals.map((meal) => (
           <li key={meal.id}>

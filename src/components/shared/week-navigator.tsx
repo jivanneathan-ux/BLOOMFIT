@@ -3,12 +3,31 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { addDays, formatRange, startOfWeek, type IsoDate } from "@/lib/dates";
 
-export function WeekNavigator({ week, today, basePath, param = "week", noFuture = false }: { week: IsoDate; today: IsoDate; basePath: string; param?: string; noFuture?: boolean }) {
+export function WeekNavigator({
+  week,
+  today,
+  basePath,
+  param = "week",
+  noFuture = false,
+}: {
+  week: IsoDate;
+  today: IsoDate;
+  basePath: string;
+  param?: string;
+  noFuture?: boolean;
+}) {
   const monday = startOfWeek(week);
   const current = startOfWeek(today);
   const separator = basePath.includes("?") ? "&" : "?";
   const href = (date: IsoDate) => (date === current ? basePath : `${basePath}${separator}${param}=${date}`);
-  const name = monday === current ? "This week" : monday === addDays(current, 7) ? "Next week" : monday === addDays(current, -7) ? "Last week" : null;
+  const name =
+    monday === current
+      ? "This week"
+      : monday === addDays(current, 7)
+        ? "Next week"
+        : monday === addDays(current, -7)
+          ? "Last week"
+          : null;
   const atEnd = noFuture && monday >= current;
   return (
     <div className="mb-3 flex items-center justify-between gap-2">
@@ -19,7 +38,9 @@ export function WeekNavigator({ week, today, basePath, param = "week", noFuture 
       </Button>
       <p className="text-center">
         {name ? <span className="font-semibold">{name} </span> : null}
-        <span className={name ? "text-muted-foreground" : "font-semibold"}>{formatRange(monday, addDays(monday, 6))}</span>
+        <span className={name ? "text-muted-foreground" : "font-semibold"}>
+          {formatRange(monday, addDays(monday, 6))}
+        </span>
       </p>
       {atEnd ? (
         <Button variant="ghost" size="icon" className="-mr-2" disabled aria-label="Next week">

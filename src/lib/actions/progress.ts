@@ -20,7 +20,11 @@ export async function saveMeasurement(id: string | null, input: MeasurementInput
   const { data, error } = await (
     id === null
       ? viewer.supabase.from("body_measurements").insert({ ...parsed.data, user_id: viewer.userId })
-      : viewer.supabase.from("body_measurements").update(parsed.data).eq("id", id).eq("user_id", viewer.userId)
+      : viewer.supabase
+          .from("body_measurements")
+          .update(parsed.data)
+          .eq("id", id)
+          .eq("user_id", viewer.userId)
   ).select("id");
   if (error?.code === "23505")
     return failure("There's already a check-in for that day. You can edit it from the list.", {
@@ -35,7 +39,11 @@ export async function saveMeasurement(id: string | null, input: MeasurementInput
 export async function deleteMeasurement(id: string): Promise<ActionResult> {
   const viewer = await requirePrimary();
   if (!uuid.safeParse(id).success) return failure("Please refresh and try again.");
-  const { error } = await viewer.supabase.from("body_measurements").delete().eq("id", id).eq("user_id", viewer.userId);
+  const { error } = await viewer.supabase
+    .from("body_measurements")
+    .delete()
+    .eq("id", id)
+    .eq("user_id", viewer.userId);
   if (error) return databaseFailure(error, "delete measurement");
   refreshApp();
   return done();
@@ -74,7 +82,10 @@ export async function uploadProgressPhoto(form: FormData): Promise<ActionResult>
 
   const path = newPath(viewer, image.type.extension);
   const bucket = viewer.supabase.storage.from(PHOTO_BUCKET);
-  const upload = await bucket.upload(path, image.bytes, { contentType: image.type.mime, cacheControl: "private, max-age=600" });
+  const upload = await bucket.upload(path, image.bytes, {
+    contentType: image.type.mime,
+    cacheControl: "private, max-age=600",
+  });
   if (upload.error) {
     console.error("[bloomfit] upload photo", upload.error.message);
     return failure("The photo didn't upload. Please check your connection and try again.");
@@ -115,7 +126,11 @@ export async function deleteProgressPhoto(id: string): Promise<ActionResult> {
     console.error("[bloomfit] delete photo", removed.error.message);
     return failure("The photo couldn't be deleted. Please try again.");
   }
-  const deleted = await viewer.supabase.from("progress_photos").delete().eq("id", id).eq("user_id", viewer.userId);
+  const deleted = await viewer.supabase
+    .from("progress_photos")
+    .delete()
+    .eq("id", id)
+    .eq("user_id", viewer.userId);
   if (deleted.error) return databaseFailure(deleted.error, "delete photo");
   refreshApp();
   return done();
@@ -130,12 +145,18 @@ export async function uploadAvatar(form: FormData): Promise<ActionResult> {
 
   const bucket = viewer.supabase.storage.from(AVATAR_BUCKET);
   const path = newPath(viewer, image.type.extension);
-  const upload = await bucket.upload(path, image.bytes, { contentType: image.type.mime, cacheControl: "private, max-age=600" });
+  const upload = await bucket.upload(path, image.bytes, {
+    contentType: image.type.mime,
+    cacheControl: "private, max-age=600",
+  });
   if (upload.error) {
     console.error("[bloomfit] upload avatar", upload.error.message);
     return failure("The photo didn't upload. Please check your connection and try again.");
   }
-  const { error } = await viewer.supabase.from("profiles").update({ avatar_path: path }).eq("id", viewer.userId);
+  const { error } = await viewer.supabase
+    .from("profiles")
+    .update({ avatar_path: path })
+    .eq("id", viewer.userId);
   if (error) {
     await bucket.remove([path]);
     return databaseFailure(error, "save avatar");
@@ -150,7 +171,10 @@ export async function removeAvatar(): Promise<ActionResult> {
   if (!viewer.profile.avatar_path) return done();
   const removed = await viewer.supabase.storage.from(AVATAR_BUCKET).remove([viewer.profile.avatar_path]);
   if (removed.error) return failure("The photo couldn't be removed. Please try again.");
-  const { error } = await viewer.supabase.from("profiles").update({ avatar_path: null }).eq("id", viewer.userId);
+  const { error } = await viewer.supabase
+    .from("profiles")
+    .update({ avatar_path: null })
+    .eq("id", viewer.userId);
   if (error) return databaseFailure(error, "remove avatar");
   refreshApp();
   return done();

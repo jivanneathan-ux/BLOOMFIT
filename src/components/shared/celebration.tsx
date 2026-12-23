@@ -66,7 +66,9 @@ export function CelebrationProvider({ children }: { children: ReactNode }) {
             ) : current ? (
               <BadgeIcon badgeKey={current.badge_key} className="mx-auto size-24" />
             ) : null}
-            <Dialog.Title className="mt-4 text-3xl leading-tight">{stage ? stageInfo(stage).name : info?.title}</Dialog.Title>
+            <Dialog.Title className="mt-4 text-3xl leading-tight">
+              {stage ? stageInfo(stage).name : info?.title}
+            </Dialog.Title>
             <Dialog.Description className="mt-1.5 text-sm text-muted-foreground">
               {stage ? stageInfo(stage).note : info?.description}
             </Dialog.Description>

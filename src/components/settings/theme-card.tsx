@@ -25,13 +25,38 @@ export function ThemeCard({ theme: saved }: { theme: Theme }) {
           })
         }
         options={[
-          { value: "light", label: <><Sun className="size-4" aria-hidden /> Light</> },
-          { value: "night", label: <><Moon className="size-4" aria-hidden /> Lavender</> },
-          { value: "auto", label: <><Smartphone className="size-4" aria-hidden /> Phone</> },
+          {
+            value: "light",
+            label: (
+              <>
+                <Sun className="size-4" aria-hidden /> Light
+              </>
+            ),
+          },
+          {
+            value: "night",
+            label: (
+              <>
+                <Moon className="size-4" aria-hidden /> Lavender
+              </>
+            ),
+          },
+          {
+            value: "auto",
+            label: (
+              <>
+                <Smartphone className="size-4" aria-hidden /> Phone
+              </>
+            ),
+          },
         ]}
       />
       <p className="mt-3 text-[0.8125rem] text-muted-foreground">
-        {theme === "auto" ? "Follows your phone's light and dark mode." : theme === "night" ? "Soft lavender, easy on the eyes at night." : "Warm cream and blush, all day long."}
+        {theme === "auto"
+          ? "Follows your phone's light and dark mode."
+          : theme === "night"
+            ? "Soft lavender, easy on the eyes at night."
+            : "Warm cream and blush, all day long."}
       </p>
       <ThemeSync theme={theme} />
     </Card>

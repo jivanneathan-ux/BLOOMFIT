@@ -8,7 +8,12 @@ import { PillGroup } from "@/components/ui/segmented";
 import { useAction } from "@/hooks/use-action";
 import { saveHabit } from "@/lib/actions/wellbeing";
 import type { HabitDefinition } from "@/lib/data/wellbeing";
-import { HABIT_CATEGORIES, HABIT_CATEGORY_LABELS, HABIT_ICONS, type HabitIcon as HabitIconName } from "@/lib/habits";
+import {
+  HABIT_CATEGORIES,
+  HABIT_CATEGORY_LABELS,
+  HABIT_ICONS,
+  type HabitIcon as HabitIconName,
+} from "@/lib/habits";
 import type { HabitInput } from "@/lib/validation/schemas";
 import { HABIT_ICON_MAP, HabitIcon } from "./habit-icon";
 
@@ -20,10 +25,20 @@ const IDEAS: HabitInput[] = [
   { name: "Warm shower and moisturiser", icon: "bath", category: "care" },
 ];
 
-export function HabitForm({ habit, taken, onDone }: { habit: HabitDefinition | null; taken: string[]; onDone: () => void }) {
+export function HabitForm({
+  habit,
+  taken,
+  onDone,
+}: {
+  habit: HabitDefinition | null;
+  taken: string[];
+  onDone: () => void;
+}) {
   const [values, setValues] = useState<HabitInput>(() => ({
     name: habit?.name ?? "",
-    icon: (HABIT_ICONS as readonly string[]).includes(habit?.icon ?? "") ? (habit!.icon as HabitIconName) : "flower",
+    icon: (HABIT_ICONS as readonly string[]).includes(habit?.icon ?? "")
+      ? (habit!.icon as HabitIconName)
+      : "flower",
     category: habit?.category ?? "care",
   }));
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -48,7 +63,11 @@ export function HabitForm({ habit, taken, onDone }: { habit: HabitDefinition | n
       }}
     >
       {ideas.length > 0 ? (
-        <div className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 sm:-mx-7 sm:px-7" role="group" aria-label="Ideas">
+        <div
+          className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 sm:-mx-7 sm:px-7"
+          role="group"
+          aria-label="Ideas"
+        >
           {ideas.map((idea) => (
             <Button key={idea.name} variant="soft" size="sm" onClick={() => setValues(idea)}>
               <HabitIcon name={idea.icon} className="size-4" /> {idea.name}
@@ -57,7 +76,12 @@ export function HabitForm({ habit, taken, onDone }: { habit: HabitDefinition | n
         </div>
       ) : null}
       <Field label="Habit" error={errors.name}>
-        <Input value={values.name} maxLength={80} placeholder="Stretch for five minutes" onChange={(event) => change({ name: event.target.value })} />
+        <Input
+          value={values.name}
+          maxLength={80}
+          placeholder="Stretch for five minutes"
+          onChange={(event) => change({ name: event.target.value })}
+        />
       </Field>
       <div className="grid gap-2">
         <Label asChild>

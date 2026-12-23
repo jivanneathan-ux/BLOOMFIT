@@ -40,7 +40,10 @@ test("check-ins build a trend, and a higher number is met kindly", async ({ page
   await expect(sheet(page).getByText("Already has a check-in")).toBeVisible();
   await sheet(page).getByRole("button", { name: "Close" }).click();
   await expect(sheet(page)).toBeHidden();
-  await progress.getByRole("button", { name: /^Options for/ }).nth(1).click();
+  await progress
+    .getByRole("button", { name: /^Options for/ })
+    .nth(1)
+    .click();
   await page.getByRole("menuitem", { name: "Edit" }).click();
   await sheet(page).getByLabel("Hips").fill("92");
   await sheet(page).getByRole("button", { name: "Save changes" }).click();
@@ -49,7 +52,10 @@ test("check-ins build a trend, and a higher number is met kindly", async ({ page
   await expect(progress.getByText("92 cm")).toBeVisible();
   await expect(progress.getByText("−0.8 cm").first()).toBeVisible();
 
-  await progress.getByRole("button", { name: /^Options for/ }).nth(1).click();
+  await progress
+    .getByRole("button", { name: /^Options for/ })
+    .nth(1)
+    .click();
   await page.getByRole("menuitem", { name: "Delete" }).click();
   await confirmWith(page, "Delete");
   await expect(progress.getByText("92 cm")).toBeHidden();
@@ -60,7 +66,9 @@ test("photos stay private, can be compared, and are really deleted", async ({ pa
   const photos = main(page);
 
   await photos.getByRole("button", { name: "Add your first photo" }).click();
-  await sheet(page).locator("input[type=file]").setInputFiles({ name: "photo.jpg", mimeType: "image/jpeg", buffer: Buffer.from("not a picture") });
+  await sheet(page)
+    .locator("input[type=file]")
+    .setInputFiles({ name: "photo.jpg", mimeType: "image/jpeg", buffer: Buffer.from("not a picture") });
   await expect(sheet(page).getByRole("alert")).toHaveText(/couldn't be opened/);
 
   const upload = async (date: string, colour: string) => {
@@ -73,7 +81,9 @@ test("photos stay private, can be compared, and are really deleted", async ({ pa
       context.fillRect(0, 0, 2400, 3200);
       return canvas.toDataURL("image/png").split(",")[1];
     }, colour);
-    await sheet(page).locator("input[type=file]").setInputFiles({ name: "photo.png", mimeType: "image/png", buffer: Buffer.from(picture, "base64") });
+    await sheet(page)
+      .locator("input[type=file]")
+      .setInputFiles({ name: "photo.png", mimeType: "image/png", buffer: Buffer.from(picture, "base64") });
     await expect(sheet(page).getByAltText("Your chosen photo")).toBeVisible();
     await sheet(page).getByLabel("Day").fill(date);
     await sheet(page).getByRole("button", { name: "Save photo" }).click();
@@ -95,7 +105,9 @@ test("photos stay private, can be compared, and are really deleted", async ({ pa
   const outsider = await playwright.request.newContext();
   expect((await outsider.get(signed)).status()).toBe(200);
   expect((await outsider.get(signed.split("?")[0])).ok()).toBe(false);
-  expect((await outsider.get(signed.split("?")[0].replace("/object/sign/", "/object/public/"))).ok()).toBe(false);
+  expect((await outsider.get(signed.split("?")[0].replace("/object/sign/", "/object/public/"))).ok()).toBe(
+    false,
+  );
 
   await photos.getByRole("listitem").getByRole("button").last().click();
   await sheet(page).getByRole("button", { name: "Delete photo" }).click();

@@ -28,13 +28,18 @@ function SwitchRow({
   description,
   className,
   ...props
-}: React.ComponentProps<typeof SwitchPrimitive.Root> & { label: React.ReactNode; description?: React.ReactNode }) {
+}: React.ComponentProps<typeof SwitchPrimitive.Root> & {
+  label: React.ReactNode;
+  description?: React.ReactNode;
+}) {
   const id = React.useId();
   return (
     <div className={cn("flex items-center justify-between gap-4 py-3", className)}>
       <label htmlFor={id} className="min-w-0 flex-1">
         <span className="block font-semibold">{label}</span>
-        {description ? <span className="block text-[0.8125rem] text-muted-foreground">{description}</span> : null}
+        {description ? (
+          <span className="block text-[0.8125rem] text-muted-foreground">{description}</span>
+        ) : null}
       </label>
       <Switch id={id} {...props} />
     </div>

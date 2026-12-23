@@ -23,7 +23,10 @@ export function NoteComposer({ name, connected }: { name: string; connected: boo
 
   return (
     <Card className="bg-linear-to-b from-blush to-card">
-      <CardHeader title={`Write to ${name}`} description={MESSAGE_KINDS.find((entry) => entry.kind === kind)?.hint} />
+      <CardHeader
+        title={`Write to ${name}`}
+        description={MESSAGE_KINDS.find((entry) => entry.kind === kind)?.hint}
+      />
       <form
         noValidate
         className="grid gap-4"
@@ -56,7 +59,13 @@ export function NoteComposer({ name, connected }: { name: string; connected: boo
           <Input value={title} maxLength={120} onChange={(event) => setTitle(event.target.value)} />
         </Field>
         <Field label="Your words" error={errors.body}>
-          <Textarea value={body} maxLength={MAX} className="min-h-40" placeholder="Hey beautiful, I'm proud of you." onChange={(event) => setBody(event.target.value)} />
+          <Textarea
+            value={body}
+            maxLength={MAX}
+            className="min-h-40"
+            placeholder="Hey beautiful, I'm proud of you."
+            onChange={(event) => setBody(event.target.value)}
+          />
         </Field>
         <Button
           variant="ghost"

@@ -137,7 +137,8 @@ export function suggestProgression(
   }
 
   const weights = last.map((set) => set.weight_kg).filter((kg): kg is number => kg !== null);
-  const usual = weights.length > 0 ? (exercise.kind === "assisted" ? Math.min(...weights) : Math.max(...weights)) : null;
+  const usual =
+    weights.length > 0 ? (exercise.kind === "assisted" ? Math.min(...weights) : Math.max(...weights)) : null;
 
   if (readiness !== "good") {
     return {
@@ -154,7 +155,11 @@ export function suggestProgression(
     const goal = exercise.duration_seconds ?? 30;
     const reached = completedAll && last.every((set) => (set.duration_seconds ?? 0) >= goal);
     return reached && !grinding
-      ? { tone: "up", weight_kg: null, text: `You held every set last time. Try ${goal + 5} seconds if it feels good.` }
+      ? {
+          tone: "up",
+          weight_kg: null,
+          text: `You held every set last time. Try ${goal + 5} seconds if it feels good.`,
+        }
       : { tone: "steady", weight_kg: null, text: "Match last time with calm, steady breathing." };
   }
 
@@ -171,15 +176,27 @@ export function suggestProgression(
     };
   }
   if (exercise.kind === "bodyweight" || usual === null) {
-    return { tone: "up", weight_kg: null, text: "Every rep done last time. Add one or two, or slow each one down." };
+    return {
+      tone: "up",
+      weight_kg: null,
+      text: "Every rep done last time. Add one or two, or slow each one down.",
+    };
   }
   if (exercise.kind === "assisted") {
     const next = Math.max(0, roundToPlate(usual - 2.5));
-    return { tone: "up", weight_kg: next, text: `Beautiful work last time. Try ${next} kg of help if you feel ready.` };
+    return {
+      tone: "up",
+      weight_kg: next,
+      text: `Beautiful work last time. Try ${next} kg of help if you feel ready.`,
+    };
   }
   const step = usual < 10 || exercise.muscles.some((muscle) => SMALL_MUSCLES.has(muscle)) ? 1 : 2.5;
   const next = roundToPlate(usual + step);
-  return { tone: "up", weight_kg: next, text: `Every rep done last time. Try ${next} kg, keeping one to three reps spare.` };
+  return {
+    tone: "up",
+    weight_kg: next,
+    text: `Every rep done last time. Try ${next} kg, keeping one to three reps spare.`,
+  };
 }
 
 /** Total weight moved. Assisted work is left out because its number means help, not load. */
@@ -194,7 +211,9 @@ export function describeSet(kind: ExerciseKind, set: Omit<SetResult, "set_number
   if (usesDuration(kind)) return formatDuration(set.duration_seconds ?? 0);
   const reps = `${set.reps ?? 0} reps`;
   if (set.weight_kg === null || kind === "bodyweight") return reps;
-  return kind === "assisted" ? `${set.weight_kg} kg help × ${set.reps ?? 0}` : `${set.weight_kg} kg × ${set.reps ?? 0}`;
+  return kind === "assisted"
+    ? `${set.weight_kg} kg help × ${set.reps ?? 0}`
+    : `${set.weight_kg} kg × ${set.reps ?? 0}`;
 }
 
 export const INTENSITY_LABELS: Record<DayIntensity, string> = {
@@ -214,7 +233,8 @@ interface Best {
 /** The one number that matters for a kind of exercise, with a little context. */
 export function describeBest(best: Best): { value: string; detail: string } {
   if (usesDuration(best.kind)) return { value: formatDuration(best.best_duration_seconds ?? 0), detail: "" };
-  if (best.kind === "assisted" && best.best_weight_kg !== null) return { value: `${best.best_weight_kg} kg`, detail: "help" };
+  if (best.kind === "assisted" && best.best_weight_kg !== null)
+    return { value: `${best.best_weight_kg} kg`, detail: "help" };
   if (best.kind === "strength" && best.best_weight_kg !== null) {
     return { value: `${best.best_weight_kg} kg`, detail: `× ${best.best_weight_reps ?? 0}` };
   }
@@ -227,9 +247,21 @@ export function sessionBest(kind: ExerciseKind, sets: Omit<SetResult, "set_numbe
     const known = values.filter((value): value is number => value !== null);
     return known.length > 0 ? best(...known) : null;
   };
-  if (usesDuration(kind)) return pick(sets.map((set) => set.duration_seconds), Math.max);
-  const weight = pick(sets.map((set) => set.weight_kg), kind === "assisted" ? Math.min : Math.max);
-  return usesWeight(kind) && weight !== null ? weight : pick(sets.map((set) => set.reps), Math.max);
+  if (usesDuration(kind))
+    return pick(
+      sets.map((set) => set.duration_seconds),
+      Math.max,
+    );
+  const weight = pick(
+    sets.map((set) => set.weight_kg),
+    kind === "assisted" ? Math.min : Math.max,
+  );
+  return usesWeight(kind) && weight !== null
+    ? weight
+    : pick(
+        sets.map((set) => set.reps),
+        Math.max,
+      );
 }
 
 export const KIND_LABELS: Record<ExerciseKind, string> = {

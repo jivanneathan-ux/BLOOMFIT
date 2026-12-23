@@ -17,12 +17,22 @@ export function isIsoDate(value: unknown): value is IsoDate {
 }
 
 export function dateInZone(timeZone: string, at: Date): IsoDate {
-  return new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(at);
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(at);
 }
 
 /** Minutes since midnight on her clock. */
 export function minutesInZone(timeZone: string, at: Date): number {
-  const parts = new Intl.DateTimeFormat("en-GB", { timeZone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(at);
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone,
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(at);
   const read = (type: "hour" | "minute") => Number(parts.find((part) => part.type === type)?.value ?? 0);
   return read("hour") * 60 + read("minute");
 }
@@ -31,10 +41,12 @@ export function minutesInZone(timeZone: string, at: Date): number {
 export const timeInZone = (timeZone: string, at: Date) =>
   new Intl.DateTimeFormat(LOCALE, { timeZone, hour: "numeric", minute: "2-digit", hour12: true }).format(at);
 
-export const addDays = (date: IsoDate, days: number): IsoDate => fromUtc(new Date(toUtc(date).getTime() + days * DAY_MS));
+export const addDays = (date: IsoDate, days: number): IsoDate =>
+  fromUtc(new Date(toUtc(date).getTime() + days * DAY_MS));
 
 /** Whole days from a to b. Positive when b is later. */
-export const diffDays = (a: IsoDate, b: IsoDate) => Math.round((toUtc(b).getTime() - toUtc(a).getTime()) / DAY_MS);
+export const diffDays = (a: IsoDate, b: IsoDate) =>
+  Math.round((toUtc(b).getTime() - toUtc(a).getTime()) / DAY_MS);
 
 /** 1 is Monday, 7 is Sunday. */
 export const weekdayOf = (date: IsoDate) => toUtc(date).getUTCDay() || 7;
@@ -55,7 +67,8 @@ export const addMonths = (date: IsoDate, months: number): IsoDate => {
 
 export const endOfMonth = (date: IsoDate): IsoDate => addDays(addMonths(date, 1), -1);
 
-export const clampDate = (date: IsoDate, min: IsoDate, max: IsoDate) => (date < min ? min : date > max ? max : date);
+export const clampDate = (date: IsoDate, min: IsoDate, max: IsoDate) =>
+  date < min ? min : date > max ? max : date;
 
 const FORMATS = {
   full: { weekday: "long", day: "numeric", month: "long" },

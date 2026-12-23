@@ -7,7 +7,9 @@ import { BADGES, badgeInfo } from "@/lib/rewards";
 const SHOWN = 6;
 
 const periodLabel = ({ period, period_start }: Pick<EarnedBadge, "period" | "period_start">) =>
-  period === "week" ? formatRange(period_start, addDays(period_start, 6)) : formatDate(period_start, period === "month" ? "month" : "long");
+  period === "week"
+    ? formatRange(period_start, addDays(period_start, 6))
+    : formatDate(period_start, period === "month" ? "month" : "long");
 
 export function BadgeWall({ earned }: { earned: EarnedBadge[] }) {
   const groups = new Map<string, EarnedBadge[]>();
@@ -19,7 +21,11 @@ export function BadgeWall({ earned }: { earned: EarnedBadge[] }) {
       <Card>
         <CardHeader
           title="Your badges"
-          description={earned.length > 0 ? "Every one of them is yours to keep" : "Finish a workout, log your meals or care for a habit to earn your first"}
+          description={
+            earned.length > 0
+              ? "Every one of them is yours to keep"
+              : "Finish a workout, log your meals or care for a habit to earn your first"
+          }
           className={earned.length > 0 ? undefined : "mb-0"}
         />
         {groups.size > 0 ? (
@@ -34,7 +40,9 @@ export function BadgeWall({ earned }: { earned: EarnedBadge[] }) {
                     </span>
                   ) : null}
                 </span>
-                <h3 className="mt-2 font-sans text-sm leading-tight font-semibold tracking-normal">{badgeInfo(key).title}</h3>
+                <h3 className="mt-2 font-sans text-sm leading-tight font-semibold tracking-normal">
+                  {badgeInfo(key).title}
+                </h3>
                 <p className="text-xs text-muted-foreground">{periodLabel(badges[0])}</p>
               </li>
             ))}

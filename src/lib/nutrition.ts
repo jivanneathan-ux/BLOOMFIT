@@ -97,7 +97,11 @@ export interface PricedMeal {
   price_rm: number;
 }
 
-export function summariseBudget(meals: PricedMeal[], dates: string[], limits: { daily: number; weekly: number }) {
+export function summariseBudget(
+  meals: PricedMeal[],
+  dates: string[],
+  limits: { daily: number; weekly: number },
+) {
   const days = dates.map((date) => {
     const spent = round(
       meals.filter((meal) => meal.planned_on === date).reduce((sum, meal) => sum + meal.price_rm, 0),

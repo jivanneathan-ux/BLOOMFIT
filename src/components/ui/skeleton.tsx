@@ -1,7 +1,9 @@
 import { cn } from "@/lib/utils";
 
 export function Skeleton({ className, ...props }: React.ComponentProps<"div">) {
-  return <div aria-hidden className={cn("animate-shimmer rounded-lg bg-foreground/8", className)} {...props} />;
+  return (
+    <div aria-hidden className={cn("animate-shimmer rounded-lg bg-foreground/8", className)} {...props} />
+  );
 }
 
 /** A page-shaped placeholder, announced once to screen readers. */

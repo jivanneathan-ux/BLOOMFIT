@@ -30,13 +30,43 @@ const IRON = "#8d7ca6";
 
 /* ---- Equipment ---------------------------------------------------------- */
 
-const Line = ({ from, to, width = 4, color = FRAME }: { from: Vec; to: Vec; width?: number; color?: string }) => (
-  <line x1={from[0]} y1={from[1]} x2={to[0]} y2={to[1]} stroke={color} strokeWidth={width} strokeLinecap="round" />
+const Line = ({
+  from,
+  to,
+  width = 4,
+  color = FRAME,
+}: {
+  from: Vec;
+  to: Vec;
+  width?: number;
+  color?: string;
+}) => (
+  <line
+    x1={from[0]}
+    y1={from[1]}
+    x2={to[0]}
+    y2={to[1]}
+    stroke={color}
+    strokeWidth={width}
+    strokeLinecap="round"
+  />
 );
 const Cable = ({ from, to }: { from: Vec; to: Vec }) => <Line from={from} to={to} width={1.4} color={IRON} />;
-const Box = ({ x, y, w, h, r = 4, color = PAD }: { x: number; y: number; w: number; h: number; r?: number; color?: string }) => (
-  <rect x={x} y={y} width={w} height={h} rx={r} fill={color} />
-);
+const Box = ({
+  x,
+  y,
+  w,
+  h,
+  r = 4,
+  color = PAD,
+}: {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  r?: number;
+  color?: string;
+}) => <rect x={x} y={y} width={w} height={h} rx={r} fill={color} />;
 const Roller = ({ at, r = 6 }: { at: Vec; r?: number }) => (
   <>
     <circle cx={at[0]} cy={at[1]} r={r} fill={PAD} />
@@ -91,7 +121,13 @@ const side = (input: SideInput): SidePose => ({
   farToe: input.nearToe ?? 0,
   ...input,
 });
-const front = (hip: Vec, shoulder: Vec, arm: Limb, leg: Limb): FrontPose => ({ view: "front", hip, shoulder, arm, leg });
+const front = (hip: Vec, shoulder: Vec, arm: Limb, leg: Limb): FrontPose => ({
+  view: "front",
+  hip,
+  shoulder,
+  arm,
+  leg,
+});
 
 const standing = points(129, 122, 130, GROUND);
 const seatedFront = points(133, 126, 132, GROUND);
@@ -102,8 +138,20 @@ const hinge = between(
 );
 
 const thrust = between(
-  side({ hip: [104, 140], torso: -138, head: -118, nearArm: angles(38, 20), nearLeg: reach(143, GROUND, -1) }),
-  side({ hip: [112, 114], torso: -178, head: -146, nearArm: angles(22, -8), nearLeg: reach(143, GROUND, -1) }),
+  side({
+    hip: [104, 140],
+    torso: -138,
+    head: -118,
+    nearArm: angles(38, 20),
+    nearLeg: reach(143, GROUND, -1),
+  }),
+  side({
+    hip: [112, 114],
+    torso: -178,
+    head: -146,
+    nearArm: angles(22, -8),
+    nearLeg: reach(143, GROUND, -1),
+  }),
 );
 
 const seatedMachine = (shin: number, arm: Limb, torso = -100) =>
@@ -206,8 +254,16 @@ const SCENES: Record<string, Scene> = {
       </>
     ),
     front: (j) => {
-      const calf = project(j.nearKnee, (Math.atan2(j.nearAnkle[1] - j.nearKnee[1], j.nearAnkle[0] - j.nearKnee[0]) * 180) / Math.PI, 25);
-      const away = project(calf, (Math.atan2(j.nearAnkle[1] - j.nearKnee[1], j.nearAnkle[0] - j.nearKnee[0]) * 180) / Math.PI + 90, 10);
+      const calf = project(
+        j.nearKnee,
+        (Math.atan2(j.nearAnkle[1] - j.nearKnee[1], j.nearAnkle[0] - j.nearKnee[0]) * 180) / Math.PI,
+        25,
+      );
+      const away = project(
+        calf,
+        (Math.atan2(j.nearAnkle[1] - j.nearKnee[1], j.nearAnkle[0] - j.nearKnee[0]) * 180) / Math.PI + 90,
+        10,
+      );
       return (
         <>
           <Roller at={away} />
@@ -218,8 +274,22 @@ const SCENES: Record<string, Scene> = {
   },
   "lying-leg-curl": {
     pose: between(
-      side({ hip: [112, 106], torso: 180, head: 186, nearArm: reach(60, 129, -1), nearLeg: angles(3, 3), nearToe: 62 }),
-      side({ hip: [112, 106], torso: 180, head: 186, nearArm: reach(60, 129, -1), nearLeg: angles(3, -106), nearToe: -40 }),
+      side({
+        hip: [112, 106],
+        torso: 180,
+        head: 186,
+        nearArm: reach(60, 129, -1),
+        nearLeg: angles(3, 3),
+        nearToe: 62,
+      }),
+      side({
+        hip: [112, 106],
+        torso: 180,
+        head: 186,
+        nearArm: reach(60, 129, -1),
+        nearLeg: angles(3, -106),
+        nearToe: -40,
+      }),
     ),
     motion: "there-and-back",
     still: 0.8,
@@ -233,7 +303,9 @@ const SCENES: Record<string, Scene> = {
       </>
     ),
     front: (j) => {
-      const angle = snap((Math.atan2(j.nearAnkle[1] - j.nearKnee[1], j.nearAnkle[0] - j.nearKnee[0]) * 180) / Math.PI);
+      const angle = snap(
+        (Math.atan2(j.nearAnkle[1] - j.nearKnee[1], j.nearAnkle[0] - j.nearKnee[0]) * 180) / Math.PI,
+      );
       return <Roller at={project(project(j.nearKnee, angle, 26), angle - 90, 10)} />;
     },
   },
@@ -270,7 +342,9 @@ const SCENES: Record<string, Scene> = {
         <Cable from={[172, 150]} to={j.nearAnkle} />
       </>
     ),
-    front: (j) => <circle cx={j.nearAnkle[0]} cy={j.nearAnkle[1]} r={5} fill="none" stroke={IRON} strokeWidth={2.4} />,
+    front: (j) => (
+      <circle cx={j.nearAnkle[0]} cy={j.nearAnkle[1]} r={5} fill="none" stroke={IRON} strokeWidth={2.4} />
+    ),
   },
   "hip-abduction": {
     pose: between(
@@ -296,8 +370,22 @@ const SCENES: Record<string, Scene> = {
   },
   "leg-press": {
     pose: between(
-      side({ hip: [90, 130], torso: -134, head: -112, nearArm: reach(108, 134, -1), nearLeg: reach(124, 106, -1), nearToe: -126 }),
-      side({ hip: [90, 130], torso: -134, head: -112, nearArm: reach(108, 134, -1), nearLeg: reach(139, 95, -1), nearToe: -126 }),
+      side({
+        hip: [90, 130],
+        torso: -134,
+        head: -112,
+        nearArm: reach(108, 134, -1),
+        nearLeg: reach(124, 106, -1),
+        nearToe: -126,
+      }),
+      side({
+        hip: [90, 130],
+        torso: -134,
+        head: -112,
+        nearArm: reach(108, 134, -1),
+        nearLeg: reach(139, 95, -1),
+        nearToe: -126,
+      }),
     ),
     motion: "there-and-back",
     still: 0.35,
@@ -316,7 +404,13 @@ const SCENES: Record<string, Scene> = {
   "goblet-squat": {
     pose: between(
       side({ hip: [112, 91], torso: -88, nearArm: angles(72, -48), nearLeg: reach(112, GROUND, -1) }),
-      side({ hip: [91, 124], torso: -62, head: -74, nearArm: angles(62, -42), nearLeg: reach(112, GROUND, -1) }),
+      side({
+        hip: [91, 124],
+        torso: -62,
+        head: -74,
+        nearArm: angles(62, -42),
+        nearLeg: reach(112, GROUND, -1),
+      }),
     ),
     motion: "there-and-back",
     still: 1,
@@ -368,7 +462,9 @@ const SCENES: Record<string, Scene> = {
       </>
     ),
     front: (j) => {
-      const angle = snap((Math.atan2(j.nearAnkle[1] - j.nearKnee[1], j.nearAnkle[0] - j.nearKnee[0]) * 180) / Math.PI);
+      const angle = snap(
+        (Math.atan2(j.nearAnkle[1] - j.nearKnee[1], j.nearAnkle[0] - j.nearKnee[0]) * 180) / Math.PI,
+      );
       return <Roller at={project(project(j.nearKnee, angle, 25), angle - 90, 10)} />;
     },
   },
@@ -396,8 +492,22 @@ const SCENES: Record<string, Scene> = {
   },
   "seated-cable-row": {
     pose: between(
-      side({ hip: [82, 118], torso: -76, head: -78, nearArm: reach(131, 98, 1), nearLeg: reach(139, 128, -1), nearToe: -82 }),
-      side({ hip: [82, 118], torso: -94, head: -90, nearArm: reach(103, 104, 1), nearLeg: reach(139, 128, -1), nearToe: -82 }),
+      side({
+        hip: [82, 118],
+        torso: -76,
+        head: -78,
+        nearArm: reach(131, 98, 1),
+        nearLeg: reach(139, 128, -1),
+        nearToe: -82,
+      }),
+      side({
+        hip: [82, 118],
+        torso: -94,
+        head: -90,
+        nearArm: reach(103, 104, 1),
+        nearLeg: reach(139, 128, -1),
+        nearToe: -82,
+      }),
     ),
     motion: "there-and-back",
     still: 0.9,
@@ -410,7 +520,13 @@ const SCENES: Record<string, Scene> = {
         <Line from={[147, 138]} to={[186, 154]} />
       </>
     ),
-    front: (j) => <Line from={[j.nearHand[0] + 1, j.nearHand[1] - 6]} to={[j.nearHand[0] + 1, j.nearHand[1] + 6]} color={IRON} />,
+    front: (j) => (
+      <Line
+        from={[j.nearHand[0] + 1, j.nearHand[1] - 6]}
+        to={[j.nearHand[0] + 1, j.nearHand[1] + 6]}
+        color={IRON}
+      />
+    ),
   },
   "dumbbell-shoulder-press": {
     pose: between(
@@ -449,8 +565,20 @@ const SCENES: Record<string, Scene> = {
   },
   "chest-press": {
     pose: between(
-      side({ hip: [88, 118], torso: -95, head: -90, nearArm: reach(110, 90, 1), nearLeg: reach(122, GROUND, -1) }),
-      side({ hip: [88, 118], torso: -95, head: -90, nearArm: reach(126, 86, 1), nearLeg: reach(122, GROUND, -1) }),
+      side({
+        hip: [88, 118],
+        torso: -95,
+        head: -90,
+        nearArm: reach(110, 90, 1),
+        nearLeg: reach(122, GROUND, -1),
+      }),
+      side({
+        hip: [88, 118],
+        torso: -95,
+        head: -90,
+        nearArm: reach(126, 86, 1),
+        nearLeg: reach(122, GROUND, -1),
+      }),
     ),
     motion: "there-and-back",
     still: 0.9,
@@ -464,7 +592,13 @@ const SCENES: Record<string, Scene> = {
         <Line from={[92, 134]} to={[92, 156]} width={6} />
       </>
     ),
-    front: (j) => <Line from={[j.nearHand[0] + 2, j.nearHand[1] - 11]} to={[j.nearHand[0] + 2, j.nearHand[1] + 7]} color={IRON} />,
+    front: (j) => (
+      <Line
+        from={[j.nearHand[0] + 2, j.nearHand[1] - 11]}
+        to={[j.nearHand[0] + 2, j.nearHand[1] + 7]}
+        color={IRON}
+      />
+    ),
   },
   "assisted-pull-up": {
     pose: between(
@@ -487,8 +621,20 @@ const SCENES: Record<string, Scene> = {
   },
   "triceps-pushdown": {
     pose: between(
-      side({ hip: [104, 91], torso: -82, head: -84, nearArm: angles(98, -24), nearLeg: reach(104, GROUND, -1) }),
-      side({ hip: [104, 91], torso: -82, head: -84, nearArm: angles(98, 74), nearLeg: reach(104, GROUND, -1) }),
+      side({
+        hip: [104, 91],
+        torso: -82,
+        head: -84,
+        nearArm: angles(98, -24),
+        nearLeg: reach(104, GROUND, -1),
+      }),
+      side({
+        hip: [104, 91],
+        torso: -82,
+        head: -84,
+        nearArm: angles(98, 74),
+        nearLeg: reach(104, GROUND, -1),
+      }),
     ),
     motion: "there-and-back",
     still: 0.95,
@@ -499,12 +645,34 @@ const SCENES: Record<string, Scene> = {
         <Cable from={[132, 20]} to={j.nearHand} />
       </>
     ),
-    front: (j) => <Line from={[j.nearHand[0] - 3, j.nearHand[1] + 5]} to={[j.nearHand[0] + 3, j.nearHand[1] - 5]} color={IRON} />,
+    front: (j) => (
+      <Line
+        from={[j.nearHand[0] - 3, j.nearHand[1] + 5]}
+        to={[j.nearHand[0] + 3, j.nearHand[1] - 5]}
+        color={IRON}
+      />
+    ),
   },
   plank: {
     pose: between(
-      side({ hip: [112, 137], torso: -10, head: -12, nearArm: angles(90, 0), nearLeg: reach(47, 150, 1), farLeg: reach(44, 149, 1), nearToe: 84 }),
-      side({ hip: [112, 135], torso: -7, head: -10, nearArm: angles(92, 0), nearLeg: reach(47, 150, 1), farLeg: reach(44, 149, 1), nearToe: 84 }),
+      side({
+        hip: [112, 137],
+        torso: -10,
+        head: -12,
+        nearArm: angles(90, 0),
+        nearLeg: reach(47, 150, 1),
+        farLeg: reach(44, 149, 1),
+        nearToe: 84,
+      }),
+      side({
+        hip: [112, 135],
+        torso: -7,
+        head: -10,
+        nearArm: angles(92, 0),
+        nearLeg: reach(47, 150, 1),
+        farLeg: reach(44, 149, 1),
+        nearToe: 84,
+      }),
     ),
     motion: "hold",
     still: 0.5,
@@ -622,7 +790,12 @@ const SCENES: Record<string, Scene> = {
     ),
     front: (_, t) => (
       <>
-        <Line from={project(PEDAL, t * 360 - 90, 14)} to={project(PEDAL, t * 360 + 90, 14)} width={3} color={IRON} />
+        <Line
+          from={project(PEDAL, t * 360 - 90, 14)}
+          to={project(PEDAL, t * 360 + 90, 14)}
+          width={3}
+          color={IRON}
+        />
         <circle cx={PEDAL[0]} cy={PEDAL[1]} r={4.5} fill={IRON} />
       </>
     ),

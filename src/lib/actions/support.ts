@@ -9,7 +9,11 @@ import type { ActionResult } from "./result";
 export const success = <T>(data: T, earned: Badge[] = []): ActionResult<T> => ({ ok: true, data, earned });
 export const done = (earned: Badge[] = []): ActionResult => success(null, earned);
 
-export const failure = (message: string, fields?: Record<string, string>) => ({ ok: false as const, message, fields });
+export const failure = (message: string, fields?: Record<string, string>) => ({
+  ok: false as const,
+  message,
+  fields,
+});
 
 export function invalid(error: z.ZodError) {
   const fields = fieldErrors(error);
@@ -27,7 +31,8 @@ export function databaseFailure(error: DatabaseError, what: string) {
   if (error.code === "42501" || error.code === "PGRST301")
     return failure("You don't have permission to do that. Try signing in again.");
   if (error.code === "23505") return failure("That already exists.");
-  if (error.code === "23514" || error.code === "22P02") return failure("One of those values isn't possible. Please check them.");
+  if (error.code === "23514" || error.code === "22P02")
+    return failure("One of those values isn't possible. Please check them.");
   return { ...failure("That didn't save. Please check your connection and try again."), temporary: true };
 }
 
@@ -38,7 +43,13 @@ export function databaseFailure(error: DatabaseError, what: string) {
 export const refreshApp = () => revalidatePath("/", "layout");
 
 const rewardsSchema = z.object({
-  earned: z.array(z.object({ badge_key: z.string(), period: z.enum(["week", "month", "lifetime"]), period_start: z.string() })),
+  earned: z.array(
+    z.object({
+      badge_key: z.string(),
+      period: z.enum(["week", "month", "lifetime"]),
+      period_start: z.string(),
+    }),
+  ),
 });
 
 /** Checks for new badges. A problem here must never undo what she just saved. */

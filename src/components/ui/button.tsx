@@ -41,7 +41,16 @@ type ButtonProps = React.ComponentProps<"button"> &
     pending?: boolean;
   };
 
-function Button({ className, variant, size, asChild = false, pending = false, children, type, ...props }: ButtonProps) {
+function Button({
+  className,
+  variant,
+  size,
+  asChild = false,
+  pending = false,
+  children,
+  type,
+  ...props
+}: ButtonProps) {
   const classes = cn(buttonVariants({ variant, size }), className);
   if (asChild) {
     return (
@@ -67,7 +76,11 @@ function Button({ className, variant, size, asChild = false, pending = false, ch
 
 function PetalSpinner({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" className={cn("size-[1.15em] animate-spin [animation-duration:1.6s]", className)} aria-hidden>
+    <svg
+      viewBox="0 0 24 24"
+      className={cn("size-[1.15em] animate-spin [animation-duration:1.6s]", className)}
+      aria-hidden
+    >
       {[0, 60, 120, 180, 240, 300].map((angle, index) => (
         <ellipse
           key={angle}

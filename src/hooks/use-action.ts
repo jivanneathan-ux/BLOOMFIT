@@ -29,11 +29,19 @@ export function useAction() {
           result = await action();
         } catch (error) {
           // Redirects travel as errors and must reach Next.js untouched.
-          if (error && typeof error === "object" && "digest" in error && String(error.digest).startsWith("NEXT_")) throw error;
+          if (
+            error &&
+            typeof error === "object" &&
+            "digest" in error &&
+            String(error.digest).startsWith("NEXT_")
+          )
+            throw error;
           const offline = typeof navigator !== "undefined" && !navigator.onLine;
           result = {
             ok: false,
-            message: offline ? "You're offline right now. Nothing was changed." : "Something interrupted that. Please try again.",
+            message: offline
+              ? "You're offline right now. Nothing was changed."
+              : "Something interrupted that. Please try again.",
           };
         }
         if (!result) return;
@@ -42,8 +50,13 @@ export function useAction() {
           if (!handled) toast.error(result.message);
           return;
         }
-        const message = typeof options.success === "function" ? options.success(result.data) : options.success;
-        if (message) toast.success(message, options.undo ? { action: { label: "Undo", onClick: options.undo } } : undefined);
+        const message =
+          typeof options.success === "function" ? options.success(result.data) : options.success;
+        if (message)
+          toast.success(
+            message,
+            options.undo ? { action: { label: "Undo", onClick: options.undo } } : undefined,
+          );
         options.onSuccess?.(result.data);
         celebrate.badges(result.earned);
       });

@@ -49,9 +49,7 @@ export async function startWorkout(planId: string, feeling: string): Promise<Act
   if (!plan.data) return failure("That workout is no longer in your plan.");
 
   const exercises: PlannedExercise[] = adaptForReadiness(
-    plan.data.workout_exercises
-      .sort((a, b) => a.position - b.position)
-      .map(toSnapshot),
+    plan.data.workout_exercises.sort((a, b) => a.position - b.position).map(toSnapshot),
     readiness.data,
   );
   if (exercises.length === 0) return failure("Add an exercise to this day first.");
@@ -111,9 +109,15 @@ export async function logSet(sessionId: string, input: SetInput): Promise<Action
   return error ? databaseFailure(error, "log set") : done();
 }
 
-export async function removeSet(sessionId: string, exercisePosition: number, setNumber: number): Promise<ActionResult> {
+export async function removeSet(
+  sessionId: string,
+  exercisePosition: number,
+  setNumber: number,
+): Promise<ActionResult> {
   const viewer = await requirePrimary();
-  const parsed = z.tuple([uuid, z.int().min(0).max(60), z.int().min(1).max(20)]).safeParse([sessionId, exercisePosition, setNumber]);
+  const parsed = z
+    .tuple([uuid, z.int().min(0).max(60), z.int().min(1).max(20)])
+    .safeParse([sessionId, exercisePosition, setNumber]);
   if (!parsed.success) return failure(STALE);
   const { error } = await viewer.supabase
     .from("workout_set_logs")
@@ -130,7 +134,10 @@ export interface FinishedWorkout {
 }
 
 /** Saves every set again, so nothing is lost when the gym's signal dropped earlier. */
-export async function finishWorkout(sessionId: string, input: z.input<typeof finishSchema>): Promise<ActionResult<FinishedWorkout>> {
+export async function finishWorkout(
+  sessionId: string,
+  input: z.input<typeof finishSchema>,
+): Promise<ActionResult<FinishedWorkout>> {
   const viewer = await requirePrimary();
   const parsed = finishSchema.safeParse(input);
   if (!parsed.success) return invalid(parsed.error);
@@ -184,7 +191,10 @@ export async function finishWorkout(sessionId: string, input: z.input<typeof fin
   const records = session.exercises.flatMap((exercise, position) => {
     if (exercise.kind !== "strength") return [];
     const previous = best.get(exercise.key);
-    const heaviest = Math.max(0, ...rows.filter((row) => row.exercise_position === position).map((row) => row.weight_kg ?? 0));
+    const heaviest = Math.max(
+      0,
+      ...rows.filter((row) => row.exercise_position === position).map((row) => row.weight_kg ?? 0),
+    );
     return previous && heaviest > previous ? [{ name: exercise.name, weight_kg: heaviest }] : [];
   });
 
@@ -212,7 +222,11 @@ export async function saveSessionNote(sessionId: string, note: string): Promise<
 export async function deleteWorkout(sessionId: string, from: "session" | "history"): Promise<ActionResult> {
   const viewer = await requirePrimary();
   if (!uuid.safeParse(sessionId).success) return failure(STALE);
-  const { error } = await viewer.supabase.from("workout_logs").delete().eq("id", sessionId).eq("user_id", viewer.userId);
+  const { error } = await viewer.supabase
+    .from("workout_logs")
+    .delete()
+    .eq("id", sessionId)
+    .eq("user_id", viewer.userId);
   if (error) return databaseFailure(error, "delete workout");
   refreshApp();
   redirect(from === "history" ? "/workouts/history" : "/workouts");
@@ -220,7 +234,10 @@ export async function deleteWorkout(sessionId: string, from: "session" | "histor
 
 /* ---- Programme ---------------------------------------------------------- */
 
-export async function savePlanDay(planId: string, input: z.input<typeof planDaySchema>): Promise<ActionResult> {
+export async function savePlanDay(
+  planId: string,
+  input: z.input<typeof planDaySchema>,
+): Promise<ActionResult> {
   const viewer = await requirePrimary();
   const parsed = planDaySchema.safeParse(input);
   if (!parsed.success) return invalid(parsed.error);
@@ -235,7 +252,11 @@ export async function savePlanDay(planId: string, input: z.input<typeof planDayS
   return done();
 }
 
-export async function saveExercise(planId: string, exerciseId: string | null, input: ExerciseInput): Promise<ActionResult> {
+export async function saveExercise(
+  planId: string,
+  exerciseId: string | null,
+  input: ExerciseInput,
+): Promise<ActionResult> {
   const viewer = await requirePrimary();
   const parsed = exerciseSchema.safeParse(input);
   if (!parsed.success) return invalid(parsed.error);
@@ -249,7 +270,10 @@ export async function saveExercise(planId: string, exerciseId: string | null, in
     reps_min: timed ? null : (parsed.data.reps_min ?? parsed.data.reps_max),
     reps_max: timed ? null : (parsed.data.reps_max ?? parsed.data.reps_min),
     duration_seconds: timed ? (parsed.data.duration_seconds ?? 30) : null,
-    target_weight_kg: parsed.data.kind === "strength" || parsed.data.kind === "assisted" ? parsed.data.target_weight_kg : null,
+    target_weight_kg:
+      parsed.data.kind === "strength" || parsed.data.kind === "assisted"
+        ? parsed.data.target_weight_kg
+        : null,
   };
 
   if (exerciseId !== null) {
@@ -285,7 +309,11 @@ export async function saveExercise(planId: string, exerciseId: string | null, in
 export async function deleteExercise(exerciseId: string): Promise<ActionResult> {
   const viewer = await requirePrimary();
   if (!uuid.safeParse(exerciseId).success) return failure(STALE);
-  const { error } = await viewer.supabase.from("workout_exercises").delete().eq("id", exerciseId).eq("user_id", viewer.userId);
+  const { error } = await viewer.supabase
+    .from("workout_exercises")
+    .delete()
+    .eq("id", exerciseId)
+    .eq("user_id", viewer.userId);
   if (error) return databaseFailure(error, "delete exercise");
   refreshApp();
   return done();
@@ -294,7 +322,9 @@ export async function deleteExercise(exerciseId: string): Promise<ActionResult> 
 /** Stores a new order for one day. Ids that are not hers simply match nothing. */
 export async function reorderExercises(planId: string, orderedIds: string[]): Promise<ActionResult> {
   const viewer = await requirePrimary();
-  const parsed = z.object({ planId: uuid, ids: z.array(uuid).min(1).max(30) }).safeParse({ planId, ids: orderedIds });
+  const parsed = z
+    .object({ planId: uuid, ids: z.array(uuid).min(1).max(30) })
+    .safeParse({ planId, ids: orderedIds });
   if (!parsed.success) return failure(STALE);
   const results = await Promise.all(
     parsed.data.ids.map((id, index) =>

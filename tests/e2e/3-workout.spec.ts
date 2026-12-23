@@ -21,7 +21,10 @@ test("the programme can be edited", async ({ page }) => {
   await sheet(page).getByLabel("Sets").fill("2");
   await sheet(page).getByLabel("Reps from").fill("15");
   await sheet(page).getByLabel("to", { exact: true }).fill("20");
-  await sheet(page).getByRole("button", { name: /Add|Save/ }).last().click();
+  await sheet(page)
+    .getByRole("button", { name: /Add|Save/ })
+    .last()
+    .click();
   await expect(plan.getByText("Ballet plié")).toBeVisible();
 
   // Up one place, still there after a reload, and out again.
@@ -44,8 +47,12 @@ test("the programme can be edited", async ({ page }) => {
 test("a whole workout: weights, rest, a reload in between, and the celebration", async ({ page }) => {
   await page.goto("/workouts");
   await main(page).getByRole("button", { name: /^Tue/ }).click();
-  await main(page).getByRole("button", { name: /Start|Do this one today/ }).click();
-  await sheet(page).getByRole("button", { name: /I feel good/ }).click();
+  await main(page)
+    .getByRole("button", { name: /Start|Do this one today/ })
+    .click();
+  await sheet(page)
+    .getByRole("button", { name: /I feel good/ })
+    .click();
   await expect(page).toHaveURL(/\/workouts\/session\//);
 
   const first = page.locator("#sets-0");
@@ -67,13 +74,22 @@ test("a whole workout: weights, rest, a reload in between, and the celebration",
   await expect(first.getByRole("button", { name: "Set 2 done" })).toHaveAttribute("aria-pressed", "true");
   // The dashboard offers to continue.
   await page.goto("/home");
-  await main(page).getByRole("link", { name: /Continue/ }).click();
+  await main(page)
+    .getByRole("link", { name: /Continue/ })
+    .click();
 
   await page.getByRole("button", { name: /Finish workout/ }).click();
   await sheet(page).getByRole("radio", { name: "Strong" }).click();
-  await sheet(page).getByLabel(/A note for next time/).fill("Seat on 4");
+  await sheet(page)
+    .getByLabel(/A note for next time/)
+    .fill("Seat on 4");
   await sheet(page).getByRole("button", { name: "Finish workout" }).click();
-  await expect(page.getByRole("dialog").or(page.getByRole("heading", { name: /You did it, Rosie!/ })).first()).toBeVisible();
+  await expect(
+    page
+      .getByRole("dialog")
+      .or(page.getByRole("heading", { name: /You did it, Rosie!/ }))
+      .first(),
+  ).toBeVisible();
   await closeCelebrations(page);
   await expect(page.getByRole("heading", { name: "You did it, Rosie!" })).toBeVisible();
   await expect(page.getByText("27.5 kg × 12, 27.5 kg × 12")).toBeVisible();
@@ -88,7 +104,11 @@ test("history, personal bests and the next target remember it", async ({ page })
   await page.goto("/workouts/exercises/lat-pulldown");
   await expect(main(page).getByText(/27\.5/).first()).toBeVisible();
   await page.goto("/workouts");
-  await expect(main(page).getByText(/Lat pulldown/).first()).toBeVisible();
+  await expect(
+    main(page)
+      .getByText(/Lat pulldown/)
+      .first(),
+  ).toBeVisible();
   await page.goto("/home");
   await expect(main(page).getByText("Done for today")).toBeVisible();
   await expect(main(page).getByText(/1 workout so far/)).toBeVisible();
@@ -97,11 +117,16 @@ test("history, personal bests and the next target remember it", async ({ page })
 test("a session can be left without saving", async ({ page }) => {
   await page.goto("/workouts");
   await main(page).getByRole("button", { name: /^Thu/ }).click();
-  await main(page).getByRole("button", { name: /Start|Do this one today/ }).click();
-  await sheet(page).getByRole("button", { name: /Still sore/ }).click();
+  await main(page)
+    .getByRole("button", { name: /Start|Do this one today/ })
+    .click();
+  await sheet(page)
+    .getByRole("button", { name: /Still sore/ })
+    .click();
   await expect(page).toHaveURL(/\/workouts\/session\//);
   const first = page.locator("#sets-0");
-  for (const box of await first.getByLabel(/^Set 1, /).all()) if ((await box.inputValue()) === "") await box.fill("10");
+  for (const box of await first.getByLabel(/^Set 1, /).all())
+    if ((await box.inputValue()) === "") await box.fill("10");
   await first.getByRole("button", { name: "Set 1 done" }).click();
   await expect(first.getByRole("button", { name: "Set 1 done" })).toHaveAttribute("aria-pressed", "true");
   await page.getByRole("button", { name: "Workout options" }).click();

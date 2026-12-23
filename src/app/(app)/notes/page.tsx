@@ -25,14 +25,21 @@ export default function NotesPage({ searchParams }: PageProps<"/notes">) {
 
 async function Notes({ searchParams }: { searchParams: PageProps<"/notes">["searchParams"] }) {
   const viewer = await requirePrimary();
-  const [notes, connection, { open }] = await Promise.all([getNotes(viewer), getConnection(viewer), searchParams]);
+  const [notes, connection, { open }] = await Promise.all([
+    getNotes(viewer),
+    getConnection(viewer),
+    searchParams,
+  ]);
   return (
     <>
       <p className="font-display mb-6 rounded-2xl bg-linear-to-r from-lavender to-blush px-6 py-5 text-[1.45rem] leading-snug font-semibold">
         {dailyMessage(viewer.today)}
       </p>
       <NoteBox
-        notes={notes.map((note) => ({ ...note, sent: formatMoment(note.created_at, viewer.profile.timezone) }))}
+        notes={notes.map((note) => ({
+          ...note,
+          sent: formatMoment(note.created_at, viewer.profile.timezone),
+        }))}
         from={connection?.partner_name ?? null}
         openId={typeof open === "string" ? open : null}
         emptyAction={

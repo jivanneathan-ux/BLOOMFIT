@@ -1,4 +1,15 @@
-import { Droplets, Dumbbell, Egg, Flower2, Heart, Moon, NotebookPen, Sparkles, Sun, Trophy } from "lucide-react";
+import {
+  Droplets,
+  Dumbbell,
+  Egg,
+  Flower2,
+  Heart,
+  Moon,
+  NotebookPen,
+  Sparkles,
+  Sun,
+  Trophy,
+} from "lucide-react";
 import { badgeInfo, type BadgeInfo } from "@/lib/rewards";
 import { cn } from "@/lib/utils";
 
@@ -33,7 +44,10 @@ export function BadgeIcon({ badgeKey, className }: { badgeKey: string; className
   const { icon } = badgeInfo(badgeKey);
   const Icon = ICONS[icon];
   return (
-    <span className={cn("badge-seal grid size-14 shrink-0 place-items-center", TONES[icon], className)} aria-hidden>
+    <span
+      className={cn("badge-seal grid size-14 shrink-0 place-items-center", TONES[icon], className)}
+      aria-hidden
+    >
       <Icon className="size-[42%]" strokeWidth={1.8} />
     </span>
   );

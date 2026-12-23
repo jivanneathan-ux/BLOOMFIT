@@ -13,7 +13,10 @@ export function NudgeCard({ kind }: { kind: ReminderKind }) {
   if (hidden) return null;
   return (
     <div className="flex items-center gap-1 rounded-2xl border border-border/70 bg-card py-2 pr-2 pl-4 shadow-card">
-      <Link href={url} className="flex min-h-12 min-w-0 flex-1 items-center gap-3 rounded-xl outline-none focus-visible:ring-4 focus-visible:ring-ring/35">
+      <Link
+        href={url}
+        className="flex min-h-12 min-w-0 flex-1 items-center gap-3 rounded-xl outline-none focus-visible:ring-4 focus-visible:ring-ring/35"
+      >
         <span className="min-w-0 flex-1">
           <span className="block font-semibold">{title}</span>
           <span className="block text-[0.8125rem] text-muted-foreground">{body}</span>

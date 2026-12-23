@@ -1,4 +1,14 @@
-import { closeCelebrations, confirmWith, daysAgo, expect, main, sessionFile, sheet, test, toast } from "./support";
+import {
+  closeCelebrations,
+  confirmWith,
+  daysAgo,
+  expect,
+  main,
+  sessionFile,
+  sheet,
+  test,
+  toast,
+} from "./support";
 
 test.use({ storageState: sessionFile("her") });
 test.describe.configure({ mode: "serial" });
@@ -24,12 +34,17 @@ test("adding, correcting and removing food updates the day", async ({ page }) =>
   await closeCelebrations(page);
   await expect(calories).toHaveAttribute("aria-valuenow", /^21[01]$/);
   await expect(protein).toHaveAttribute("aria-valuenow", "6");
-  await expect(main(page).getByText("1,439 kcal remaining").or(main(page).getByText("1,440 kcal remaining"))).toBeVisible();
+  await expect(
+    main(page).getByText("1,439 kcal remaining").or(main(page).getByText("1,440 kcal remaining")),
+  ).toBeVisible();
 
   // A saved food, found by searching.
   await page.getByRole("button", { name: "Add to lunch" }).click();
   await sheet(page).getByLabel("Search your foods").fill("tandoori");
-  await sheet(page).getByRole("button", { name: /tandoori/i }).last().click();
+  await sheet(page)
+    .getByRole("button", { name: /tandoori/i })
+    .last()
+    .click();
   await sheet(page).getByRole("button", { name: "Add to lunch" }).click();
   await toast(page, "Added to lunch");
   await closeCelebrations(page);
@@ -37,11 +52,17 @@ test("adding, correcting and removing food updates the day", async ({ page }) =>
   expect(afterLunch).toBeGreaterThan(400);
 
   // Two servings of the toast.
-  await main(page).getByRole("button", { name: /Kaya toast/ }).click();
-  await sheet(page).getByRole("button", { name: /more|increase/i }).click();
+  await main(page)
+    .getByRole("button", { name: /Kaya toast/ })
+    .click();
+  await sheet(page)
+    .getByRole("button", { name: /more|increase/i })
+    .click();
   await sheet(page).getByRole("button", { name: "Save changes" }).click();
   await toast(page, "Changes saved");
-  await expect.poll(async () => Number(await calories.getAttribute("aria-valuenow"))).toBeGreaterThan(afterLunch + 80);
+  await expect
+    .poll(async () => Number(await calories.getAttribute("aria-valuenow")))
+    .toBeGreaterThan(afterLunch + 80);
 
   // It is still there after a reload, and on the dashboard.
   const total = await calories.getAttribute("aria-valuenow");
@@ -51,11 +72,15 @@ test("adding, correcting and removing food updates the day", async ({ page }) =>
   await expect(page.getByRole("progressbar", { name: "Calories" })).toHaveAttribute("aria-valuenow", total!);
 
   await page.goto("/nutrition");
-  await main(page).getByRole("button", { name: /Kaya toast/ }).click();
+  await main(page)
+    .getByRole("button", { name: /Kaya toast/ })
+    .click();
   await sheet(page).getByRole("button", { name: "Remove entry" }).click();
   await confirmWith(page, "Remove");
   await expect(main(page).getByRole("button", { name: /Kaya toast/ })).toBeHidden();
-  await expect.poll(async () => Number(await calories.getAttribute("aria-valuenow"))).toBeLessThan(Number(total));
+  await expect
+    .poll(async () => Number(await calories.getAttribute("aria-valuenow")))
+    .toBeLessThan(Number(total));
 });
 
 test("impossible numbers are explained, not saved", async ({ page }) => {
@@ -86,7 +111,10 @@ test("yesterday can be filled in later", async ({ page }) => {
 
 test("saved foods can be added, favourited, edited and deleted", async ({ page }) => {
   await page.goto("/nutrition/foods");
-  await main(page).getByRole("button", { name: /Add|New/ }).first().click();
+  await main(page)
+    .getByRole("button", { name: /Add|New/ })
+    .first()
+    .click();
   await sheet(page).getByLabel("Name").fill("Nasi lemak");
   await sheet(page).getByLabel("Category").fill("Rice");
   await sheet(page).getByLabel("Calories").fill("620");
@@ -94,13 +122,24 @@ test("saved foods can be added, favourited, edited and deleted", async ({ page }
   await sheet(page).getByRole("button", { name: "Save food" }).click();
   await toast(page, "Saved to your foods");
   await main(page).getByRole("searchbox").fill("lemak");
-  await main(page).getByRole("button", { name: /Favourite Nasi lemak/ }).click();
-  await expect(main(page).getByRole("button", { name: /Favourite Nasi lemak/ })).toHaveAttribute("aria-pressed", "true");
-  await main(page).getByRole("button", { name: /Nasi lemak/ }).first().click();
+  await main(page)
+    .getByRole("button", { name: /Favourite Nasi lemak/ })
+    .click();
+  await expect(main(page).getByRole("button", { name: /Favourite Nasi lemak/ })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await main(page)
+    .getByRole("button", { name: /Nasi lemak/ })
+    .first()
+    .click();
   await sheet(page).getByLabel("Calories").fill("640");
   await sheet(page).getByRole("button", { name: "Save changes" }).click();
   await expect(main(page).getByText(/640 kcal/)).toBeVisible();
-  await main(page).getByRole("button", { name: /Nasi lemak/ }).first().click();
+  await main(page)
+    .getByRole("button", { name: /Nasi lemak/ })
+    .first()
+    .click();
   await sheet(page).getByRole("button", { name: "Delete food" }).click();
   await confirmWith(page, "Delete");
   await expect(main(page).getByText("Nasi lemak")).toBeHidden();
@@ -139,7 +178,10 @@ test("the meal plan can be changed, stays in budget and reaches the diary", asyn
 
   // The search opens GrabFood outside the app.
   await breakfast.getByRole("button", { name: "More for Birthday brunch" }).click();
-  await expect(page.getByRole("menuitem", { name: "Search on GrabFood" })).toHaveAttribute("href", /^https:\/\/food\.grab\.com\/my\/en\/restaurants\?search=/);
+  await expect(page.getByRole("menuitem", { name: "Search on GrabFood" })).toHaveAttribute(
+    "href",
+    /^https:\/\/food\.grab\.com\/my\/en\/restaurants\?search=/,
+  );
   await page.getByRole("menuitem", { name: "Edit" }).click();
   await sheet(page).getByLabel("Price").fill("15");
   await sheet(page).getByRole("button", { name: "Save changes" }).click();
@@ -147,7 +189,10 @@ test("the meal plan can be changed, stays in budget and reaches the diary", asyn
   await expect(breakfast.getByText(/RM15/)).toBeVisible();
 
   await breakfast.getByRole("button", { name: "Favourite Birthday brunch" }).click();
-  await expect(breakfast.getByRole("button", { name: "Favourite Birthday brunch" })).toHaveAttribute("aria-pressed", "true");
+  await expect(breakfast.getByRole("button", { name: "Favourite Birthday brunch" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
   await breakfast.getByRole("button", { name: "Add to diary" }).click();
   await toast(page, /Added to/);
   await closeCelebrations(page);

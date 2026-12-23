@@ -18,10 +18,21 @@ import { EMPTY_DRAFT, draftFrom, macrosOf, readNumber, submitted } from "./food-
 import { MacroFields } from "./macro-fields";
 import { ServingsStepper } from "./servings-stepper";
 
-export type EntrySource = { type: "food"; food: Food } | { type: "new"; name: string } | { type: "edit"; entry: DiaryEntry };
+export type EntrySource =
+  { type: "food"; food: Food } | { type: "new"; name: string } | { type: "edit"; entry: DiaryEntry };
 
 /** One form for adding a saved food, writing down something new and correcting an entry. */
-export function EntryForm({ source, slot, date, onDone }: { source: EntrySource; slot: MealSlot; date: IsoDate; onDone: () => void }) {
+export function EntryForm({
+  source,
+  slot,
+  date,
+  onDone,
+}: {
+  source: EntrySource;
+  slot: MealSlot;
+  date: IsoDate;
+  onDone: () => void;
+}) {
   const editing = source.type === "edit" ? source.entry : null;
   const [draft, setDraft] = useState(() =>
     source.type === "food"
@@ -52,15 +63,22 @@ export function EntryForm({ source, slot, date, onDone }: { source: EntrySource;
       logged_on: date,
       saved_food_id: source.type === "food" ? source.food.id : undefined,
     };
-    run(() => (editing ? updateDiaryEntry(editing.id, input) : addDiaryEntry(input, { saveFood: source.type === "new" && saveFood })), {
-      success: editing ? "Changes saved" : `Added to ${MEAL_LABELS[meal].toLowerCase()}`,
-      onSuccess: onDone,
-      onError: (_, fields) => {
-        setErrors(fields ?? {});
-        if (fields && Object.keys(fields).some((key) => key !== "servings" && key !== "note")) setShowValues(true);
-        return Boolean(fields && Object.keys(fields).length > 0);
+    run(
+      () =>
+        editing
+          ? updateDiaryEntry(editing.id, input)
+          : addDiaryEntry(input, { saveFood: source.type === "new" && saveFood }),
+      {
+        success: editing ? "Changes saved" : `Added to ${MEAL_LABELS[meal].toLowerCase()}`,
+        onSuccess: onDone,
+        onError: (_, fields) => {
+          setErrors(fields ?? {});
+          if (fields && Object.keys(fields).some((key) => key !== "servings" && key !== "note"))
+            setShowValues(true);
+          return Boolean(fields && Object.keys(fields).length > 0);
+        },
       },
-    });
+    );
   };
 
   const remove = async () => {
@@ -85,7 +103,12 @@ export function EntryForm({ source, slot, date, onDone }: { source: EntrySource;
     >
       {source.type === "new" ? (
         <Field label="What did you have?" error={errors.name}>
-          <Input value={draft.name} maxLength={120} placeholder="Chicken rice" onChange={(event) => change({ name: event.target.value })} />
+          <Input
+            value={draft.name}
+            maxLength={120}
+            placeholder="Chicken rice"
+            onChange={(event) => change({ name: event.target.value })}
+          />
         </Field>
       ) : (
         <div className="flex items-center gap-4">
@@ -105,7 +128,12 @@ export function EntryForm({ source, slot, date, onDone }: { source: EntrySource;
         onChange={setMeal}
         options={MEAL_SLOTS.map((value) => ({ value, label: MEAL_LABELS[value] }))}
       />
-      <ServingsStepper value={servings} onChange={setServings} label={draft.serving_label} error={errors.servings} />
+      <ServingsStepper
+        value={servings}
+        onChange={setServings}
+        label={draft.serving_label}
+        error={errors.servings}
+      />
 
       <div className="grid grid-cols-4 rounded-2xl bg-muted py-3 text-center" aria-live="polite">
         {(
@@ -132,22 +160,37 @@ export function EntryForm({ source, slot, date, onDone }: { source: EntrySource;
             className="flex h-11 w-full items-center justify-between rounded-lg text-sm font-semibold text-rose-ink outline-none focus-visible:ring-4 focus-visible:ring-ring/35"
           >
             Correct the values
-            <ChevronDown className={cn("size-4.5 transition-transform duration-200", showValues && "rotate-180")} aria-hidden />
+            <ChevronDown
+              className={cn("size-4.5 transition-transform duration-200", showValues && "rotate-180")}
+              aria-hidden
+            />
           </button>
         )}
         {showValues ? (
           <div className="grid gap-4 pt-1">
             {source.type === "new" ? null : (
               <Field label="Name" error={errors.name}>
-                <Input value={draft.name} maxLength={120} onChange={(event) => change({ name: event.target.value })} />
+                <Input
+                  value={draft.name}
+                  maxLength={120}
+                  onChange={(event) => change({ name: event.target.value })}
+                />
               </Field>
             )}
             <div className="grid grid-cols-2 gap-3">
               <Field label="One serving is" error={errors.serving_label}>
-                <Input value={draft.serving_label} maxLength={60} onChange={(event) => change({ serving_label: event.target.value })} />
+                <Input
+                  value={draft.serving_label}
+                  maxLength={60}
+                  onChange={(event) => change({ serving_label: event.target.value })}
+                />
               </Field>
               <Field label="Price" suffix="RM" error={errors.price_rm} optional>
-                <Input inputMode="decimal" value={draft.price_rm} onChange={(event) => change({ price_rm: event.target.value })} />
+                <Input
+                  inputMode="decimal"
+                  value={draft.price_rm}
+                  onChange={(event) => change({ price_rm: event.target.value })}
+                />
               </Field>
             </div>
             <MacroFields draft={draft} onChange={change} errors={errors} />
@@ -172,13 +215,25 @@ export function EntryForm({ source, slot, date, onDone }: { source: EntrySource;
         />
       ) : (
         <Field label="Note" optional error={errors.note}>
-          <Textarea value={note} maxLength={500} className="min-h-12" onChange={(event) => setNote(event.target.value)} />
+          <Textarea
+            value={note}
+            maxLength={500}
+            className="min-h-12"
+            onChange={(event) => setNote(event.target.value)}
+          />
         </Field>
       )}
 
       <div className="flex gap-2">
         {editing ? (
-          <Button variant="outline" size="icon" className="size-13" aria-label="Remove entry" onClick={remove} disabled={pending}>
+          <Button
+            variant="outline"
+            size="icon"
+            className="size-13"
+            aria-label="Remove entry"
+            onClick={remove}
+            disabled={pending}
+          >
             <Trash2 className="text-destructive" aria-hidden />
           </Button>
         ) : null}

@@ -46,7 +46,10 @@ export function FoodsManager({ foods }: { foods: Food[] }) {
     <>
       <div className="mb-3 flex gap-2">
         <div className="relative flex-1">
-          <Search className="pointer-events-none absolute top-1/2 left-4 size-4.5 -translate-y-1/2 text-muted-foreground" aria-hidden />
+          <Search
+            className="pointer-events-none absolute top-1/2 left-4 size-4.5 -translate-y-1/2 text-muted-foreground"
+            aria-hidden
+          />
           <Input
             type="search"
             aria-label="Search your foods"
@@ -83,7 +86,9 @@ export function FoodsManager({ foods }: { foods: Food[] }) {
               </Button>
             }
           >
-            {foods.length === 0 ? "Save the things you eat often and logging takes one tap." : "Try another word, or add it yourself."}
+            {foods.length === 0
+              ? "Save the things you eat often and logging takes one tap."
+              : "Try another word, or add it yourself."}
           </EmptyState>
         </Card>
       ) : (
@@ -129,7 +134,11 @@ export function FoodsManager({ foods }: { foods: Food[] }) {
           ))}
         </ul>
       )}
-      <Sheet open={sheet !== null} onOpenChange={(next) => (next ? null : setSheet(null))} title={shown ? "Edit food" : "New food"}>
+      <Sheet
+        open={sheet !== null}
+        onOpenChange={(next) => (next ? null : setSheet(null))}
+        title={shown ? "Edit food" : "New food"}
+      >
         <FoodForm key={round} food={shown} name={shown ? "" : search} onDone={() => setSheet(null)} />
       </Sheet>
     </>

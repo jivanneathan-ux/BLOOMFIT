@@ -20,18 +20,38 @@ export function AccountCard({ email, deletes }: { email: string | null; deletes:
     <Card>
       <CardHeader title="Account" description={email ?? undefined} />
       <div className="grid gap-2">
-        <Button variant="soft" onClick={() => setPassword((current) => ({ open: true, run: current.run + 1 }))}>
+        <Button
+          variant="soft"
+          onClick={() => setPassword((current) => ({ open: true, run: current.run + 1 }))}
+        >
           <KeyRound aria-hidden /> Change password
         </Button>
         <SignOutButton className="h-11" />
-        <Button variant="ghost" className="text-destructive" onClick={() => setRemoving((current) => ({ open: true, run: current.run + 1 }))}>
+        <Button
+          variant="ghost"
+          className="text-destructive"
+          onClick={() => setRemoving((current) => ({ open: true, run: current.run + 1 }))}
+        >
           <Trash2 aria-hidden /> Delete my account
         </Button>
       </div>
-      <Sheet open={password.open} onOpenChange={(open) => setPassword((current) => ({ ...current, open }))} title="Change password" description="Other phones and computers will be signed out.">
-        <PasswordForm key={password.run} onDone={() => setPassword((current) => ({ ...current, open: false }))} />
+      <Sheet
+        open={password.open}
+        onOpenChange={(open) => setPassword((current) => ({ ...current, open }))}
+        title="Change password"
+        description="Other phones and computers will be signed out."
+      >
+        <PasswordForm
+          key={password.run}
+          onDone={() => setPassword((current) => ({ ...current, open: false }))}
+        />
       </Sheet>
-      <Sheet open={removing.open} onOpenChange={(open) => setRemoving((current) => ({ ...current, open }))} title="Delete my account" description={deletes}>
+      <Sheet
+        open={removing.open}
+        onOpenChange={(open) => setRemoving((current) => ({ ...current, open }))}
+        title="Delete my account"
+        description={deletes}
+      >
         <DeleteForm key={removing.run} />
       </Sheet>
     </Card>
@@ -53,8 +73,18 @@ function PasswordForm({ onDone }: { onDone: () => void }) {
     <form action={action} className="grid gap-4" noValidate>
       {state && !state.ok && Object.keys(fields).length === 0 ? <Notice>{state.message}</Notice> : null}
       <PasswordField label="Current password" name="current" error={fields.current} />
-      <PasswordField label="New password" error={fields.password} autoComplete="new-password" hint="At least 8 characters" />
-      <PasswordField label="New password again" name="confirm" error={fields.confirm} autoComplete="new-password" />
+      <PasswordField
+        label="New password"
+        error={fields.password}
+        autoComplete="new-password"
+        hint="At least 8 characters"
+      />
+      <PasswordField
+        label="New password again"
+        name="confirm"
+        error={fields.confirm}
+        autoComplete="new-password"
+      />
       <SubmitButton pending={pending}>Change password</SubmitButton>
     </form>
   );
@@ -82,7 +112,13 @@ function DeleteForm() {
       }}
     >
       <Field label='Type "DELETE" to confirm' error={error}>
-        <Input value={value} autoCapitalize="characters" autoComplete="off" spellCheck={false} onChange={(event) => setValue(event.target.value)} />
+        <Input
+          value={value}
+          autoCapitalize="characters"
+          autoComplete="off"
+          spellCheck={false}
+          onChange={(event) => setValue(event.target.value)}
+        />
       </Field>
       <Button type="submit" variant="danger" size="lg" pending={pending}>
         Delete for good

@@ -7,7 +7,16 @@ import { PageMessage } from "./page-message";
 export function NothingHere() {
   return (
     <PageMessage
-      art={<Image src="/art/bouquet.webp" alt="" width={900} height={1080} sizes="200px" className="mx-auto h-52 w-auto" />}
+      art={
+        <Image
+          src="/art/bouquet.webp"
+          alt=""
+          width={900}
+          height={1080}
+          sizes="200px"
+          className="mx-auto h-52 w-auto"
+        />
+      }
       title="Nothing grows here"
       action={
         <Button asChild size="lg">

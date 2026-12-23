@@ -43,7 +43,17 @@ export interface Badge {
 export interface BadgeInfo {
   title: string;
   description: string;
-  icon: "flower" | "dumbbell" | "droplets" | "egg" | "notebook" | "moon" | "sparkles" | "trophy" | "sun" | "heart";
+  icon:
+    | "flower"
+    | "dumbbell"
+    | "droplets"
+    | "egg"
+    | "notebook"
+    | "moon"
+    | "sparkles"
+    | "trophy"
+    | "sun"
+    | "heart";
 }
 
 export const BADGES: Record<string, BadgeInfo> = {
@@ -52,18 +62,42 @@ export const BADGES: Record<string, BadgeInfo> = {
   week_strong: { title: "Strong week", description: "Three workouts in one week.", icon: "dumbbell" },
   week_powerful: { title: "Powerful week", description: "Five workouts in one week.", icon: "trophy" },
   week_protein: { title: "Well nourished", description: "Reached your protein on four days.", icon: "egg" },
-  week_hydration: { title: "Fresh as dew", description: "Reached your water goal on five days.", icon: "droplets" },
+  week_hydration: {
+    title: "Fresh as dew",
+    description: "Reached your water goal on five days.",
+    icon: "droplets",
+  },
   week_journal: { title: "Dear diary", description: "Logged meals on five days.", icon: "notebook" },
-  week_recovery: { title: "Rest is strength", description: "Looked after your recovery on three days.", icon: "moon" },
-  week_habits: { title: "Gentle rhythm", description: "Completed most of your habits this week.", icon: "sparkles" },
+  week_recovery: {
+    title: "Rest is strength",
+    description: "Looked after your recovery on three days.",
+    icon: "moon",
+  },
+  week_habits: {
+    title: "Gentle rhythm",
+    description: "Completed most of your habits this week.",
+    icon: "sparkles",
+  },
   week_new_best: { title: "New best", description: "Lifted more than ever before.", icon: "trophy" },
   month_sprout: { title: "Small sprout", description: "This month's flower has leaves.", icon: "flower" },
-  month_plant: { title: "Growing plant", description: "This month's flower is growing strong.", icon: "flower" },
+  month_plant: {
+    title: "Growing plant",
+    description: "This month's flower is growing strong.",
+    icon: "flower",
+  },
   month_bud: { title: "Flower bud", description: "This month's flower is about to open.", icon: "flower" },
   month_bloom: { title: "Full bloom", description: "You grew a whole flower this month.", icon: "flower" },
   month_dozen: { title: "A dozen workouts", description: "Twelve sessions in one month.", icon: "dumbbell" },
-  month_sunny: { title: "Twenty sunny days", description: "Looked after yourself on twenty days.", icon: "sun" },
-  rhythm_2: { title: "Two-week rhythm", description: "Two steady training weeks in a row.", icon: "sparkles" },
+  month_sunny: {
+    title: "Twenty sunny days",
+    description: "Looked after yourself on twenty days.",
+    icon: "sun",
+  },
+  rhythm_2: {
+    title: "Two-week rhythm",
+    description: "Two steady training weeks in a row.",
+    icon: "sparkles",
+  },
   rhythm_4: { title: "Four-week rhythm", description: "A whole month of steady weeks.", icon: "sparkles" },
   rhythm_8: { title: "Eight-week rhythm", description: "Eight steady weeks in a row.", icon: "trophy" },
   rhythm_12: { title: "Twelve-week rhythm", description: "Twelve steady weeks in a row.", icon: "trophy" },

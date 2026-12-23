@@ -14,7 +14,15 @@ import { useHabitToggle } from "./use-habit-toggle";
 const SHOWN = 4;
 
 /** Today's habits as a small flower bed. Each flower opens when it is tapped. */
-export function HabitBed({ habits, today, className }: { habits: Habit[]; today: IsoDate; className?: string }) {
+export function HabitBed({
+  habits,
+  today,
+  className,
+}: {
+  habits: Habit[];
+  today: IsoDate;
+  className?: string;
+}) {
   const { isDone, toggle } = useHabitToggle(habits);
   const waiting = habits.filter((habit) => !isDone(habit.id, today));
   const done = habits.length - waiting.length;
@@ -41,7 +49,11 @@ export function HabitBed({ habits, today, className }: { habits: Habit[]; today:
     <Card className={className}>
       <CardHeader
         title="Today's habits"
-        description={waiting.length === 0 ? "Every flower is open today." : `${done} done, ${waiting.length} still budding`}
+        description={
+          waiting.length === 0
+            ? "Every flower is open today."
+            : `${done} done, ${waiting.length} still budding`
+        }
         action={
           <Button asChild variant="ghost" size="icon" aria-label="All habits">
             <Link href="/habits">

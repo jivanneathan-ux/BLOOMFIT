@@ -69,7 +69,14 @@ async function Exercise({ params }: { params: Props["params"] }) {
     muscles: library?.muscles ?? [],
     note: null,
     target_weight_kg: null,
-    ...(library?.defaults ?? { sets: 3, reps_min: 10, reps_max: 12, per_side: false, duration_seconds: null, rest_seconds: 60 }),
+    ...(library?.defaults ?? {
+      sets: 3,
+      reps_min: 10,
+      reps_max: 12,
+      per_side: false,
+      duration_seconds: null,
+      rest_seconds: 60,
+    }),
   };
   const last = history[0];
   const suggestion = suggestProgression(exercise, last?.sets ?? []);
@@ -78,7 +85,11 @@ async function Exercise({ params }: { params: Props["params"] }) {
     .map((session) => ({ date: session.date, value: sessionBest(kind, session.sets) }))
     .filter((point): point is { date: string; value: number } => point.value !== null)
     .reverse();
-  const unit = usesDuration(kind) ? "sec" : usesWeight(kind) && last?.sets.some((set) => set.weight_kg !== null) ? "kg" : "reps";
+  const unit = usesDuration(kind)
+    ? "sec"
+    : usesWeight(kind) && last?.sets.some((set) => set.weight_kg !== null)
+      ? "kg"
+      : "reps";
   const best = record ? describeBest(record) : null;
 
   const facts = [
@@ -86,21 +97,33 @@ async function Exercise({ params }: { params: Props["params"] }) {
     { label: "Rest", value: exercise.rest_seconds > 0 ? formatDuration(exercise.rest_seconds) : "None" },
     {
       label: used !== null ? "Last time" : exercise.target_weight_kg !== null ? "Weight" : "Type",
-      value: used !== null ? `${compactNumber(used)} ${unit}` : exercise.target_weight_kg !== null ? `${compactNumber(exercise.target_weight_kg)} kg` : KIND_LABELS[kind],
+      value:
+        used !== null
+          ? `${compactNumber(used)} ${unit}`
+          : exercise.target_weight_kg !== null
+            ? `${compactNumber(exercise.target_weight_kg)} kg`
+            : KIND_LABELS[kind],
     },
     ...(best ? [{ label: "Personal best", value: `${best.value} ${best.detail}`.trim() }] : []),
   ];
 
   return (
     <>
-      <PageHeader title={name} description={library?.equipment} back={{ href: "/workouts", label: "Workouts" }} />
+      <PageHeader
+        title={name}
+        description={library?.equipment}
+        back={{ href: "/workouts", label: "Workouts" }}
+      />
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-5">
         <div className="grid gap-4 lg:gap-5">
           <ExerciseFigure exerciseKey={key} name={name} className="aspect-4/3 sm:aspect-16/9" />
           {exercise.muscles.length > 0 ? (
             <ul className="flex flex-wrap gap-2" aria-label="Target muscles">
               {exercise.muscles.map((muscle) => (
-                <li key={muscle} className="rounded-full bg-blush px-3.5 py-1.5 text-[0.8125rem] font-semibold text-foreground">
+                <li
+                  key={muscle}
+                  className="rounded-full bg-blush px-3.5 py-1.5 text-[0.8125rem] font-semibold text-foreground"
+                >
                   {muscle}
                 </li>
               ))}
@@ -116,10 +139,14 @@ async function Exercise({ params }: { params: Props["params"] }) {
               ))}
             </dl>
             <p className="mt-4 rounded-xl bg-muted px-4 py-3 text-sm">
-              <span className="block font-semibold">{suggestion.tone === "start" ? "Your first time" : "Next time"}</span>
+              <span className="block font-semibold">
+                {suggestion.tone === "start" ? "Your first time" : "Next time"}
+              </span>
               {suggestion.text}
             </p>
-            {exercise.note ? <p className="mt-3 text-sm text-muted-foreground italic">{exercise.note}</p> : null}
+            {exercise.note ? (
+              <p className="mt-3 text-sm text-muted-foreground italic">{exercise.note}</p>
+            ) : null}
           </Card>
           <Card>
             <CardHeader title="How to do it" />
@@ -140,13 +167,20 @@ async function Exercise({ params }: { params: Props["params"] }) {
               }
               className={points.length > 0 ? undefined : "mb-0"}
             />
-            {points.length > 0 ? <TrendChart points={points} unit={unit} label="Best set" className="mb-3 h-48" /> : null}
+            {points.length > 0 ? (
+              <TrendChart points={points} unit={unit} label="Best set" className="mb-3 h-48" />
+            ) : null}
             <ul className="divide-y divide-border">
               {history.slice(0, 12).map((session) => (
                 <li key={session.id}>
-                  <Link href={`/workouts/session/${session.id}`} className="block rounded-md py-2.5 outline-none focus-visible:ring-4 focus-visible:ring-ring/35">
+                  <Link
+                    href={`/workouts/session/${session.id}`}
+                    className="block rounded-md py-2.5 outline-none focus-visible:ring-4 focus-visible:ring-ring/35"
+                  >
                     <span className="block text-sm font-semibold">{formatDate(session.date, "medium")}</span>
-                    <span className="block text-[0.8125rem] text-muted-foreground">{session.sets.map((set) => describeSet(kind, set)).join(", ")}</span>
+                    <span className="block text-[0.8125rem] text-muted-foreground">
+                      {session.sets.map((set) => describeSet(kind, set)).join(", ")}
+                    </span>
                   </Link>
                 </li>
               ))}

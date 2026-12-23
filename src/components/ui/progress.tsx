@@ -45,7 +45,14 @@ export function ProgressRing({
             <stop offset="1" stopColor={`color-mix(in srgb, ${color} 62%, var(--peach-deep))`} />
           </linearGradient>
         </defs>
-        <circle cx={size / 2} cy={size / 2} r={radius} fill="none" stroke="var(--track)" strokeWidth={stroke} />
+        <circle
+          cx={size / 2}
+          cy={size / 2}
+          r={radius}
+          fill="none"
+          stroke="var(--track)"
+          strokeWidth={stroke}
+        />
         {share > 0 ? (
           <circle
             cx={size / 2}

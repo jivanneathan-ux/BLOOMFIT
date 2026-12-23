@@ -10,7 +10,17 @@ import { MEAL_LABELS, MEAL_SLOTS } from "@/lib/nutrition";
 import { wholeNumber } from "@/lib/utils";
 
 /** Each meal of the day: what was eaten, or what is planned and still to come. */
-export function MealsCard({ entries, planned, today, className }: { entries: DiaryEntry[]; planned: PlannedMeal[]; today: IsoDate; className?: string }) {
+export function MealsCard({
+  entries,
+  planned,
+  today,
+  className,
+}: {
+  entries: DiaryEntry[];
+  planned: PlannedMeal[];
+  today: IsoDate;
+  className?: string;
+}) {
   return (
     <Card className={className}>
       <CardHeader
@@ -36,13 +46,19 @@ export function MealsCard({ entries, planned, today, className }: { entries: Dia
                 <p className="text-[0.8125rem] font-semibold text-rose-ink">{MEAL_LABELS[slot]}</p>
                 {eaten.length > 0 ? (
                   <>
-                    <p className="line-clamp-2 leading-snug font-semibold">{eaten.map((entry) => entry.name).join(", ")}</p>
-                    <p className="text-[0.8125rem] text-muted-foreground">{wholeNumber(calories)} kcal logged</p>
+                    <p className="line-clamp-2 leading-snug font-semibold">
+                      {eaten.map((entry) => entry.name).join(", ")}
+                    </p>
+                    <p className="text-[0.8125rem] text-muted-foreground">
+                      {wholeNumber(calories)} kcal logged
+                    </p>
                   </>
                 ) : plan ? (
                   <>
                     <p className="line-clamp-2 leading-snug font-semibold">{plan.name}</p>
-                    <p className="text-[0.8125rem] text-muted-foreground">Planned, about {wholeNumber(plan.calories)} kcal</p>
+                    <p className="text-[0.8125rem] text-muted-foreground">
+                      Planned, about {wholeNumber(plan.calories)} kcal
+                    </p>
                   </>
                 ) : (
                   <p className="text-sm text-muted-foreground">Nothing here yet</p>
@@ -51,7 +67,13 @@ export function MealsCard({ entries, planned, today, className }: { entries: Dia
               {eaten.length === 0 && plan ? (
                 <LogMealButton id={plan.id} name={plan.name} date={today} logged={false} />
               ) : (
-                <Button asChild variant="ghost" size="icon-sm" className="size-10" aria-label={`Add to ${MEAL_LABELS[slot].toLowerCase()}`}>
+                <Button
+                  asChild
+                  variant="ghost"
+                  size="icon-sm"
+                  className="size-10"
+                  aria-label={`Add to ${MEAL_LABELS[slot].toLowerCase()}`}
+                >
                   <Link href={`/nutrition?add=${slot}`}>
                     <Plus aria-hidden />
                   </Link>

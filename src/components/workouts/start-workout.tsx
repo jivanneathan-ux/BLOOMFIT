@@ -10,9 +10,27 @@ import type { Readiness } from "@/lib/workouts";
 import { cn } from "@/lib/utils";
 
 const FEELINGS: { value: Readiness; icon: typeof Sun; title: string; note: string; tone: string }[] = [
-  { value: "good", icon: Sun, title: "I feel good", note: "The full plan, with one to three reps to spare", tone: "bg-peach text-peach-ink" },
-  { value: "tired", icon: Moon, title: "A bit tired", note: "One set less each and a little more rest", tone: "bg-lavender text-lavender-ink" },
-  { value: "sore", icon: Leaf, title: "Still sore", note: "Fewer sets and lighter weights", tone: "bg-sage-soft text-sage-ink" },
+  {
+    value: "good",
+    icon: Sun,
+    title: "I feel good",
+    note: "The full plan, with one to three reps to spare",
+    tone: "bg-peach text-peach-ink",
+  },
+  {
+    value: "tired",
+    icon: Moon,
+    title: "A bit tired",
+    note: "One set less each and a little more rest",
+    tone: "bg-lavender text-lavender-ink",
+  },
+  {
+    value: "sore",
+    icon: Leaf,
+    title: "Still sore",
+    note: "Fewer sets and lighter weights",
+    tone: "bg-sage-soft text-sage-ink",
+  },
 ];
 
 /** Asks how she feels first. The answer shapes today's session, not the programme. */
@@ -21,7 +39,10 @@ export function StartWorkoutButton({
   title,
   label = "Start workout",
   ...button
-}: { planId: string; title: string; label?: string } & Pick<ComponentProps<typeof Button>, "className" | "variant" | "size">) {
+}: { planId: string; title: string; label?: string } & Pick<
+  ComponentProps<typeof Button>,
+  "className" | "variant" | "size"
+>) {
   const [open, setOpen] = useState(false);
   const [chosen, setChosen] = useState<Readiness | null>(null);
   const { run, pending } = useAction();
@@ -50,7 +71,11 @@ export function StartWorkoutButton({
                 )}
               >
                 <span className={cn("grid size-12 shrink-0 place-items-center rounded-full", tone)}>
-                  <Icon className={cn("size-5.5", pending && chosen === value && "animate-pulse")} strokeWidth={1.8} aria-hidden />
+                  <Icon
+                    className={cn("size-5.5", pending && chosen === value && "animate-pulse")}
+                    strokeWidth={1.8}
+                    aria-hidden
+                  />
                 </span>
                 <span>
                   <span className="block font-semibold">{feeling}</span>
@@ -60,7 +85,9 @@ export function StartWorkoutButton({
             </li>
           ))}
         </ul>
-        <p className="mt-4 text-center text-[0.8125rem] text-muted-foreground">Whatever you choose counts in full.</p>
+        <p className="mt-4 text-center text-[0.8125rem] text-muted-foreground">
+          Whatever you choose counts in full.
+        </p>
       </Sheet>
     </>
   );

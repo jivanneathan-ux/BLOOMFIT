@@ -34,11 +34,17 @@ export function HabitWeek({ habits, week, today }: { habits: Habit[]; week: IsoD
   const { isDone, toggle } = useHabitToggle(habits);
   const { run } = useAction();
   const confirm = useConfirm();
-  const [form, setForm] = useState<{ open: boolean; habit: HabitDefinition | null }>({ open: false, habit: null });
+  const [form, setForm] = useState<{ open: boolean; habit: HabitDefinition | null }>({
+    open: false,
+    habit: null,
+  });
 
   const reachable = week.filter((day) => day <= today);
   const isThisWeek = week.includes(today);
-  const done = active.reduce((sum, habit) => sum + reachable.filter((day) => isDone(habit.id, day)).length, 0);
+  const done = active.reduce(
+    (sum, habit) => sum + reachable.filter((day) => isDone(habit.id, day)).length,
+    0,
+  );
   const share = habitPercent(done, active.length, reachable.length);
   const doneToday = active.filter((habit) => isDone(habit.id, today)).length;
 
@@ -79,12 +85,21 @@ export function HabitWeek({ habits, week, today }: { habits: Habit[]; week: IsoD
                     <HabitIcon name={habit.icon} className="size-5" />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <h3 className="font-sans text-base leading-snug font-semibold tracking-normal">{habit.name}</h3>
-                    {habit.streak > 1 ? <p className="text-[0.8125rem] text-muted-foreground">{habit.streak} days in a row</p> : null}
+                    <h3 className="font-sans text-base leading-snug font-semibold tracking-normal">
+                      {habit.name}
+                    </h3>
+                    {habit.streak > 1 ? (
+                      <p className="text-[0.8125rem] text-muted-foreground">{habit.streak} days in a row</p>
+                    ) : null}
                   </div>
                   <Menu>
                     <MenuTrigger asChild>
-                      <Button variant="ghost" size="icon" className="-mr-2" aria-label={`Options for ${habit.name}`}>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="-mr-2"
+                        aria-label={`Options for ${habit.name}`}
+                      >
                         <MoreHorizontal className="size-5" aria-hidden />
                       </Button>
                     </MenuTrigger>
@@ -92,7 +107,13 @@ export function HabitWeek({ habits, week, today }: { habits: Habit[]; week: IsoD
                       <MenuItem onSelect={() => setForm({ open: true, habit })}>
                         <Pencil aria-hidden /> Edit
                       </MenuItem>
-                      <MenuItem onSelect={() => run(() => setHabitActive(habit.id, false), { success: "Paused. Its flowers are safe." })}>
+                      <MenuItem
+                        onSelect={() =>
+                          run(() => setHabitActive(habit.id, false), {
+                            success: "Paused. Its flowers are safe.",
+                          })
+                        }
+                      >
                         <Pause aria-hidden /> Pause
                       </MenuItem>
                       <MenuItem danger onSelect={() => void remove(habit)}>
@@ -121,7 +142,13 @@ export function HabitWeek({ habits, week, today }: { habits: Habit[]; week: IsoD
                           {habit.name}, {formatDate(day, "full")}
                         </span>
                         <HabitFlower done={complete} className="size-8" />
-                        <span className={cn("text-[0.6875rem]", day === today ? "font-bold" : "text-muted-foreground")} aria-hidden>
+                        <span
+                          className={cn(
+                            "text-[0.6875rem]",
+                            day === today ? "font-bold" : "text-muted-foreground",
+                          )}
+                          aria-hidden
+                        >
                           {formatDate(day, "weekdayShort").slice(0, 2)}
                         </span>
                       </button>
@@ -140,7 +167,12 @@ export function HabitWeek({ habits, week, today }: { habits: Habit[]; week: IsoD
         </Card>
       )}
 
-      <Button variant="soft" size="lg" className="mt-4 w-full" onClick={() => setForm({ open: true, habit: null })}>
+      <Button
+        variant="soft"
+        size="lg"
+        className="mt-4 w-full"
+        onClick={() => setForm({ open: true, habit: null })}
+      >
         <Plus aria-hidden /> Add a habit
       </Button>
 
@@ -152,10 +184,20 @@ export function HabitWeek({ habits, week, today }: { habits: Habit[]; week: IsoD
               <li key={habit.id} className="flex items-center gap-3 py-1.5">
                 <HabitIcon name={habit.icon} className="size-5 shrink-0 text-muted-foreground" />
                 <span className="min-w-0 flex-1 truncate">{habit.name}</span>
-                <Button variant="ghost" size="sm" onClick={() => run(() => setHabitActive(habit.id, true), { success: "Welcome back" })}>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => run(() => setHabitActive(habit.id, true), { success: "Welcome back" })}
+                >
                   <Play aria-hidden /> Resume
                 </Button>
-                <Button variant="ghost" size="icon" className="-mr-2 text-muted-foreground" aria-label={`Delete ${habit.name}`} onClick={() => void remove(habit)}>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="-mr-2 text-muted-foreground"
+                  aria-label={`Delete ${habit.name}`}
+                  onClick={() => void remove(habit)}
+                >
                   <Trash2 className="size-4.5" aria-hidden />
                 </Button>
               </li>
@@ -164,7 +206,11 @@ export function HabitWeek({ habits, week, today }: { habits: Habit[]; week: IsoD
         </Card>
       ) : null}
 
-      <Sheet open={form.open} onOpenChange={(open) => setForm((current) => ({ ...current, open }))} title={form.habit ? "Edit habit" : "A new habit"}>
+      <Sheet
+        open={form.open}
+        onOpenChange={(open) => setForm((current) => ({ ...current, open }))}
+        title={form.habit ? "Edit habit" : "A new habit"}
+      >
         <HabitForm
           key={form.habit?.id ?? "new"}
           habit={form.habit}

@@ -1,7 +1,20 @@
 "use client";
 
 import { useOptimistic, useState } from "react";
-import { BookPlus, Check, ChevronLeft, CopyPlus, Heart, MoreHorizontal, Pencil, Plus, Replace, Search, Trash2, WandSparkles } from "lucide-react";
+import {
+  BookPlus,
+  Check,
+  ChevronLeft,
+  CopyPlus,
+  Heart,
+  MoreHorizontal,
+  Pencil,
+  Plus,
+  Replace,
+  Search,
+  Trash2,
+  WandSparkles,
+} from "lucide-react";
 import { MealArt } from "@/components/illustrations/meal-art";
 import { FoodPicker } from "@/components/nutrition/food-picker";
 import { MacroLine } from "@/components/nutrition/macro-fields";
@@ -11,10 +24,25 @@ import { useConfirm } from "@/components/ui/confirm";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/components/ui/menu";
 import { Sheet } from "@/components/ui/sheet";
 import { useAction } from "@/hooks/use-action";
-import { copyMealWeek, deletePlannedMeal, fillMealWeek, logPlannedMeal, savePlannedMeal, setMealFavourite } from "@/lib/actions/nutrition";
+import {
+  copyMealWeek,
+  deletePlannedMeal,
+  fillMealWeek,
+  logPlannedMeal,
+  savePlannedMeal,
+  setMealFavourite,
+} from "@/lib/actions/nutrition";
 import type { Food, PlannedMeal } from "@/lib/data/nutrition";
 import { addDays, formatDate, type IsoDate } from "@/lib/dates";
-import { MEAL_LABELS, MEAL_SLOTS, formatRinggit, grabFoodSearchUrl, sumMacros, summariseBudget, type MealSlot } from "@/lib/nutrition";
+import {
+  MEAL_LABELS,
+  MEAL_SLOTS,
+  formatRinggit,
+  grabFoodSearchUrl,
+  sumMacros,
+  summariseBudget,
+  type MealSlot,
+} from "@/lib/nutrition";
 import { cn, plural, wholeNumber } from "@/lib/utils";
 import { BudgetCard, BudgetNote } from "./budget-card";
 import { MealForm } from "./meal-form";
@@ -79,15 +107,25 @@ export function MealPlanner({
           note: "",
           saved_food_id: food.id,
         }),
-      { success: replace ? "Swapped" : `Planned for ${formatDate(day, "weekday")}`, onSuccess: () => setOpen(false) },
+      {
+        success: replace ? "Swapped" : `Planned for ${formatDate(day, "weekday")}`,
+        onSuccess: () => setOpen(false),
+      },
     );
 
   const title =
-    panel.mode === "edit" ? "Edit meal" : panel.replace ? `Instead of ${panel.replace.name}` : `Plan ${MEAL_LABELS[panel.slot].toLowerCase()}`;
+    panel.mode === "edit"
+      ? "Edit meal"
+      : panel.replace
+        ? `Instead of ${panel.replace.name}`
+        : `Plan ${MEAL_LABELS[panel.slot].toLowerCase()}`;
 
   return (
     <>
-      <ol className="mb-4 grid grid-cols-7 gap-1 rounded-2xl border border-border/70 bg-card p-1.5 shadow-card" aria-label="Days of the week">
+      <ol
+        className="mb-4 grid grid-cols-7 gap-1 rounded-2xl border border-border/70 bg-card p-1.5 shadow-card"
+        aria-label="Days of the week"
+      >
         {budget.days.map(({ date, spent, over }) => {
           const selected = date === day;
           return (
@@ -107,11 +145,26 @@ export function MealPlanner({
                 <span className={cn("text-xs", !selected && "text-muted-foreground")} aria-hidden>
                   {formatDate(date, "weekdayShort").slice(0, 2)}
                 </span>
-                <span className={cn("numeral text-2xl leading-tight", date === today && !selected && "text-rose-ink")} aria-hidden>
+                <span
+                  className={cn(
+                    "numeral text-2xl leading-tight",
+                    date === today && !selected && "text-rose-ink",
+                  )}
+                  aria-hidden
+                >
                   {formatDate(date, "dayNumber")}
                 </span>
                 <span
-                  className={cn("mt-1 size-1.5 rounded-full", over > 0 ? "bg-peach-deep" : spent > 0 ? (selected ? "bg-primary-foreground/80" : "bg-rose") : "bg-transparent")}
+                  className={cn(
+                    "mt-1 size-1.5 rounded-full",
+                    over > 0
+                      ? "bg-peach-deep"
+                      : spent > 0
+                        ? selected
+                          ? "bg-primary-foreground/80"
+                          : "bg-rose"
+                        : "bg-transparent",
+                  )}
                   aria-hidden
                 />
               </button>
@@ -126,17 +179,24 @@ export function MealPlanner({
             <div>
               <h2 className="text-[1.75rem] leading-tight">{formatDate(day, "full")}</h2>
               <p className="text-[0.8125rem] text-muted-foreground">
-                {dayMeals.length > 0 ? <MacroLine {...dayMacros} /> : "A free day. Plan it or play it by ear."}
+                {dayMeals.length > 0 ? (
+                  <MacroLine {...dayMacros} />
+                ) : (
+                  "A free day. Plan it or play it by ear."
+                )}
               </p>
             </div>
             <p className="shrink-0 text-right">
-              <span className="numeral block text-2xl leading-tight">{formatRinggit(dayBudget?.spent ?? 0)}</span>
+              <span className="numeral block text-2xl leading-tight">
+                {formatRinggit(dayBudget?.spent ?? 0)}
+              </span>
               <span className="text-xs text-muted-foreground">of {formatRinggit(limits.daily)}</span>
             </p>
           </div>
           {dayBudget && dayBudget.over > 0 ? (
             <BudgetNote>
-              {formatRinggit(dayBudget.over)} over your daily budget. Lovely now and then, or swap one meal to balance it.
+              {formatRinggit(dayBudget.over)} over your daily budget. Lovely now and then, or swap one meal to
+              balance it.
             </BudgetNote>
           ) : null}
 
@@ -147,7 +207,12 @@ export function MealPlanner({
                 <div className="mb-1.5 flex items-center justify-between px-1">
                   <h3 className="font-sans text-sm font-semibold text-rose-ink">{MEAL_LABELS[slot]}</h3>
                   {inSlot.length > 0 ? (
-                    <Button variant="ghost" size="icon-sm" aria-label={`Add another ${MEAL_LABELS[slot].toLowerCase()}`} onClick={() => show({ mode: "pick", slot, replace: null })}>
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      aria-label={`Add another ${MEAL_LABELS[slot].toLowerCase()}`}
+                      onClick={() => show({ mode: "pick", slot, replace: null })}
+                    >
                       <Plus aria-hidden />
                     </Button>
                   ) : null}
@@ -186,7 +251,12 @@ export function MealPlanner({
         </div>
       </div>
 
-      <Sheet open={open} onOpenChange={setOpen} title={title} description={panel.mode === "pick" ? formatDate(day, "full") : undefined}>
+      <Sheet
+        open={open}
+        onOpenChange={setOpen}
+        title={title}
+        description={panel.mode === "pick" ? formatDate(day, "full") : undefined}
+      >
         {panel.mode === "pick" ? (
           <div className={cn(pending && "pointer-events-none opacity-60")}>
             <FoodPicker
@@ -200,7 +270,12 @@ export function MealPlanner({
         ) : (
           <>
             {panel.mode === "write" ? (
-              <Button variant="ghost" size="sm" className="-ml-3 mb-3" onClick={() => setPanel({ mode: "pick", slot: panel.slot, replace: panel.replace })}>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="-ml-3 mb-3"
+                onClick={() => setPanel({ mode: "pick", slot: panel.slot, replace: panel.replace })}
+              >
                 <ChevronLeft aria-hidden /> Back to the list
               </Button>
             ) : null}
@@ -258,11 +333,23 @@ function MealCard({
   return (
     <Card className="p-3 sm:p-3">
       <div className="flex gap-4">
-        <MealArt imageKey={meal.image_key} className="size-26 rounded-xl sm:size-28" sizes="112px" eager={eager} />
+        <MealArt
+          imageKey={meal.image_key}
+          className="size-26 rounded-xl sm:size-28"
+          sizes="112px"
+          eager={eager}
+        />
         <div className="min-w-0 flex-1 py-0.5">
           <div className="flex items-start justify-between gap-1">
             <p className="min-w-0 leading-snug font-semibold">{meal.name}</p>
-            <Button variant="ghost" size="icon" className="-mt-2 -mr-1.5" aria-pressed={meal.is_favourite} aria-label={`Favourite ${meal.name}`} onClick={onFavourite}>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="-mt-2 -mr-1.5"
+              aria-pressed={meal.is_favourite}
+              aria-label={`Favourite ${meal.name}`}
+              onClick={onFavourite}
+            >
               <Heart className={cn("size-5 text-rose", meal.is_favourite && "fill-rose")} aria-hidden />
             </Button>
           </div>
@@ -273,7 +360,9 @@ function MealCard({
             {meal.is_approximate ? "About " : ""}
             <MacroLine {...meal} />
           </p>
-          {meal.note ? <p className="mt-1 text-[0.8125rem] text-muted-foreground italic">{meal.note}</p> : null}
+          {meal.note ? (
+            <p className="mt-1 text-[0.8125rem] text-muted-foreground italic">{meal.note}</p>
+          ) : null}
         </div>
       </div>
       <div className="mt-3 flex gap-2">
@@ -287,7 +376,11 @@ function MealCard({
             size="sm"
             className="h-10 flex-1"
             pending={pending}
-            onClick={() => run(() => logPlannedMeal(meal.id, logDate), { success: logDate === today ? "Added to today's diary" : "Added to your diary" })}
+            onClick={() =>
+              run(() => logPlannedMeal(meal.id, logDate), {
+                success: logDate === today ? "Added to today's diary" : "Added to your diary",
+              })
+            }
           >
             <BookPlus aria-hidden /> Add to diary
           </Button>
@@ -321,7 +414,17 @@ function MealCard({
 }
 
 /** The whole week on one small card, like a page in a planner. */
-function WeekGlance({ dates, meals, day, onSelect }: { dates: IsoDate[]; meals: PlannedMeal[]; day: IsoDate; onSelect: (date: IsoDate) => void }) {
+function WeekGlance({
+  dates,
+  meals,
+  day,
+  onSelect,
+}: {
+  dates: IsoDate[];
+  meals: PlannedMeal[];
+  day: IsoDate;
+  onSelect: (date: IsoDate) => void;
+}) {
   return (
     <Card>
       <h2 className="mb-2 text-[1.45rem] leading-tight">The week at a glance</h2>
@@ -342,9 +445,16 @@ function WeekGlance({ dates, meals, day, onSelect }: { dates: IsoDate[]; meals: 
                 <span className="w-9 text-[0.8125rem] font-semibold">{formatDate(date, "weekdayShort")}</span>
                 <span className="flex min-w-0 flex-1 -space-x-2">
                   {planned.slice(0, 5).map((meal) => (
-                    <MealArt key={meal.id} imageKey={meal.image_key} className="size-10 rounded-full ring-2 ring-card" sizes="40px" />
+                    <MealArt
+                      key={meal.id}
+                      imageKey={meal.image_key}
+                      className="size-10 rounded-full ring-2 ring-card"
+                      sizes="40px"
+                    />
                   ))}
-                  {planned.length === 0 ? <span className="pl-2 text-[0.8125rem] text-muted-foreground">Free</span> : null}
+                  {planned.length === 0 ? (
+                    <span className="pl-2 text-[0.8125rem] text-muted-foreground">Free</span>
+                  ) : null}
                 </span>
                 <span className="text-right text-xs text-muted-foreground tabular-nums">
                   {planned.length > 0 ? `${wholeNumber(sumMacros(planned).calories)} kcal` : ""}
@@ -366,7 +476,11 @@ function WeekTools({ dates }: { dates: IsoDate[] }) {
       <Button
         variant="lavender"
         pending={pending}
-        onClick={() => run(() => fillMealWeek(dates[0]), { success: (count) => added(count, "Every place is already filled") })}
+        onClick={() =>
+          run(() => fillMealWeek(dates[0]), {
+            success: (count) => added(count, "Every place is already filled"),
+          })
+        }
       >
         <WandSparkles aria-hidden /> Fill the empty places
       </Button>
@@ -374,7 +488,9 @@ function WeekTools({ dates }: { dates: IsoDate[] }) {
         variant="ghost"
         disabled={pending}
         onClick={() =>
-          run(() => copyMealWeek(addDays(dates[0], -7), dates[0]), { success: (count) => added(count, "Nothing new to copy from last week") })
+          run(() => copyMealWeek(addDays(dates[0], -7), dates[0]), {
+            success: (count) => added(count, "Nothing new to copy from last week"),
+          })
         }
       >
         <CopyPlus aria-hidden /> Copy last week

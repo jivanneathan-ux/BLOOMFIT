@@ -38,7 +38,8 @@ export function SessionScreen({
   const celebrate = useCelebrate();
   const [finished, setFinished] = useState<FinishedWorkout | null>(null);
 
-  if (session.status === "completed") return <SessionReview session={session} finished={finished} name={name} />;
+  if (session.status === "completed")
+    return <SessionReview session={session} finished={finished} name={name} />;
   // The clock and the sets kept on this phone only exist in the browser.
   if (!mounted || finished) return <SessionSkeleton />;
   return (

@@ -37,7 +37,10 @@ async function Profile() {
     { label: "Height", value: profile.height_cm === null ? null : `${compactNumber(profile.height_cm)} cm` },
     { label: "Work", value: profile.workplace },
     { label: "Gym", value: profile.gym },
-    { label: "Training", value: `Up to ${plural(profile.training_days_target, "day")} a week, less when you're tired` },
+    {
+      label: "Training",
+      value: `Up to ${plural(profile.training_days_target, "day")} a week, less when you're tired`,
+    },
     { label: "Your days", value: profile.lifestyle_note },
   ].filter((fact) => fact.value);
 
@@ -88,11 +91,24 @@ async function Profile() {
         <Card className="p-2 sm:p-2">
           <ul>
             {[
-              { href: "/garden", label: "Your garden", note: "This month's flower and your badges", icon: Flower2 },
-              { href: "/settings", label: "Settings", note: "Reminders, budgets, night mode and privacy", icon: Settings },
+              {
+                href: "/garden",
+                label: "Your garden",
+                note: "This month's flower and your badges",
+                icon: Flower2,
+              },
+              {
+                href: "/settings",
+                label: "Settings",
+                note: "Reminders, budgets, night mode and privacy",
+                icon: Settings,
+              },
             ].map(({ href, label, note, icon: Icon }) => (
               <li key={href}>
-                <Link href={href} className="flex items-center gap-4 rounded-2xl p-3 outline-none hover:bg-muted focus-visible:ring-4 focus-visible:ring-ring/35">
+                <Link
+                  href={href}
+                  className="flex items-center gap-4 rounded-2xl p-3 outline-none hover:bg-muted focus-visible:ring-4 focus-visible:ring-ring/35"
+                >
                   <span className="grid size-11 shrink-0 place-items-center rounded-full bg-blush text-rose-ink">
                     <Icon className="size-5" strokeWidth={1.8} aria-hidden />
                   </span>

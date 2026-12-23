@@ -37,7 +37,10 @@ export function readSession(id: string): Stored | null {
     if (!stored || !Array.isArray(stored.drafts)) return null;
     if (!stored.drafts.every((sets) => Array.isArray(sets) && sets.every(isDraft))) return null;
     const rest = stored.rest;
-    return { drafts: stored.drafts, rest: rest && typeof rest.endsAt === "number" && rest.endsAt > Date.now() ? rest : null };
+    return {
+      drafts: stored.drafts,
+      rest: rest && typeof rest.endsAt === "number" && rest.endsAt > Date.now() ? rest : null,
+    };
   } catch {
     return null;
   }

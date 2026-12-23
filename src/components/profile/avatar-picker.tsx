@@ -33,10 +33,15 @@ export function AvatarPicker({ name, url }: { name: string; url: string | null }
   const openPicker = () => input.current?.click();
   const badge = (
     <span className="absolute -right-1 -bottom-1 grid size-9 place-items-center rounded-full bg-primary text-primary-foreground ring-3 ring-background">
-      {busy ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Camera className="size-4" aria-hidden />}
+      {busy ? (
+        <Loader2 className="size-4 animate-spin" aria-hidden />
+      ) : (
+        <Camera className="size-4" aria-hidden />
+      )}
     </span>
   );
-  const trigger = "relative inline-block rounded-full outline-none focus-visible:ring-4 focus-visible:ring-ring/35";
+  const trigger =
+    "relative inline-block rounded-full outline-none focus-visible:ring-4 focus-visible:ring-ring/35";
 
   return (
     <>
@@ -68,7 +73,13 @@ export function AvatarPicker({ name, url }: { name: string; url: string | null }
           </MenuContent>
         </Menu>
       ) : (
-        <Button variant="ghost" className={`${trigger} h-auto p-0 hover:bg-transparent`} disabled={busy} aria-label="Add your photo" onClick={openPicker}>
+        <Button
+          variant="ghost"
+          className={`${trigger} h-auto p-0 hover:bg-transparent`}
+          disabled={busy}
+          aria-label="Add your photo"
+          onClick={openPicker}
+        >
           <Avatar name={name} url={null} className="size-28 text-5xl" />
           {badge}
         </Button>

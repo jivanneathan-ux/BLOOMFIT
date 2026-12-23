@@ -16,7 +16,10 @@ import { databaseFailure, done, failure, finishAction, invalid, refreshApp, succ
 
 /* ---- Diary -------------------------------------------------------------- */
 
-export async function addDiaryEntry(input: DiaryEntryInput, options: { saveFood?: boolean } = {}): Promise<ActionResult> {
+export async function addDiaryEntry(
+  input: DiaryEntryInput,
+  options: { saveFood?: boolean } = {},
+): Promise<ActionResult> {
   const viewer = await requirePrimary();
   const parsed = diaryEntrySchema.safeParse(input);
   if (!parsed.success) return invalid(parsed.error);
@@ -67,7 +70,11 @@ export async function updateDiaryEntry(id: string, input: DiaryEntryInput): Prom
 export async function deleteDiaryEntry(id: string): Promise<ActionResult> {
   const viewer = await requirePrimary();
   if (!uuid.safeParse(id).success) return failure("Please refresh and try again.");
-  const { error } = await viewer.supabase.from("food_entries").delete().eq("id", id).eq("user_id", viewer.userId);
+  const { error } = await viewer.supabase
+    .from("food_entries")
+    .delete()
+    .eq("id", id)
+    .eq("user_id", viewer.userId);
   if (error) return databaseFailure(error, "delete diary entry");
   refreshApp();
   return done();
@@ -94,7 +101,11 @@ export async function saveFood(id: string | null, input: FoodInput): Promise<Act
 export async function deleteFood(id: string): Promise<ActionResult> {
   const viewer = await requirePrimary();
   if (!uuid.safeParse(id).success) return failure("Please refresh and try again.");
-  const { error } = await viewer.supabase.from("saved_foods").delete().eq("id", id).eq("user_id", viewer.userId);
+  const { error } = await viewer.supabase
+    .from("saved_foods")
+    .delete()
+    .eq("id", id)
+    .eq("user_id", viewer.userId);
   if (error) return databaseFailure(error, "delete food");
   refreshApp();
   return done();
@@ -140,7 +151,12 @@ export async function savePlannedMeal(id: string | null, input: PlannedMealInput
   const row = { ...parsed.data, image_key, is_favourite };
   if (id !== null) {
     if (!uuid.safeParse(id).success) return failure("Please refresh and try again.");
-    const before = await viewer.supabase.from("meal_plans").select("name").eq("id", id).eq("user_id", viewer.userId).maybeSingle();
+    const before = await viewer.supabase
+      .from("meal_plans")
+      .select("name")
+      .eq("id", id)
+      .eq("user_id", viewer.userId)
+      .maybeSingle();
     if (before.error) return databaseFailure(before.error, "find planned meal");
     if (before.data && before.data.name !== row.name) {
       // What she already ate stays in the diary, but the new meal is not eaten yet.
@@ -166,7 +182,11 @@ export async function savePlannedMeal(id: string | null, input: PlannedMealInput
 export async function deletePlannedMeal(id: string): Promise<ActionResult> {
   const viewer = await requirePrimary();
   if (!uuid.safeParse(id).success) return failure("Please refresh and try again.");
-  const { error } = await viewer.supabase.from("meal_plans").delete().eq("id", id).eq("user_id", viewer.userId);
+  const { error } = await viewer.supabase
+    .from("meal_plans")
+    .delete()
+    .eq("id", id)
+    .eq("user_id", viewer.userId);
   if (error) return databaseFailure(error, "delete planned meal");
   refreshApp();
   return done();
@@ -236,7 +256,9 @@ export async function fillMealWeek(date: string): Promise<ActionResult<number>> 
   const viewer = await requirePrimary();
   const day = isoDate.safeParse(date);
   if (!day.success) return failure("Please choose a valid week.");
-  const { data, error } = await viewer.supabase.rpc("fill_meal_week", { p_week_start: startOfWeek(day.data) });
+  const { data, error } = await viewer.supabase.rpc("fill_meal_week", {
+    p_week_start: startOfWeek(day.data),
+  });
   if (error) return databaseFailure(error, "fill meal week");
   refreshApp();
   return success(data ?? 0);

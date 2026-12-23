@@ -1,7 +1,17 @@
 "use client";
 
 import { useId } from "react";
-import { Area, CartesianGrid, ComposedChart, Line, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import {
+  Area,
+  CartesianGrid,
+  ComposedChart,
+  Line,
+  ReferenceLine,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 import { formatDate, type IsoDate } from "@/lib/dates";
 import { cn, compactNumber } from "@/lib/utils";
 
@@ -19,7 +29,17 @@ interface Row extends TrendPoint {
 const toTime = (date: IsoDate) => Date.parse(`${date}T00:00:00Z`);
 const toDate = (time: number) => new Date(time).toISOString().slice(0, 10);
 
-function ChartTooltip({ active, payload, unit, label }: { active?: boolean; payload?: readonly { payload?: unknown }[]; unit: string; label: string }) {
+function ChartTooltip({
+  active,
+  payload,
+  unit,
+  label,
+}: {
+  active?: boolean;
+  payload?: readonly { payload?: unknown }[];
+  unit: string;
+  label: string;
+}) {
   const row = payload?.[0]?.payload as Row | undefined;
   if (!active || !row) return null;
   return (
@@ -61,7 +81,10 @@ export function TrendChart({
   const low = Math.min(...values);
   const high = Math.max(...values);
   const margin = Math.max((high - low) * 0.25, high * 0.01, 0.5);
-  const domain: [number, number] = [Math.max(0, Math.floor((low - margin) * 2) / 2), Math.ceil((high + margin) * 2) / 2];
+  const domain: [number, number] = [
+    Math.max(0, Math.floor((low - margin) * 2) / 2),
+    Math.ceil((high + margin) * 2) / 2,
+  ];
   // The goal only appears once it is close enough not to squash everything else.
   const showGoal = typeof goal === "number" && goal >= domain[0] && goal <= domain[1];
   const single = data.length === 1;
@@ -73,7 +96,11 @@ export function TrendChart({
       aria-label={`${label} chart, from ${compactNumber(points[0]?.value ?? 0)} ${unit} to ${compactNumber(points.at(-1)?.value ?? 0)} ${unit} over ${points.length} entries`}
     >
       <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 320, height: 224 }}>
-        <ComposedChart data={data} margin={{ top: 10, right: 10, bottom: 0, left: -14 }} accessibilityLayer={false}>
+        <ComposedChart
+          data={data}
+          margin={{ top: 10, right: 10, bottom: 0, left: -14 }}
+          accessibilityLayer={false}
+        >
           <defs>
             <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
               <stop offset="0" stopColor={color} stopOpacity={0.32} />
@@ -102,13 +129,21 @@ export function TrendChart({
             tickCount={4}
             width={50}
           />
-          <Tooltip content={<ChartTooltip unit={unit} label={label} />} cursor={{ stroke: "var(--ring)", strokeDasharray: "3 4" }} />
+          <Tooltip
+            content={<ChartTooltip unit={unit} label={label} />}
+            cursor={{ stroke: "var(--ring)", strokeDasharray: "3 4" }}
+          />
           {showGoal ? (
             <ReferenceLine
               y={goal}
               stroke="var(--lavender-deep)"
               strokeDasharray="4 5"
-              label={{ value: "One day", position: "insideTopLeft", fill: "var(--lavender-ink)", fontSize: 11 }}
+              label={{
+                value: "One day",
+                position: "insideTopLeft",
+                fill: "var(--lavender-ink)",
+                fontSize: 11,
+              }}
             />
           ) : null}
           <Area

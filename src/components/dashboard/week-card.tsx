@@ -19,12 +19,26 @@ export function Stat({ value, unit, label }: { value: string; unit?: string; lab
   );
 }
 
-export function WeekCard({ days, stats, today, className }: { days: DaySummary[]; stats: PeriodStats; today: IsoDate; className?: string }) {
+export function WeekCard({
+  days,
+  stats,
+  today,
+  className,
+}: {
+  days: DaySummary[];
+  stats: PeriodStats;
+  today: IsoDate;
+  className?: string;
+}) {
   return (
     <Card className={cn("bg-linear-to-br from-peach to-card", className)}>
       <CardHeader
         title="Your week"
-        description={stats.workouts > 0 ? `${plural(stats.workouts, "workout")} so far. Lovely.` : "A fresh page. No rush."}
+        description={
+          stats.workouts > 0
+            ? `${plural(stats.workouts, "workout")} so far. Lovely.`
+            : "A fresh page. No rush."
+        }
         action={
           <Button asChild variant="ghost" size="icon" aria-label="Weekly summary">
             <Link href="/progress/reports">
@@ -36,8 +50,16 @@ export function WeekCard({ days, stats, today, className }: { days: DaySummary[]
       <ol className="mb-5 grid grid-cols-7 text-center">
         {days.map((day) => (
           <li key={day.day} className="grid justify-items-center gap-1">
-            <HabitFlower done={day.workouts_completed > 0} className={cn("size-8", day.day > today && "opacity-45")} />
-            <span className={cn("text-xs", day.day === today ? "font-bold text-foreground" : "text-muted-foreground")}>
+            <HabitFlower
+              done={day.workouts_completed > 0}
+              className={cn("size-8", day.day > today && "opacity-45")}
+            />
+            <span
+              className={cn(
+                "text-xs",
+                day.day === today ? "font-bold text-foreground" : "text-muted-foreground",
+              )}
+            >
               {formatDate(day.day, "weekdayShort").slice(0, 2)}
             </span>
             <span className="sr-only">{day.workouts_completed > 0 ? "Workout done" : "No workout"}</span>
@@ -47,8 +69,16 @@ export function WeekCard({ days, stats, today, className }: { days: DaySummary[]
       <dl className="grid grid-cols-2 gap-x-4 gap-y-3">
         <Stat label="Workouts" value={String(stats.workouts)} unit="this week" />
         <Stat label="Habits" value={`${stats.habitPercent}%`} unit="completed" />
-        <Stat label="Average calories" value={stats.daysLogged ? wholeNumber(stats.averageCalories) : "–"} unit="kcal" />
-        <Stat label="Average protein" value={stats.daysLogged ? wholeNumber(stats.averageProtein) : "–"} unit="g" />
+        <Stat
+          label="Average calories"
+          value={stats.daysLogged ? wholeNumber(stats.averageCalories) : "–"}
+          unit="kcal"
+        />
+        <Stat
+          label="Average protein"
+          value={stats.daysLogged ? wholeNumber(stats.averageProtein) : "–"}
+          unit="g"
+        />
       </dl>
     </Card>
   );

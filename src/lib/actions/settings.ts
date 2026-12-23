@@ -36,7 +36,10 @@ export async function saveDisplayName(name: string): Promise<ActionResult> {
   const viewer = await requireViewer();
   const parsed = requiredText(60, "What should we call you?").safeParse(name);
   if (!parsed.success) return invalid(parsed.error);
-  const { error } = await viewer.supabase.from("profiles").update({ display_name: parsed.data }).eq("id", viewer.userId);
+  const { error } = await viewer.supabase
+    .from("profiles")
+    .update({ display_name: parsed.data })
+    .eq("id", viewer.userId);
   if (error) return databaseFailure(error, "save name");
   refreshApp();
   return done();
@@ -66,7 +69,10 @@ export async function saveTheme(theme: string): Promise<ActionResult> {
   const viewer = await requireViewer();
   const parsed = themeSchema.safeParse(theme);
   if (!parsed.success) return failure("Please choose a theme.");
-  const { error } = await viewer.supabase.from("profiles").update({ theme: parsed.data }).eq("id", viewer.userId);
+  const { error } = await viewer.supabase
+    .from("profiles")
+    .update({ theme: parsed.data })
+    .eq("id", viewer.userId);
   if (error) return databaseFailure(error, "save theme");
   refreshApp();
   return done();
@@ -138,11 +144,14 @@ export async function saveReminder(input: ReminderInput): Promise<ActionResult> 
   if (!parsed.success) return invalid(parsed.error);
   const { kind, is_enabled } = parsed.data;
   const times = [...new Set(parsed.data.times)].sort();
-  if (is_enabled && kind !== "new_note" && times.length === 0) return failure("Choose at least one time first.");
-  const { error } = await viewer.supabase.from("notification_preferences").upsert(
-    { user_id: viewer.userId, kind, is_enabled, times, days: [...new Set(parsed.data.days)].sort() },
-    { onConflict: "user_id,kind" },
-  );
+  if (is_enabled && kind !== "new_note" && times.length === 0)
+    return failure("Choose at least one time first.");
+  const { error } = await viewer.supabase
+    .from("notification_preferences")
+    .upsert(
+      { user_id: viewer.userId, kind, is_enabled, times, days: [...new Set(parsed.data.days)].sort() },
+      { onConflict: "user_id,kind" },
+    );
   if (error) return databaseFailure(error, "save reminder");
   refreshApp();
   return done();
@@ -179,12 +188,22 @@ export async function forgetDevice(endpoint: string): Promise<ActionResult> {
 export async function sendTestNotification(): Promise<ActionResult> {
   const viewer = await requirePrimary();
   if (!isPushConfigured()) return failure("Notifications aren't set up on the server yet.");
-  const { data, error } = await viewer.supabase.from("push_subscriptions").select("endpoint, p256dh, auth_key").eq("user_id", viewer.userId);
+  const { data, error } = await viewer.supabase
+    .from("push_subscriptions")
+    .select("endpoint, p256dh, auth_key")
+    .eq("user_id", viewer.userId);
   if (error) return databaseFailure(error, "find devices");
   if (data.length === 0) return failure("Please allow notifications on this phone first.");
-  const message = { title: "Hello, beautiful 🌷", body: "Your reminders will look like this.", url: "/settings", tag: "test" };
+  const message = {
+    title: "Hello, beautiful 🌷",
+    body: "Your reminders will look like this.",
+    url: "/settings",
+    tag: "test",
+  };
   const { sent } = await sendPush(data.map((target) => ({ target, message })));
-  return sent > 0 ? done() : failure("The notification didn't go through. Try switching notifications off and on again.");
+  return sent > 0
+    ? done()
+    : failure("The notification didn't go through. Try switching notifications off and on again.");
 }
 
 /* ---- Account ------------------------------------------------------------ */

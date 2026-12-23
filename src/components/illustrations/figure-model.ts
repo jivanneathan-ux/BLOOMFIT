@@ -36,7 +36,15 @@ export interface FrontPose {
 
 export type Pose = SidePose | FrontPose;
 
-export const SIZE = { torso: 38, neck: 17, upperArm: 21, forearm: 21, thigh: 32, shin: 31, foot: 10 } as const;
+export const SIZE = {
+  torso: 38,
+  neck: 17,
+  upperArm: 21,
+  forearm: 21,
+  thigh: 32,
+  shin: 31,
+  foot: 10,
+} as const;
 
 const rad = (degrees: number) => (degrees * Math.PI) / 180;
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -74,13 +82,20 @@ export function solveLimb(root: Vec, limb: Limb, upper: number, lower: number): 
   const direction = Math.atan2(dy, dx);
   const cosine = (upper ** 2 + distance ** 2 - lower ** 2) / (2 * upper * distance);
   const offset = Math.acos(Math.min(1, Math.max(-1, cosine))) * limb.bend;
-  const mid: Vec = [snap(root[0] + Math.cos(direction + offset) * upper), snap(root[1] + Math.sin(direction + offset) * upper)];
-  const end: Vec = [snap(root[0] + Math.cos(direction) * distance), snap(root[1] + Math.sin(direction) * distance)];
+  const mid: Vec = [
+    snap(root[0] + Math.cos(direction + offset) * upper),
+    snap(root[1] + Math.sin(direction + offset) * upper),
+  ];
+  const end: Vec = [
+    snap(root[0] + Math.cos(direction) * distance),
+    snap(root[1] + Math.sin(direction) * distance),
+  ];
   return { mid, end };
 }
 
 function mixLimb(a: Limb, b: Limb, t: number): Limb {
-  if (a.type === "reach" && b.type === "reach") return { type: "reach", to: mixVec(a.to, b.to, t), bend: a.bend };
+  if (a.type === "reach" && b.type === "reach")
+    return { type: "reach", to: mixVec(a.to, b.to, t), bend: a.bend };
   if (a.type === "angles" && b.type === "angles")
     return { type: "angles", upper: mix(a.upper, b.upper, t), lower: mix(a.lower, b.lower, t) };
   if (a.type === "points" && b.type === "points")

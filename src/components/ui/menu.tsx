@@ -7,7 +7,11 @@ import { cn } from "@/lib/utils";
 export const Menu = DropdownMenu.Root;
 export const MenuTrigger = DropdownMenu.Trigger;
 
-export function MenuContent({ className, sideOffset = 6, ...props }: React.ComponentProps<typeof DropdownMenu.Content>) {
+export function MenuContent({
+  className,
+  sideOffset = 6,
+  ...props
+}: React.ComponentProps<typeof DropdownMenu.Content>) {
   return (
     <DropdownMenu.Portal>
       <DropdownMenu.Content

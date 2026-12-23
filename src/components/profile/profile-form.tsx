@@ -34,7 +34,8 @@ export function ProfileForm({ initial }: { initial: ProfileValues }) {
   const { run, pending } = useAction();
   const text = (key: TextKey) => ({
     value: values[key],
-    onChange: (event: { target: { value: string } }) => setValues((current) => ({ ...current, [key]: event.target.value })),
+    onChange: (event: { target: { value: string } }) =>
+      setValues((current) => ({ ...current, [key]: event.target.value })),
   });
 
   return (
@@ -75,7 +76,11 @@ export function ProfileForm({ initial }: { initial: ProfileValues }) {
             <Input {...text("gym")} maxLength={160} />
           </Field>
           <Field label="Your days" optional error={errors.lifestyle_note}>
-            <Textarea {...text("lifestyle_note")} maxLength={300} placeholder="Mostly sitting, a walk at lunch" />
+            <Textarea
+              {...text("lifestyle_note")}
+              maxLength={300}
+              placeholder="Mostly sitting, a walk at lunch"
+            />
           </Field>
         </div>
       </Card>
@@ -94,16 +99,22 @@ export function ProfileForm({ initial }: { initial: ProfileValues }) {
               <Input {...text("goal_weight_kg")} inputMode="decimal" />
             </Field>
           </div>
-          <p className="-mt-2 text-[0.8125rem] text-muted-foreground">A longer-term direction, not a deadline. Leave it empty if you&apos;d rather not have a number.</p>
+          <p className="-mt-2 text-[0.8125rem] text-muted-foreground">
+            A longer-term direction, not a deadline. Leave it empty if you&apos;d rather not have a number.
+          </p>
           <div className="grid gap-2">
             <p className="text-[0.8125rem] font-semibold">Training days in a week</p>
             <Segmented
               label="Training days in a week"
               value={String(values.training_days_target)}
-              onChange={(value) => setValues((current) => ({ ...current, training_days_target: Number(value) }))}
+              onChange={(value) =>
+                setValues((current) => ({ ...current, training_days_target: Number(value) }))
+              }
               options={["1", "2", "3", "4", "5", "6"].map((value) => ({ value, label: value }))}
             />
-            <p className="text-[0.8125rem] text-muted-foreground">Rest is part of the plan. Fewer days in a tired week is a good choice.</p>
+            <p className="text-[0.8125rem] text-muted-foreground">
+              Rest is part of the plan. Fewer days in a tired week is a good choice.
+            </p>
           </div>
         </div>
       </Card>
@@ -118,16 +129,37 @@ export function ProfileForm({ initial }: { initial: ProfileValues }) {
                 value={entry.text}
                 maxLength={160}
                 aria-invalid={errors[`objectives.${index}`] ? true : undefined}
-                onChange={(event) => setObjectives((current) => current.map((item) => (item.id === entry.id ? { ...item, text: event.target.value } : item)))}
+                onChange={(event) =>
+                  setObjectives((current) =>
+                    current.map((item) =>
+                      item.id === entry.id ? { ...item, text: event.target.value } : item,
+                    ),
+                  )
+                }
               />
-              <Button variant="ghost" size="icon" aria-label={`Remove objective ${index + 1}`} onClick={() => setObjectives((current) => current.filter((item) => item.id !== entry.id))}>
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label={`Remove objective ${index + 1}`}
+                onClick={() => setObjectives((current) => current.filter((item) => item.id !== entry.id))}
+              >
                 <X className="size-4.5" aria-hidden />
               </Button>
             </li>
           ))}
         </ul>
         {objectives.length < 12 ? (
-          <Button variant="soft" size="sm" className="mt-3" onClick={() => setObjectives((current) => [...current, { id: Math.max(-1, ...current.map((item) => item.id)) + 1, text: "" }])}>
+          <Button
+            variant="soft"
+            size="sm"
+            className="mt-3"
+            onClick={() =>
+              setObjectives((current) => [
+                ...current,
+                { id: Math.max(-1, ...current.map((item) => item.id)) + 1, text: "" },
+              ])
+            }
+          >
             <Plus aria-hidden /> Add one
           </Button>
         ) : null}

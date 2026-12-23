@@ -39,14 +39,25 @@ export function MacroFields({
       </div>
       {estimate !== null ? (
         <p className="mt-2 text-[0.8125rem] text-muted-foreground">
-          These macros add up to about {wholeNumber(estimate)} kcal. Labels can differ, so keep whichever you trust.
+          These macros add up to about {wholeNumber(estimate)} kcal. Labels can differ, so keep whichever you
+          trust.
         </p>
       ) : null}
     </div>
   );
 }
 
-export const MacroLine = ({ calories, protein_g, carbs_g, fat_g }: { calories: number; protein_g: number; carbs_g: number; fat_g: number }) => (
+export const MacroLine = ({
+  calories,
+  protein_g,
+  carbs_g,
+  fat_g,
+}: {
+  calories: number;
+  protein_g: number;
+  carbs_g: number;
+  fat_g: number;
+}) => (
   <span className="tabular-nums">
     {wholeNumber(calories)} kcal, P {wholeNumber(protein_g)}, C {wholeNumber(carbs_g)}, F {wholeNumber(fat_g)}
   </span>

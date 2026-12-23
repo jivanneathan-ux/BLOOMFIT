@@ -6,7 +6,10 @@ import type { Growth, GrowthStage } from "@/lib/rewards";
 import type { Tables } from "@/lib/supabase/database.types";
 import { rows } from "./query";
 
-export type EarnedBadge = Pick<Tables<"achievements">, "id" | "badge_key" | "period" | "period_start" | "earned_at">;
+export type EarnedBadge = Pick<
+  Tables<"achievements">,
+  "id" | "badge_key" | "period" | "period_start" | "earned_at"
+>;
 
 /** Mirrors private.stage_starts_at() in the database. */
 const STAGE_STARTS: Record<GrowthStage, number> = { seed: 0, sprout: 15, plant: 90, bud: 210, bloom: 360 };

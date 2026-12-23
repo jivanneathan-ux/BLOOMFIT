@@ -42,7 +42,12 @@ export function WaterAmountSheet({
     <Sheet open={open} onOpenChange={onOpenChange} title="How much did you drink?">
       <div className="grid grid-cols-2 gap-2.5">
         {IDEAS.map(({ amount, label }) => (
-          <Button key={amount} variant="lavender" className="h-14 flex-col gap-0 rounded-xl leading-tight" onClick={() => submit(amount)}>
+          <Button
+            key={amount}
+            variant="lavender"
+            className="h-14 flex-col gap-0 rounded-xl leading-tight"
+            onClick={() => submit(amount)}
+          >
             <span>{amount} ml</span>
             <span className="text-xs font-normal">{label}</span>
           </Button>
@@ -57,7 +62,12 @@ export function WaterAmountSheet({
         }}
       >
         <Field label="Another amount" suffix="ml" error={error}>
-          <Input inputMode="numeric" value={value} onChange={(event) => setValue(event.target.value)} placeholder="400" />
+          <Input
+            inputMode="numeric"
+            value={value}
+            onChange={(event) => setValue(event.target.value)}
+            placeholder="400"
+          />
         </Field>
         <Button type="submit" size="lg">
           Add water

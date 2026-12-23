@@ -32,11 +32,16 @@ export const getViewer = cache(async (): Promise<Viewer | null> => {
   if ((await headers()).has(SESSION_UNKNOWN_HEADER)) throw new Error("Could not check the session in time");
   const supabase = await createClient();
   const { data, error: sessionError } = await supabase.auth.getClaims();
-  if (isAuthRetryableFetchError(sessionError)) throw new Error(`Could not check the session: ${sessionError.message}`);
+  if (isAuthRetryableFetchError(sessionError))
+    throw new Error(`Could not check the session: ${sessionError.message}`);
   const claims = data?.claims;
   if (!claims?.sub) return null;
 
-  const { data: profile, error } = await supabase.from("profiles").select("*").eq("id", claims.sub).maybeSingle();
+  const { data: profile, error } = await supabase
+    .from("profiles")
+    .select("*")
+    .eq("id", claims.sub)
+    .maybeSingle();
   if (error) throw new Error(`Could not load the profile: ${error.message}`);
   // A valid session without a profile means the account was deleted.
   if (!profile) redirect("/auth/signed-out");

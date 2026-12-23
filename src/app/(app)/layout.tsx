@@ -20,7 +20,10 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           </Suspense>
         }
       />
-      <main id="content" className="mx-auto w-full max-w-5xl min-w-0 overflow-x-clip px-4 pb-[calc(6.5rem+env(safe-area-inset-bottom))] sm:px-6 lg:px-10 lg:pb-16">
+      <main
+        id="content"
+        className="mx-auto w-full max-w-5xl min-w-0 overflow-x-clip px-4 pb-[calc(6.5rem+env(safe-area-inset-bottom))] sm:px-6 lg:px-10 lg:pb-16"
+      >
         {children}
       </main>
       <BottomNav />

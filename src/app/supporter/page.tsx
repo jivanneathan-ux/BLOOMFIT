@@ -25,7 +25,11 @@ export default function SupporterPage() {
 
 async function Supporter() {
   const viewer = await requireSupporter();
-  const [connection, notes, summary] = await Promise.all([getConnection(viewer), getSentNotes(viewer), getSharedSummary(viewer)]);
+  const [connection, notes, summary] = await Promise.all([
+    getConnection(viewer),
+    getSentNotes(viewer),
+    getSharedSummary(viewer),
+  ]);
   const { timezone, display_name } = viewer.profile;
   const partner = connection?.partner_name ?? null;
   return (
@@ -48,7 +52,10 @@ async function Supporter() {
           {summary ? <SharedCard summary={summary} /> : null}
           <SupporterSettings key={display_name} name={display_name} partner={partner} />
           <ThemeCard theme={themeSchema.catch("light").parse(viewer.profile.theme)} />
-          <AccountCard email={viewer.email} deletes="Your account and every note you sent are removed for good, from her letterbox too. This can't be undone." />
+          <AccountCard
+            email={viewer.email}
+            deletes="Your account and every note you sent are removed for good, from her letterbox too. This can't be undone."
+          />
         </div>
       </div>
     </>

@@ -15,7 +15,13 @@ import { ExerciseGuideText, type Guide } from "@/components/workouts/exercise-gu
 import { useAction } from "@/hooks/use-action";
 import { useCountdown, useNow } from "@/hooks/use-countdown";
 import { useWakeLock } from "@/hooks/use-wake-lock";
-import { deleteWorkout, finishWorkout, logSet, removeSet, type FinishedWorkout } from "@/lib/actions/workouts";
+import {
+  deleteWorkout,
+  finishWorkout,
+  logSet,
+  removeSet,
+  type FinishedWorkout,
+} from "@/lib/actions/workouts";
 import { buzz, chime, prepareChime } from "@/lib/chime";
 import type { LastTime, WorkoutSession } from "@/lib/data/workouts";
 import {
@@ -54,7 +60,9 @@ interface Hold {
 const clock = () => Date.now();
 
 const replaceSet = (drafts: SetDraft[][], position: number, index: number, values: Partial<SetDraft>) =>
-  drafts.map((sets, at) => (at === position ? sets.map((set, row) => (row === index ? { ...set, ...values } : set)) : sets));
+  drafts.map((sets, at) =>
+    at === position ? sets.map((set, row) => (row === index ? { ...set, ...values } : set)) : sets,
+  );
 
 export function Player({
   session,
@@ -74,7 +82,10 @@ export function Player({
   const discarding = useAction();
 
   const suggestions = useMemo(
-    () => exercises.map((exercise) => suggestProgression(exercise, last[exercise.key]?.sets ?? [], session.readiness)),
+    () =>
+      exercises.map((exercise) =>
+        suggestProgression(exercise, last[exercise.key]?.sets ?? [], session.readiness),
+      ),
     [exercises, last, session.readiness],
   );
   const [drafts, setDrafts] = useState<SetDraft[][]>(() => {
@@ -155,14 +166,18 @@ export function Player({
     setOpen(position);
     window.setTimeout(() => {
       const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      document.getElementById(`exercise-${position}`)?.scrollIntoView({ block: "start", behavior: calm ? "auto" : "smooth" });
+      document
+        .getElementById(`exercise-${position}`)
+        ?.scrollIntoView({ block: "start", behavior: calm ? "auto" : "smooth" });
     }, 420);
   };
 
   const complete = (position: number, index: number, values: Partial<SetDraft> = {}) => {
     const exercise = exercises[position];
     const set: SetDraft = { ...drafts[position][index], ...values, done: true, saved: false };
-    const next = replaceSet(drafts, position, index, set).map((sets, at) => (at === position ? carryWeight(sets, index) : sets));
+    const next = replaceSet(drafts, position, index, set).map((sets, at) =>
+      at === position ? carryWeight(sets, index) : sets,
+    );
     setDrafts(next);
     setProblem(null);
     setHold(null);
@@ -182,7 +197,9 @@ export function Player({
         seconds: exercise.rest_seconds,
         position,
         index,
-        next: finished ? `Next: ${exercises[target].name}` : `Then set ${following} of ${next[target].length}`,
+        next: finished
+          ? `Next: ${exercises[target].name}`
+          : `Then set ${following} of ${next[target].length}`,
       });
     } else setRest(null);
     if (finished) show(target);
@@ -244,7 +261,12 @@ export function Player({
     }
     setProblem(null);
     setRest(null);
-    setHold({ position, index, startedAt: clock(), steps: holdSteps(exercises[position], Math.round(typed(drafts[position][index].seconds))) });
+    setHold({
+      position,
+      index,
+      startedAt: clock(),
+      steps: holdSteps(exercises[position], Math.round(typed(drafts[position][index].seconds))),
+    });
   };
   /** Keeps the time she really did, so stopping early is still worth something. */
   const stopHold = () => {
@@ -252,7 +274,8 @@ export function Player({
     const passed = (clock() - hold.startedAt) / 1000 - (hold.steps[0].work ? 0 : hold.steps[0].seconds);
     const work = hold.steps.find((step) => step.work)?.seconds ?? 0;
     const seconds = Math.floor(Math.min(passed, work));
-    if (seconds >= 5) setDrafts((current) => replaceSet(current, hold.position, hold.index, { seconds: String(seconds) }));
+    if (seconds >= 5)
+      setDrafts((current) => replaceSet(current, hold.position, hold.index, { seconds: String(seconds) }));
     setHold(null);
   };
 
@@ -310,7 +333,8 @@ export function Player({
           <div className="min-w-0 flex-1">
             <h1 className="truncate text-[1.45rem] leading-tight">{session.title}</h1>
             <p className="text-[0.8125rem] text-muted-foreground tabular-nums">
-              {elapsed < 36000 ? <span role="timer">{formatClock(elapsed)}</span> : "Still open"}, {counts.done} of {counts.total} sets
+              {elapsed < 36000 ? <span role="timer">{formatClock(elapsed)}</span> : "Still open"},{" "}
+              {counts.done} of {counts.total} sets
             </p>
           </div>
           <Menu>
@@ -326,7 +350,8 @@ export function Player({
                   setSound(!sound);
                 }}
               >
-                {sound ? <BellOff aria-hidden /> : <BellRing aria-hidden />} {sound ? "Turn chime off" : "Turn chime on"}
+                {sound ? <BellOff aria-hidden /> : <BellRing aria-hidden />}{" "}
+                {sound ? "Turn chime off" : "Turn chime on"}
               </MenuItem>
               <MenuItem danger onSelect={() => void discard()}>
                 <Trash2 aria-hidden /> Discard workout
@@ -338,7 +363,10 @@ export function Player({
       </header>
 
       {noSignal && counts.unsaved > 0 ? (
-        <p role="status" className="mt-2 flex items-center gap-2.5 rounded-xl bg-peach px-4 py-2.5 text-[0.8125rem] font-medium text-peach-ink">
+        <p
+          role="status"
+          className="mt-2 flex items-center gap-2.5 rounded-xl bg-peach px-4 py-2.5 text-[0.8125rem] font-medium text-peach-ink"
+        >
           <CloudOff className="size-4 shrink-0" aria-hidden />
           {plural(counts.unsaved, "set")} safe on this phone, waiting for signal
         </p>
@@ -372,15 +400,24 @@ export function Player({
                 }),
               )
             }
-            onRemoveSet={() => setDrafts((current) => current.map((sets, at) => (at === position ? sets.slice(0, -1) : sets)))}
+            onRemoveSet={() =>
+              setDrafts((current) => current.map((sets, at) => (at === position ? sets.slice(0, -1) : sets)))
+            }
           />
         ))}
       </div>
 
-      <Button variant={allDone ? "primary" : "outline"} size="lg" className="mt-5 w-full" onClick={() => setFinishOpen(true)}>
+      <Button
+        variant={allDone ? "primary" : "outline"}
+        size="lg"
+        className="mt-5 w-full"
+        onClick={() => setFinishOpen(true)}
+      >
         Finish workout
       </Button>
-      <p className="mt-3 text-center text-[0.8125rem] text-muted-foreground">Stop whenever it feels right. Every set you ticked is kept.</p>
+      <p className="mt-3 text-center text-[0.8125rem] text-muted-foreground">
+        Stop whenever it feels right. Every set you ticked is kept.
+      </p>
 
       <AnimatePresence>
         {bar ? (
@@ -409,7 +446,9 @@ export function Player({
                   reserve={resting?.rir ?? null}
                   onReserve={(rir) => {
                     const set = drafts[rest.position][rest.index];
-                    setDrafts((current) => replaceSet(current, rest.position, rest.index, { rir, saved: false }));
+                    setDrafts((current) =>
+                      replaceSet(current, rest.position, rest.index, { rir, saved: false }),
+                    );
                     void save(rest.position, rest.index, { ...set, rir });
                   }}
                   onMore={() => setRest({ ...rest, endsAt: rest.endsAt + 15000, seconds: rest.seconds + 15 })}
@@ -427,8 +466,14 @@ export function Player({
       </AnimatePresence>
       {bar ? <div className="h-36" aria-hidden /> : null}
 
-      <Sheet open={guide.open} onOpenChange={(next) => setGuide({ ...guide, open: next })} title={exercises[guide.position].name}>
-        <ExerciseGuideText guide={guides[exercises[guide.position].key] ?? { steps: [], cue: null, easier: null }} />
+      <Sheet
+        open={guide.open}
+        onOpenChange={(next) => setGuide({ ...guide, open: next })}
+        title={exercises[guide.position].name}
+      >
+        <ExerciseGuideText
+          guide={guides[exercises[guide.position].key] ?? { steps: [], cue: null, easier: null }}
+        />
       </Sheet>
       <FinishSheet
         open={finishOpen}

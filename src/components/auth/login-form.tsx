@@ -26,7 +26,10 @@ export function LoginForm() {
         <PasswordField
           error={fields.password}
           aside={
-            <Link href="/forgot-password" className="-my-2 py-2 text-[0.8125rem] font-semibold text-rose-ink underline-offset-4 hover:underline">
+            <Link
+              href="/forgot-password"
+              className="-my-2 py-2 text-[0.8125rem] font-semibold text-rose-ink underline-offset-4 hover:underline"
+            >
               Forgot it?
             </Link>
           }

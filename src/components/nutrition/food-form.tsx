@@ -13,7 +13,15 @@ import { MEAL_LABELS, MEAL_SLOTS, type MealSlot } from "@/lib/nutrition";
 import { EMPTY_DRAFT, draftFrom, submitted } from "./food-draft";
 import { MacroFields } from "./macro-fields";
 
-export function FoodForm({ food, name = "", onDone }: { food: Food | null; name?: string; onDone: () => void }) {
+export function FoodForm({
+  food,
+  name = "",
+  onDone,
+}: {
+  food: Food | null;
+  name?: string;
+  onDone: () => void;
+}) {
   const [draft, setDraft] = useState(() => (food ? draftFrom(food) : { ...EMPTY_DRAFT, name }));
   const [category, setCategory] = useState(food?.category ?? "Meal");
   const [slot, setSlot] = useState<MealSlot | "">(food?.meal_type ?? "");
@@ -53,11 +61,21 @@ export function FoodForm({ food, name = "", onDone }: { food: Food | null; name?
       }}
     >
       <Field label="Name" error={errors.name}>
-        <Input value={draft.name} maxLength={120} placeholder="Chicken rice" onChange={(event) => change({ name: event.target.value })} />
+        <Input
+          value={draft.name}
+          maxLength={120}
+          placeholder="Chicken rice"
+          onChange={(event) => change({ name: event.target.value })}
+        />
       </Field>
       <div className="grid grid-cols-2 gap-3">
         <Field label="Category" error={errors.category}>
-          <Input value={category} maxLength={40} placeholder="Rice bowl" onChange={(event) => setCategory(event.target.value)} />
+          <Input
+            value={category}
+            maxLength={40}
+            placeholder="Rice bowl"
+            onChange={(event) => setCategory(event.target.value)}
+          />
         </Field>
         <Field label="Usually for">
           <Select value={slot} onChange={(event) => setSlot(event.target.value as MealSlot | "")}>
@@ -70,10 +88,18 @@ export function FoodForm({ food, name = "", onDone }: { food: Food | null; name?
           </Select>
         </Field>
         <Field label="One serving is" error={errors.serving_label}>
-          <Input value={draft.serving_label} maxLength={60} onChange={(event) => change({ serving_label: event.target.value })} />
+          <Input
+            value={draft.serving_label}
+            maxLength={60}
+            onChange={(event) => change({ serving_label: event.target.value })}
+          />
         </Field>
         <Field label="Price" suffix="RM" optional error={errors.price_rm}>
-          <Input inputMode="decimal" value={draft.price_rm} onChange={(event) => change({ price_rm: event.target.value })} />
+          <Input
+            inputMode="decimal"
+            value={draft.price_rm}
+            onChange={(event) => change({ price_rm: event.target.value })}
+          />
         </Field>
       </div>
       <MacroFields draft={draft} onChange={change} errors={errors} />
@@ -86,7 +112,14 @@ export function FoodForm({ food, name = "", onDone }: { food: Food | null; name?
       />
       <div className="flex gap-2">
         {food ? (
-          <Button variant="outline" size="icon" className="size-13" aria-label="Delete food" onClick={remove} disabled={pending}>
+          <Button
+            variant="outline"
+            size="icon"
+            className="size-13"
+            aria-label="Delete food"
+            onClick={remove}
+            disabled={pending}
+          >
             <Trash2 className="text-destructive" aria-hidden />
           </Button>
         ) : null}

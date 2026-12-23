@@ -10,7 +10,10 @@ export const cleanText = (value: string) =>
     .trim();
 
 export const requiredText = (max: number, message = "Please fill this in") =>
-  z.string().transform(cleanText).pipe(z.string().min(1, message).max(max, `Please keep this under ${max} characters`));
+  z
+    .string()
+    .transform(cleanText)
+    .pipe(z.string().min(1, message).max(max, `Please keep this under ${max} characters`));
 
 /** Empty text becomes null, so "nothing written" is stored in one way only. */
 export const optionalText = (max: number) =>
@@ -34,7 +37,8 @@ const range = (min: number, max: number, message?: string) =>
     .min(min, message ?? `This should be between ${min} and ${max}`)
     .max(max, message ?? `This should be between ${min} and ${max}`);
 
-export const number = (min: number, max: number, message?: string) => z.preprocess(toNumber, range(min, max, message));
+export const number = (min: number, max: number, message?: string) =>
+  z.preprocess(toNumber, range(min, max, message));
 
 export const integer = (min: number, max: number, message?: string) =>
   z.preprocess(toNumber, range(min, max, message).int("Please use a whole number"));
@@ -43,7 +47,10 @@ export const optionalNumber = (min: number, max: number, message?: string) =>
   z.preprocess((value) => toNumber(value ?? null), range(min, max, message).nullable());
 
 export const optionalInteger = (min: number, max: number, message?: string) =>
-  z.preprocess((value) => toNumber(value ?? null), range(min, max, message).int("Please use a whole number").nullable());
+  z.preprocess(
+    (value) => toNumber(value ?? null),
+    range(min, max, message).int("Please use a whole number").nullable(),
+  );
 
 export const isoDate = z.string().refine(isIsoDate, "Please choose a valid date");
 export const uuid = z.uuid("Something about that item looks wrong. Please refresh and try again.");

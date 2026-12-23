@@ -12,7 +12,15 @@ const SIZE = 64;
 const RADIUS = 28;
 const LENGTH = 2 * Math.PI * RADIUS;
 
-function Ring({ share, children, color = "var(--rose)" }: { share: number; children: React.ReactNode; color?: string }) {
+function Ring({
+  share,
+  children,
+  color = "var(--rose)",
+}: {
+  share: number;
+  children: React.ReactNode;
+  color?: string;
+}) {
   return (
     <div className="relative grid size-16 shrink-0 place-items-center">
       <svg viewBox={`0 0 ${SIZE} ${SIZE}`} className="absolute inset-0 -rotate-90" aria-hidden>
@@ -130,7 +138,11 @@ export function HoldBar({
   sound: boolean;
   onStop: () => void;
 }) {
-  const current = holdAt(steps, elapsed) ?? { index: steps.length - 1, step: steps[steps.length - 1], remaining: 0 };
+  const current = holdAt(steps, elapsed) ?? {
+    index: steps.length - 1,
+    step: steps[steps.length - 1],
+    remaining: 0,
+  };
   const { index, step, remaining } = current;
 
   useEffect(() => {

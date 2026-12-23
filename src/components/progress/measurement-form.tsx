@@ -7,12 +7,30 @@ import { Field, Input, Textarea } from "@/components/ui/field";
 import { useAction } from "@/hooks/use-action";
 import { saveMeasurement } from "@/lib/actions/progress";
 import type { IsoDate } from "@/lib/dates";
-import { CONTEXT_OPTIONS, METRICS, METRIC_INFO, type Measurement, type MeasurementContext, type Metric } from "@/lib/progress";
+import {
+  CONTEXT_OPTIONS,
+  METRICS,
+  METRIC_INFO,
+  type Measurement,
+  type MeasurementContext,
+  type Metric,
+} from "@/lib/progress";
 
-const text = (value: number | null | undefined) => (value === null || value === undefined ? "" : String(value));
+const text = (value: number | null | undefined) =>
+  value === null || value === undefined ? "" : String(value);
 
 /** Every number is optional, so a check-in can be as small as she likes. */
-export function MeasurementForm({ entry, today, latest, onDone }: { entry: Measurement | null; today: IsoDate; latest: Measurement | null; onDone: () => void }) {
+export function MeasurementForm({
+  entry,
+  today,
+  latest,
+  onDone,
+}: {
+  entry: Measurement | null;
+  today: IsoDate;
+  latest: Measurement | null;
+  onDone: () => void;
+}) {
   const [date, setDate] = useState(entry?.measured_on ?? today);
   const [values, setValues] = useState<Record<Metric, string>>(() => ({
     weight_kg: text(entry?.weight_kg),
@@ -20,7 +38,9 @@ export function MeasurementForm({ entry, today, latest, onDone }: { entry: Measu
     hips_cm: text(entry?.hips_cm),
     thigh_cm: text(entry?.thigh_cm),
   }));
-  const [context, setContext] = useState<MeasurementContext[]>((entry?.context as MeasurementContext[] | undefined) ?? []);
+  const [context, setContext] = useState<MeasurementContext[]>(
+    (entry?.context as MeasurementContext[] | undefined) ?? [],
+  );
   const [note, setNote] = useState(entry?.note ?? "");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const { run, pending } = useAction();
@@ -46,7 +66,12 @@ export function MeasurementForm({ entry, today, latest, onDone }: { entry: Measu
       </Field>
       <div className="grid grid-cols-2 gap-3">
         {METRICS.map((metric) => (
-          <Field key={metric} label={METRIC_INFO[metric].label} suffix={METRIC_INFO[metric].unit} error={errors[metric]}>
+          <Field
+            key={metric}
+            label={METRIC_INFO[metric].label}
+            suffix={METRIC_INFO[metric].unit}
+            error={errors[metric]}
+          >
             <Input
               inputMode="decimal"
               value={values[metric]}
@@ -56,10 +81,13 @@ export function MeasurementForm({ entry, today, latest, onDone }: { entry: Measu
           </Field>
         ))}
       </div>
-      <p className="-mt-2 text-[0.8125rem] text-muted-foreground">Fill in only what you like. Measuring at the same time of day keeps it comparable.</p>
+      <p className="-mt-2 text-[0.8125rem] text-muted-foreground">
+        Fill in only what you like. Measuring at the same time of day keeps it comparable.
+      </p>
       <div className="grid gap-2">
         <p id="context-label" className="text-sm font-semibold">
-          Anything going on? <span className="font-normal text-muted-foreground">It helps explain small changes.</span>
+          Anything going on?{" "}
+          <span className="font-normal text-muted-foreground">It helps explain small changes.</span>
         </p>
         <ToggleGroup.Root
           type="multiple"
@@ -80,7 +108,12 @@ export function MeasurementForm({ entry, today, latest, onDone }: { entry: Measu
         </ToggleGroup.Root>
       </div>
       <Field label="Note" optional error={errors.note}>
-        <Textarea value={note} maxLength={500} placeholder="My jeans feel looser" onChange={(event) => setNote(event.target.value)} />
+        <Textarea
+          value={note}
+          maxLength={500}
+          placeholder="My jeans feel looser"
+          onChange={(event) => setNote(event.target.value)}
+        />
       </Field>
       {errors.form ? (
         <p role="alert" className="text-sm font-medium text-destructive">

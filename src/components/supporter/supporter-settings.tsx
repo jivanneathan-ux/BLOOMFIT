@@ -42,14 +42,24 @@ export function SupporterSettings({ name: saved, partner }: { name: string; part
         }}
       >
         <Field label="Name" error={error} className="flex-1">
-          <Input value={name} maxLength={60} autoComplete="given-name" onChange={(event) => setName(event.target.value)} />
+          <Input
+            value={name}
+            maxLength={60}
+            autoComplete="given-name"
+            onChange={(event) => setName(event.target.value)}
+          />
         </Field>
         <Button type="submit" className="h-12" pending={pending} disabled={name.trim() === saved}>
           Save
         </Button>
       </form>
       {partner ? (
-        <Button variant="ghost" size="sm" className="mt-4 -ml-3 h-auto min-h-10 max-w-full py-1.5 text-left whitespace-normal text-destructive" onClick={() => void disconnect()}>
+        <Button
+          variant="ghost"
+          size="sm"
+          className="mt-4 -ml-3 h-auto min-h-10 max-w-full py-1.5 text-left whitespace-normal text-destructive"
+          onClick={() => void disconnect()}
+        >
           Disconnect from {partner}
         </Button>
       ) : null}

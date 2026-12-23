@@ -15,11 +15,7 @@ import {
 /* ---- Account ------------------------------------------------------------ */
 
 export const PASSWORD_MIN = 8;
-const email = z
-  .string()
-  .trim()
-  .toLowerCase()
-  .pipe(z.email("Please enter a valid email address").max(254));
+const email = z.string().trim().toLowerCase().pipe(z.email("Please enter a valid email address").max(254));
 const newPassword = z
   .string()
   .min(PASSWORD_MIN, `Please use at least ${PASSWORD_MIN} characters`)
@@ -33,7 +29,10 @@ export const inviteCode = z
   .min(6, "Please enter your invitation code")
   .max(64, "That code looks too long");
 
-export const loginSchema = z.object({ email, password: z.string().min(1, "Please enter your password").max(200) });
+export const loginSchema = z.object({
+  email,
+  password: z.string().min(1, "Please enter your password").max(200),
+});
 export const registerSchema = z.object({
   invite_code: inviteCode,
   display_name: optionalText(60),
@@ -43,10 +42,20 @@ export const registerSchema = z.object({
 export const forgotSchema = z.object({ email });
 export const resetSchema = z
   .object({ password: newPassword, confirm: z.string() })
-  .refine((value) => value.password === value.confirm, { path: ["confirm"], message: "The two passwords don't match yet" });
+  .refine((value) => value.password === value.confirm, {
+    path: ["confirm"],
+    message: "The two passwords don't match yet",
+  });
 export const changePasswordSchema = z
-  .object({ current: z.string().min(1, "Please enter your current password"), password: newPassword, confirm: z.string() })
-  .refine((value) => value.password === value.confirm, { path: ["confirm"], message: "The two passwords don't match yet" });
+  .object({
+    current: z.string().min(1, "Please enter your current password"),
+    password: newPassword,
+    confirm: z.string(),
+  })
+  .refine((value) => value.password === value.confirm, {
+    path: ["confirm"],
+    message: "The two passwords don't match yet",
+  });
 
 /* ---- Profile ------------------------------------------------------------ */
 
@@ -191,10 +200,14 @@ export const measurementSchema = z
     context: z.array(z.enum(["cycle", "salty_meal", "poor_sleep", "travel", "stress", "sore"])).max(6),
     note: optionalText(500),
   })
-  .refine((value) => [value.weight_kg, value.waist_cm, value.hips_cm, value.thigh_cm].some((entry) => entry !== null), {
-    path: ["form"],
-    message: "Add at least one number. The rest can stay empty.",
-  });
+  .refine(
+    (value) =>
+      [value.weight_kg, value.waist_cm, value.hips_cm, value.thigh_cm].some((entry) => entry !== null),
+    {
+      path: ["form"],
+      message: "Add at least one number. The rest can stay empty.",
+    },
+  );
 export type MeasurementInput = z.input<typeof measurementSchema>;
 
 export const photoSchema = z.object({
@@ -236,7 +249,9 @@ export const reminderSchema = z.object({
     "new_note",
   ]),
   is_enabled: z.boolean(),
-  times: z.array(z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Please choose a time")).max(8, "Eight times at most"),
+  times: z
+    .array(z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Please choose a time"))
+    .max(8, "Eight times at most"),
   days: z.array(integer(1, 7)).min(1, "Choose at least one day").max(7),
 });
 export type ReminderInput = z.input<typeof reminderSchema>;

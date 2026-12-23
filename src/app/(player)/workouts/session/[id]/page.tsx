@@ -28,8 +28,22 @@ async function Session({ params }: { params: PageProps<"/workouts/session/[id]">
 
   const keys = session.exercises.map((exercise) => exercise.key);
   const [last, programme] =
-    session.status === "in_progress" ? await Promise.all([getLastPerformance(viewer, keys), getProgramme(viewer)]) : [{}, []];
-  const written = new Map(programme.flatMap((day) => day.exercises).map((exercise) => [exercise.key, exercise.instructions]));
-  const guides: Record<string, Guide> = Object.fromEntries(keys.map((key) => [key, guideFor(key, written.get(key))]));
-  return <SessionScreen key={session.id} session={session} last={last} guides={guides} name={plainName(viewer.profile.display_name)} />;
+    session.status === "in_progress"
+      ? await Promise.all([getLastPerformance(viewer, keys), getProgramme(viewer)])
+      : [{}, []];
+  const written = new Map(
+    programme.flatMap((day) => day.exercises).map((exercise) => [exercise.key, exercise.instructions]),
+  );
+  const guides: Record<string, Guide> = Object.fromEntries(
+    keys.map((key) => [key, guideFor(key, written.get(key))]),
+  );
+  return (
+    <SessionScreen
+      key={session.id}
+      session={session}
+      last={last}
+      guides={guides}
+      name={plainName(viewer.profile.display_name)}
+    />
+  );
 }

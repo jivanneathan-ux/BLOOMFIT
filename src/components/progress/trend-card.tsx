@@ -7,7 +7,16 @@ import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Segmented } from "@/components/ui/segmented";
 import { addDays, type IsoDate } from "@/lib/dates";
-import { METRICS, METRIC_INFO, seriesFor, signed, smoothTrend, trendChange, type Measurement, type Metric } from "@/lib/progress";
+import {
+  METRICS,
+  METRIC_INFO,
+  seriesFor,
+  signed,
+  smoothTrend,
+  trendChange,
+  type Measurement,
+  type Metric,
+} from "@/lib/progress";
 import { compactNumber, round } from "@/lib/utils";
 
 const RANGES = [
@@ -25,7 +34,17 @@ const COLORS: Record<Metric, string> = {
   thigh_cm: "var(--sage)",
 };
 
-export function TrendCard({ measurements, goalWeight, note, today }: { measurements: Measurement[]; goalWeight: number | null; note: string; today: IsoDate }) {
+export function TrendCard({
+  measurements,
+  goalWeight,
+  note,
+  today,
+}: {
+  measurements: Measurement[];
+  goalWeight: number | null;
+  note: string;
+  today: IsoDate;
+}) {
   const [metric, setMetric] = useState<Metric>("weight_kg");
   const [range, setRange] = useState<Range>("90");
   const { label, unit } = METRIC_INFO[metric];
@@ -39,14 +58,21 @@ export function TrendCard({ measurements, goalWeight, note, today }: { measureme
 
   return (
     <Card>
-      <Segmented label="What to show" value={metric} onChange={setMetric} options={METRICS.map((value) => ({ value, label: METRIC_INFO[value].label }))} />
+      <Segmented
+        label="What to show"
+        value={metric}
+        onChange={setMetric}
+        options={METRICS.map((value) => ({ value, label: METRIC_INFO[value].label }))}
+      />
       <div className="mt-5 flex items-end justify-between gap-3">
         <div>
           <h2 className="font-sans text-[0.8125rem] font-normal tracking-normal text-muted-foreground">
             {metric === "weight_kg" ? "Your trend" : label}
           </h2>
           <p>
-            <span className="numeral text-[2.8rem] leading-none">{latest ? compactNumber(metric === "weight_kg" ? round(latest.trend, 1) : latest.value) : "–"}</span>
+            <span className="numeral text-[2.8rem] leading-none">
+              {latest ? compactNumber(metric === "weight_kg" ? round(latest.trend, 1) : latest.value) : "–"}
+            </span>
             <span className="text-muted-foreground"> {unit}</span>
           </p>
         </div>
@@ -59,15 +85,30 @@ export function TrendCard({ measurements, goalWeight, note, today }: { measureme
       </div>
       {shown.length > 0 ? (
         <>
-          <TrendChart points={shown} unit={unit} label={metric === "weight_kg" ? "Trend" : label} color={COLORS[metric]} goal={metric === "weight_kg" ? goalWeight : null} className="mt-3" />
+          <TrendChart
+            points={shown}
+            unit={unit}
+            label={metric === "weight_kg" ? "Trend" : label}
+            color={COLORS[metric]}
+            goal={metric === "weight_kg" ? goalWeight : null}
+            className="mt-3"
+          />
           <Segmented label="Period" value={range} onChange={setRange} options={RANGES} className="mt-3" />
         </>
       ) : (
-        <EmptyState art={<GrowthFlower stage="sprout" still className="h-28" />} title={latest ? "Nothing in this period" : "Your line starts here"} className="py-5">
-          {latest ? "Choose a longer period to see earlier check-ins." : `Add your ${label.toLowerCase()} in a check-in and it will appear here.`}
+        <EmptyState
+          art={<GrowthFlower stage="sprout" still className="h-28" />}
+          title={latest ? "Nothing in this period" : "Your line starts here"}
+          className="py-5"
+        >
+          {latest
+            ? "Choose a longer period to see earlier check-ins."
+            : `Add your ${label.toLowerCase()} in a check-in and it will appear here.`}
         </EmptyState>
       )}
-      {latest && shown.length === 0 ? <Segmented label="Period" value={range} onChange={setRange} options={RANGES} /> : null}
+      {latest && shown.length === 0 ? (
+        <Segmented label="Period" value={range} onChange={setRange} options={RANGES} />
+      ) : null}
       {metric === "weight_kg" ? <p className="mt-4 rounded-xl bg-blush px-4 py-3 text-sm">{note}</p> : null}
     </Card>
   );

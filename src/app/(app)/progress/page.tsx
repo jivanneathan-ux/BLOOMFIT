@@ -31,7 +31,12 @@ async function Measurements() {
   return (
     <div className="grid gap-4 lg:grid-cols-2 lg:items-start lg:gap-5">
       <div className="grid gap-4 lg:gap-5">
-        <TrendCard measurements={measurements} goalWeight={goal} note={weightNote(measurements, viewer.today)} today={viewer.today} />
+        <TrendCard
+          measurements={measurements}
+          goalWeight={goal}
+          note={weightNote(measurements, viewer.today)}
+          today={viewer.today}
+        />
         <DirectionCard start={start} goal={goal} measurements={measurements} />
       </div>
       <div className="grid gap-4 lg:gap-5">
