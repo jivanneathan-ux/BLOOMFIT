@@ -52,8 +52,8 @@ export function WaterCard({
             </Link>
           </h2>
           <p className="mt-1" aria-live="polite">
-            <span className="numeral text-[2.1rem] leading-none">{wholeNumber(shown)}</span>
-            <span className="text-sm text-muted-foreground"> of {wholeNumber(goal)} ml</span>
+            <span className="numeral text-[2.1rem] leading-none">{wholeNumber(shown)}</span>{" "}
+            <span className="text-sm whitespace-nowrap text-muted-foreground">of {wholeNumber(goal)} ml</span>
           </p>
           <p className="mt-1 text-[0.8125rem] text-muted-foreground">
             {share >= 100
@@ -67,10 +67,10 @@ export function WaterCard({
         </div>
       </div>
       <div className="mt-4 flex gap-2">
-        <Button variant="outline" className="flex-1" onClick={() => add(250)}>
+        <Button variant="outline" className="flex-1 max-[359px]:px-3" onClick={() => add(250)}>
           +250 ml<span className="sr-only"> of water</span>
         </Button>
-        <Button variant="outline" className="flex-1" onClick={() => add(500)}>
+        <Button variant="outline" className="flex-1 max-[359px]:px-3" onClick={() => add(500)}>
           +500 ml<span className="sr-only"> of water</span>
         </Button>
         <Button

@@ -202,10 +202,23 @@ test("the meal plan can be changed, stays in budget and reaches the diary", asyn
   await expect(breakfast.getByText("Birthday brunch")).toBeVisible();
   await expect(breakfast.getByText("In your diary")).toBeVisible();
 
-  await breakfast.getByRole("button", { name: "More for Birthday brunch" }).click();
+  // A meal she already ate stays in the diary when the plan changes. The new one is not eaten yet.
+  await breakfast.getByRole("button", { name: "Replace" }).click();
+  await sheet(page)
+    .getByRole("button", { name: /Greek yogurt and oats/ })
+    .click();
+  await toast(page, "Swapped");
+  await expect(breakfast.getByText("Greek yogurt and oats")).toBeVisible();
+  await expect(breakfast.getByText("In your diary")).toBeHidden();
+  await expect(breakfast.getByRole("button", { name: "Add to diary" })).toBeVisible();
+  await page.goto("/nutrition");
+  await expect(main(page).getByText("Birthday brunch")).toBeVisible();
+
+  await page.goto("/meals");
+  await breakfast.getByRole("button", { name: "More for Greek yogurt and oats" }).click();
   await page.getByRole("menuitem", { name: "Remove" }).click();
   await confirmWith(page, "Remove");
-  await expect(breakfast.getByText("Birthday brunch")).toBeHidden();
+  await expect(breakfast.getByText("Greek yogurt and oats")).toBeHidden();
   await plan.getByRole("button", { name: "Fill the empty places" }).click();
   await toast(page, /1 meal added/);
 });

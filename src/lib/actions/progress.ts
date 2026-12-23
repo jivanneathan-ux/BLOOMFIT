@@ -65,6 +65,9 @@ const dimension = (form: FormData, name: string) => {
   return Number.isInteger(value) && value > 0 && value <= 20000 ? value : null;
 };
 
+/** Seconds, as text. Signed links bring their own expiry, so nothing else needs to keep a photo. */
+const STORED_CACHE_SECONDS = "0";
+
 /** The first folder is her account id. Storage policies refuse anything else. */
 const newPath = (viewer: Viewer, extension: string) => `${viewer.userId}/${crypto.randomUUID()}.${extension}`;
 
@@ -84,7 +87,7 @@ export async function uploadProgressPhoto(form: FormData): Promise<ActionResult>
   const bucket = viewer.supabase.storage.from(PHOTO_BUCKET);
   const upload = await bucket.upload(path, image.bytes, {
     contentType: image.type.mime,
-    cacheControl: "private, max-age=600",
+    cacheControl: STORED_CACHE_SECONDS,
   });
   if (upload.error) {
     console.error("[bloomfit] upload photo", upload.error.message);
@@ -147,7 +150,7 @@ export async function uploadAvatar(form: FormData): Promise<ActionResult> {
   const path = newPath(viewer, image.type.extension);
   const upload = await bucket.upload(path, image.bytes, {
     contentType: image.type.mime,
-    cacheControl: "private, max-age=600",
+    cacheControl: STORED_CACHE_SECONDS,
   });
   if (upload.error) {
     console.error("[bloomfit] upload avatar", upload.error.message);

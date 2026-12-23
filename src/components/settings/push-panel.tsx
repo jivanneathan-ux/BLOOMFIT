@@ -76,8 +76,8 @@ export function PushPanel({
         icon={<BellOff className="size-5" aria-hidden />}
         title="Notifications are switched off for BLOOMFIT"
       >
-        You can allow them in your phone&apos;s settings, under Notifications. Until then, reminders show on
-        your home page.
+        You can allow them again in your phone or browser settings, under Notifications. Until then, reminders
+        show on your home page.
       </Panel>
     );
   }

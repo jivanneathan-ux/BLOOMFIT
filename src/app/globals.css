@@ -48,6 +48,7 @@
   --sage-ink: #4d6b4a;
 
   --track: rgb(118 83 101 / 0.1);
+  --thumb: #ffffff;
   --hero-from: #f8dde5;
   --hero-via: #fce8d9;
   --hero-to: #fff9f5;
@@ -93,6 +94,7 @@
   --sage-ink: #c2d8bd;
 
   --track: rgb(233 226 247 / 0.12);
+  --thumb: #56477a;
   --hero-from: #4a3150;
   --hero-via: #3b2f52;
   --hero-to: #211a2d;
@@ -135,6 +137,7 @@
   --color-sage-soft: var(--sage-soft);
   --color-sage-ink: var(--sage-ink);
   --color-track: var(--track);
+  --color-thumb: var(--thumb);
   --color-hero-from: var(--hero-from);
   --color-hero-via: var(--hero-via);
   --color-hero-to: var(--hero-to);

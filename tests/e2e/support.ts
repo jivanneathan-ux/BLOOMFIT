@@ -116,12 +116,23 @@ export const outsideTheScreen = (page: Page) =>
       }
       return false;
     };
+    // A button that does not fit its row pokes out of the card, still on the screen.
+    const leavesRow = (element: Element) => {
+      if (!element.matches("button, a, input, select, textarea")) return false;
+      const { position, marginLeft, marginRight } = getComputedStyle(element);
+      if (position === "absolute" || position === "fixed") return false;
+      if (parseFloat(marginLeft) < 0 || parseFloat(marginRight) < 0) return false;
+      if (element.closest(".overflow-x-auto")) return false;
+      const { left, right, width } = element.getBoundingClientRect();
+      const row = element.parentElement!.getBoundingClientRect();
+      return width > 2 && row.width > 2 && (left < row.left - 1 || right > row.right + 1);
+    };
     return [...document.body.querySelectorAll("*")]
       .filter(
         (element) =>
           !element.closest("svg, [aria-hidden=true], .sr-only") &&
           element.checkVisibility() &&
-          cutOff(element),
+          (cutOff(element) || leavesRow(element)),
       )
       .slice(0, 5)
       .map(

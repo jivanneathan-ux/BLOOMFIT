@@ -31,8 +31,8 @@ export function WaterGlass({ percent, className }: { percent: number; className?
           <path
             className="animate-[wave_5s_linear_infinite] motion-reduce:animate-none"
             d="M-160 6C-140 -2 -120 -2 -100 6S-60 14 -40 6S0 -2 20 6S60 14 80 6S120 -2 140 6S180 14 200 6V220H-160Z"
-            fill={`url(#${water})`}
-            opacity="0.55"
+            fill="var(--lavender-deep)"
+            opacity="0.45"
           />
           <path d="M0 6C22 0 44 0 80 6S138 12 160 6V220H0Z" fill={`url(#${water})`} />
         </g>

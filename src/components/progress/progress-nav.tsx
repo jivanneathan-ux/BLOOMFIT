@@ -24,7 +24,7 @@ export function ProgressNav() {
             aria-current={current ? "page" : undefined}
             className={cn(
               "flex h-10 flex-1 items-center justify-center rounded-full px-2 text-[0.8125rem] font-semibold transition-colors duration-200 outline-none focus-visible:ring-4 focus-visible:ring-ring/35",
-              current ? "bg-card text-foreground shadow-card" : "text-muted-foreground",
+              current ? "bg-thumb text-foreground shadow-card" : "text-muted-foreground",
             )}
           >
             {label}

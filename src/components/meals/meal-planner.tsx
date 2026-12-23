@@ -345,7 +345,7 @@ function MealCard({
             <Button
               variant="ghost"
               size="icon"
-              className="-mt-2 -mr-1.5"
+              className="relative -mt-2 -mr-1.5 -mb-4"
               aria-pressed={meal.is_favourite}
               aria-label={`Favourite ${meal.name}`}
               onClick={onFavourite}
@@ -374,7 +374,7 @@ function MealCard({
           <Button
             variant="soft"
             size="sm"
-            className="h-10 flex-1"
+            className="h-10 flex-1 max-[359px]:px-2"
             pending={pending}
             onClick={() =>
               run(() => logPlannedMeal(meal.id, logDate), {
@@ -385,7 +385,7 @@ function MealCard({
             <BookPlus aria-hidden /> Add to diary
           </Button>
         )}
-        <Button variant="outline" size="sm" className="h-10 flex-1" onClick={onReplace}>
+        <Button variant="outline" size="sm" className="h-10 flex-1 max-[359px]:px-2" onClick={onReplace}>
           <Replace aria-hidden /> Replace
         </Button>
         <Menu>

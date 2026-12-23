@@ -40,7 +40,7 @@ function Segmented<T extends string>({
           className={cn(
             "flex h-10 min-w-0 flex-1 items-center justify-center gap-1.5 truncate rounded-full px-3 text-[0.8125rem] font-semibold text-muted-foreground",
             "transition-colors duration-200 outline-none focus-visible:ring-4 focus-visible:ring-ring/35",
-            "data-[state=checked]:bg-card data-[state=checked]:text-foreground data-[state=checked]:shadow-card",
+            "data-[state=checked]:bg-thumb data-[state=checked]:text-foreground data-[state=checked]:shadow-card",
           )}
         >
           {option.label}
