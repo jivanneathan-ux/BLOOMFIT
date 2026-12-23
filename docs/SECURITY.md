@@ -13,7 +13,7 @@ The rules live in the database. If the app had a bug, the database would still r
   used or expired, so calling the API directly does not help. Codes are stored as hashes.
 - Two invitations made together connect the two accounts automatically.
 - Personal details waiting in an invitation move into her profile when she signs up, and are then erased from
-  the invitation.
+  the invitation. The code and the name typed at sign-up are not kept in the sign-in records either.
 - Sessions are kept in HttpOnly cookies. Scripts in the page cannot read them, and the browser never talks to
   Supabase directly.
 - Every page and every action checks the session again on the server. `src/proxy.ts` only sends people to the
@@ -58,7 +58,8 @@ All switches start off. Disconnecting turns them off, and reconnecting starts wi
 - The server checks the size and the first bytes of the file. A renamed file is refused.
 - Pictures are shown through signed links that stop working after ten minutes. They skip the image optimiser,
   which would keep a copy.
-- Deleting a photo deletes the file itself. Deleting an account removes every photo first.
+- Deleting a photo deletes the file itself. Deleting an account removes every photo first. Supabase's network
+  keeps a copy for a link that is in use, and drops it within a minute after the photo is deleted.
 
 ## In the browser
 

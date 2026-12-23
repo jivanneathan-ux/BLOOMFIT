@@ -50,8 +50,17 @@ describe("signing up", () => {
     });
     const [invite] = await db.admin("select starter from private.invites where claimed_by = $1", [id]);
     expect(invite.starter).toEqual({});
-    const [user] = await db.admin("select raw_user_meta_data as meta from auth.users where id = $1", [id]);
-    expect(user.meta).toEqual({});
+  });
+
+  it("keeps neither the code nor the typed name in the sign-in records", async () => {
+    const id = await db.signUp(await db.invite("supporter"), "Sam");
+    expect(await db.as(id, "select display_name from profiles")).toEqual([{ display_name: "Sam" }]);
+    const [records] = await db.admin(
+      "select u.raw_user_meta_data as account, i.identity_data as identity from auth.users u join auth.identities i on i.user_id = u.id where u.id = $1",
+      [id],
+    );
+    const kept = { sub: id, email: `${id}@example.com` };
+    expect(records).toEqual({ account: kept, identity: kept });
   });
 
   it("accepts each code once, and never after it expires", async () => {

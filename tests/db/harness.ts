@@ -60,14 +60,22 @@ export async function createTestDb(): Promise<TestDb> {
         ...(code ? { invite_code: code } : {}),
         ...(displayName ? { display_name: displayName } : {}),
       };
-      // The auth server inserts the user as its own role, not as the owner.
+      // The auth server works as its own role, not as the owner. After adding the user it writes
+      // the same details twice more: into the identity, and once again into the user.
+      const email = `${id}@example.com`;
+      const details = JSON.stringify({ ...meta, sub: id, email });
       await raw.transaction(async (tx) => {
         await tx.exec("set local role supabase_auth_admin");
         await tx.query("insert into auth.users (id, email, raw_user_meta_data) values ($1, $2, $3::jsonb)", [
           id,
-          `${id}@example.com`,
+          email,
           JSON.stringify(meta),
         ]);
+        await tx.query(
+          "insert into auth.identities (user_id, provider_id, provider, identity_data) values ($1::uuid, $1::text, 'email', $2::jsonb)",
+          [id, details],
+        );
+        await tx.query("update auth.users set raw_user_meta_data = $2::jsonb where id = $1", [id, details]);
       });
       return id;
     },

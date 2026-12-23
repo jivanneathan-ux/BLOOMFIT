@@ -13,6 +13,7 @@ Postgres on Supabase. Everything is created by the files in `supabase/migrations
 | `…000700_starter_content`        | The programme, foods, habits and reminders a new account starts with                                    |
 | `…000800_accounts`               | Sign-up by invitation, connecting two accounts, deleting an account, due reminders                      |
 | `…000900_security`               | Row level security, permissions and private storage                                                     |
+| `20261223…_sign_up_details`      | Keeps the invitation code and the typed name out of the sign-in records                                 |
 
 Every table has a UUID primary key, foreign keys that cascade when an account is deleted, check
 constraints for impossible values, indexes for the ways it is read, and `created_at` / `updated_at`.

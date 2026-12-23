@@ -47,6 +47,21 @@ create unique index users_email_key on auth.users (email);
 alter table auth.users owner to supabase_auth_admin;
 grant select, insert, update, delete, references, trigger on auth.users to shim_owner;
 
+create table auth.identities (
+  id uuid primary key default gen_random_uuid(),
+  provider_id text not null,
+  user_id uuid not null references auth.users (id) on delete cascade,
+  identity_data jsonb not null,
+  provider text not null,
+  last_sign_in_at timestamptz,
+  created_at timestamptz default now(),
+  updated_at timestamptz default now(),
+  email text generated always as (lower(identity_data ->> 'email')) stored,
+  unique (provider_id, provider)
+);
+alter table auth.identities owner to supabase_auth_admin;
+grant select, insert, update, delete, references, trigger on auth.identities to shim_owner;
+
 create function auth.uid() returns uuid language sql stable as $$
   select coalesce(
     nullif(current_setting('request.jwt.claim.sub', true), ''),
