@@ -30,20 +30,21 @@ const done = (reps: number, weight_kg: number | null, extra: Partial<SetResult> 
   [1, 2, 3].map((set_number) => ({ set_number, reps, weight_kg, duration_seconds: null, ...extra }));
 
 describe("describing a prescription", () => {
+  // Numbers and their units are joined by spaces that never break, written here as "_".
+  const seen = (text: string) => text.replaceAll("\u00a0", "_");
   it("reads naturally for every kind", () => {
-    expect(describePrescription({ ...legPress, sets: 4, reps_min: 10 })).toBe("4 × 10–12");
-    expect(describePrescription({ ...legPress, per_side: true })).toBe("3 × 12 each side");
-    expect(describePrescription({ ...legPress, kind: "timed", duration_seconds: 30 })).toBe("3 × 30 sec");
-    expect(describePrescription({ ...legPress, kind: "cardio", sets: 1, duration_seconds: 900 })).toBe(
-      "15 min",
-    );
+    const describe = (changes: object) => seen(describePrescription({ ...legPress, ...changes }));
+    expect(describe({ sets: 4, reps_min: 10 })).toBe("4_×_10–12");
+    expect(describe({ per_side: true })).toBe("3_×_12 each side");
+    expect(describe({ kind: "timed", duration_seconds: 30 })).toBe("3_×_30_sec");
+    expect(describe({ kind: "cardio", sets: 1, duration_seconds: 900 })).toBe("15_min");
   });
   it("formats sets and clocks", () => {
-    expect(describeSet("strength", { reps: 12, weight_kg: 40, duration_seconds: null })).toBe("40 kg × 12");
-    expect(describeSet("assisted", { reps: 10, weight_kg: 25, duration_seconds: null })).toBe(
-      "25 kg help × 10",
-    );
-    expect(describeSet("timed", { reps: null, weight_kg: null, duration_seconds: 45 })).toBe("45 sec");
+    const set = { reps: 12, weight_kg: 40, duration_seconds: null };
+    expect(seen(describeSet("strength", set))).toBe("40_kg_×_12");
+    expect(seen(describeSet("assisted", { ...set, weight_kg: 25 }))).toBe("25_kg_help_×_12");
+    expect(seen(describeSet("bodyweight", set))).toBe("12_reps");
+    expect(seen(describeSet("timed", { ...set, duration_seconds: 45 }))).toBe("45_sec");
     expect([formatClock(75), formatClock(3661), formatClock(-4)]).toEqual(["1:15", "1:01:01", "0:00"]);
   });
 });

@@ -61,15 +61,18 @@ export function formatReps({ reps_min, reps_max }: Pick<PlannedExercise, "reps_m
   return low === high ? String(low) : `${low}–${high}`;
 }
 
+/** A short value such as "40 kg × 12" stays on one line. */
+const together = (text: string) => text.replaceAll(" ", "\u00a0");
+
 /** "4 × 10–12", "3 × 30 sec each side" or "15 min". */
 export function describePrescription(exercise: Prescription) {
   const side = exercise.per_side ? " each side" : "";
   if (usesDuration(exercise.kind)) {
     const time = formatDuration(exercise.duration_seconds ?? 30);
-    return exercise.sets > 1 ? `${exercise.sets} × ${time}${side}` : `${time}${side}`;
+    return together(exercise.sets > 1 ? `${exercise.sets} × ${time}` : time) + side;
   }
   const reps = formatReps(exercise);
-  return reps ? `${exercise.sets} × ${reps}${side}` : `${exercise.sets} sets${side}`;
+  return together(reps ? `${exercise.sets} × ${reps}` : `${exercise.sets} sets`) + side;
 }
 
 /** Time under tension plus rest, plus a minute or so to set up each machine. */
@@ -208,12 +211,9 @@ export const totalVolume = (sets: { kind: ExerciseKind; reps: number | null; wei
   );
 
 export function describeSet(kind: ExerciseKind, set: Omit<SetResult, "set_number">) {
-  if (usesDuration(kind)) return formatDuration(set.duration_seconds ?? 0);
-  const reps = `${set.reps ?? 0} reps`;
-  if (set.weight_kg === null || kind === "bodyweight") return reps;
-  return kind === "assisted"
-    ? `${set.weight_kg} kg help × ${set.reps ?? 0}`
-    : `${set.weight_kg} kg × ${set.reps ?? 0}`;
+  if (usesDuration(kind)) return together(formatDuration(set.duration_seconds ?? 0));
+  if (set.weight_kg === null || kind === "bodyweight") return together(`${set.reps ?? 0} reps`);
+  return together(`${set.weight_kg} kg ${kind === "assisted" ? "help " : ""}× ${set.reps ?? 0}`);
 }
 
 export const INTENSITY_LABELS: Record<DayIntensity, string> = {

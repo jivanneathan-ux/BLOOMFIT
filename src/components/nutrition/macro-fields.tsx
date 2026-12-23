@@ -39,8 +39,8 @@ export function MacroFields({
       </div>
       {estimate !== null ? (
         <p className="mt-2 text-[0.8125rem] text-muted-foreground">
-          These macros add up to about {wholeNumber(estimate)} kcal. Labels can differ, so keep whichever you
-          trust.
+          These macros add up to about {wholeNumber(estimate)}&nbsp;kcal. Labels can differ, so keep whichever
+          you trust.
         </p>
       ) : null}
     </div>
@@ -59,6 +59,7 @@ export const MacroLine = ({
   fat_g: number;
 }) => (
   <span className="tabular-nums">
-    {wholeNumber(calories)} kcal, P {wholeNumber(protein_g)}, C {wholeNumber(carbs_g)}, F {wholeNumber(fat_g)}
+    {wholeNumber(calories)}&nbsp;kcal, P&nbsp;{wholeNumber(protein_g)}, C&nbsp;{wholeNumber(carbs_g)}, F&nbsp;
+    {wholeNumber(fat_g)}
   </span>
 );

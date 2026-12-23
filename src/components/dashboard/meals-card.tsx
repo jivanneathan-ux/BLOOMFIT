@@ -50,14 +50,14 @@ export function MealsCard({
                       {eaten.map((entry) => entry.name).join(", ")}
                     </p>
                     <p className="text-[0.8125rem] text-muted-foreground">
-                      {wholeNumber(calories)} kcal logged
+                      {wholeNumber(calories)}&nbsp;kcal logged
                     </p>
                   </>
                 ) : plan ? (
                   <>
                     <p className="line-clamp-2 leading-snug font-semibold">{plan.name}</p>
                     <p className="text-[0.8125rem] text-muted-foreground">
-                      Planned, about {wholeNumber(plan.calories)} kcal
+                      Planned, about {wholeNumber(plan.calories)}&nbsp;kcal
                     </p>
                   </>
                 ) : (

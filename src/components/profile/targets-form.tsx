@@ -114,7 +114,7 @@ function TargetsForm({ targets, onDone }: { targets: Targets; onDone: () => void
         ))}
       </div>
       <p className="text-[0.8125rem] text-muted-foreground" aria-live="polite">
-        Protein, carbs and fat together make about {wholeNumber(fromMacros)} kcal.
+        Protein, carbs and fat together make about {wholeNumber(fromMacros)}&nbsp;kcal.
       </p>
       <Button type="submit" size="lg" pending={pending}>
         Save targets

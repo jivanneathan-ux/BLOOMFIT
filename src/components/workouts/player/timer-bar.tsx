@@ -12,15 +12,7 @@ const SIZE = 64;
 const RADIUS = 28;
 const LENGTH = 2 * Math.PI * RADIUS;
 
-function Ring({
-  share,
-  children,
-  color = "var(--rose)",
-}: {
-  share: number;
-  children: React.ReactNode;
-  color?: string;
-}) {
+function Ring({ share, seconds, color = "var(--rose)" }: { share: number; seconds: number; color?: string }) {
   return (
     <div className="relative grid size-16 shrink-0 place-items-center">
       <svg viewBox={`0 0 ${SIZE} ${SIZE}`} className="absolute inset-0 -rotate-90" aria-hidden>
@@ -38,7 +30,14 @@ function Ring({
           className="transition-[stroke-dashoffset] duration-200 ease-linear"
         />
       </svg>
-      <span className="numeral relative text-xl tabular-nums">{children}</span>
+      {/* Digits of one width keep the time still. With tabular-nums this font turns old-style. */}
+      <span className="numeral relative flex text-xl">
+        {[...formatClock(seconds)].map((character, index) => (
+          <span key={index} className={character === ":" ? undefined : "w-[0.5em] text-center"}>
+            {character}
+          </span>
+        ))}
+      </span>
     </div>
   );
 }
@@ -81,7 +80,7 @@ export function RestBar({
   return (
     <div>
       <div className="flex items-center gap-3">
-        <Ring share={seconds > 0 ? remaining / (seconds * 1000) : 0}>{formatClock(left)}</Ring>
+        <Ring share={seconds > 0 ? remaining / (seconds * 1000) : 0} seconds={left} />
         <div className="min-w-0 flex-1" role="timer" aria-label={`Rest, ${left} seconds left`}>
           <p className="font-semibold">Rest and breathe</p>
           <p className="truncate text-[0.8125rem] text-muted-foreground">{next}</p>
@@ -151,9 +150,11 @@ export function HoldBar({
 
   return (
     <div className="flex items-center gap-3">
-      <Ring share={remaining / step.seconds} color={step.work ? "var(--lavender-deep)" : "var(--peach-deep)"}>
-        {formatClock(remaining)}
-      </Ring>
+      <Ring
+        share={remaining / step.seconds}
+        seconds={remaining}
+        color={step.work ? "var(--lavender-deep)" : "var(--peach-deep)"}
+      />
       <div className="min-w-0 flex-1">
         <p className={cn("font-semibold", !step.work && "text-peach-ink")} aria-live="assertive">
           {step.label}

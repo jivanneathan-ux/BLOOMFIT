@@ -110,7 +110,7 @@ export function FoodsManager({ foods }: { foods: Food[] }) {
                   </p>
                   <p className="mt-1 text-[0.8125rem] leading-snug">
                     {food.is_approximate ? "About " : ""}
-                    {wholeNumber(food.calories)} kcal, P {wholeNumber(food.protein_g)}
+                    {wholeNumber(food.calories)}&nbsp;kcal, P&nbsp;{wholeNumber(food.protein_g)}
                     {food.price_rm !== null ? `, ${formatRinggit(food.price_rm)}` : ""}
                   </p>
                 </div>

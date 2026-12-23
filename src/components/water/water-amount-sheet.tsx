@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
 import { Sheet } from "@/components/ui/sheet";
+import { wholeNumber } from "@/lib/utils";
 import { fieldErrors } from "@/lib/validation/common";
 import { waterAmount } from "@/lib/validation/schemas";
 
@@ -48,7 +49,7 @@ export function WaterAmountSheet({
             className="h-14 flex-col gap-0 rounded-xl leading-tight"
             onClick={() => submit(amount)}
           >
-            <span>{amount} ml</span>
+            <span>{wholeNumber(amount)} ml</span>
             <span className="text-xs font-normal">{label}</span>
           </Button>
         ))}

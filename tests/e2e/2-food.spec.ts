@@ -135,7 +135,7 @@ test("saved foods can be added, favourited, edited and deleted", async ({ page }
     .click();
   await sheet(page).getByLabel("Calories").fill("640");
   await sheet(page).getByRole("button", { name: "Save changes" }).click();
-  await expect(main(page).getByText(/640 kcal/)).toBeVisible();
+  await expect(main(page).getByText(/640\s+kcal/)).toBeVisible();
   await main(page)
     .getByRole("button", { name: /Nasi lemak/ })
     .first()

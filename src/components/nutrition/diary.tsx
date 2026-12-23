@@ -106,7 +106,7 @@ export function Diary({
                         <span className="min-w-0 flex-1">
                           <span className="line-clamp-2 leading-snug font-semibold">{meal.name}</span>
                           <span className="block text-[0.8125rem] text-muted-foreground">
-                            Planned, about {wholeNumber(meal.calories)} kcal
+                            Planned, about {wholeNumber(meal.calories)}&nbsp;kcal
                           </span>
                         </span>
                         <LogMealButton id={meal.id} name={meal.name} date={date} logged={false} />
@@ -210,7 +210,7 @@ function PlannedChoices({
               <span className="min-w-0 flex-1">
                 <span className="line-clamp-2 leading-snug font-semibold">{meal.name}</span>
                 <span className="block text-[0.8125rem] text-muted-foreground">
-                  {MEAL_LABELS[meal.meal_type]}, about {wholeNumber(meal.calories)} kcal
+                  {MEAL_LABELS[meal.meal_type]}, about {wholeNumber(meal.calories)}&nbsp;kcal
                 </span>
               </span>
               <Plus className="size-5 shrink-0 text-rose-ink" aria-hidden />

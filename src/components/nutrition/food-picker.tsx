@@ -47,7 +47,7 @@ export function FoodRow({
         </span>
         <span className="block text-[0.8125rem] leading-snug text-muted-foreground">
           {food.is_approximate ? "About " : ""}
-          {wholeNumber(food.calories)} kcal, P {wholeNumber(food.protein_g)}
+          {wholeNumber(food.calories)}&nbsp;kcal, P&nbsp;{wholeNumber(food.protein_g)}
           {showPrice && food.price_rm !== null ? `, ${formatRinggit(food.price_rm)}` : ""}
         </span>
       </span>
