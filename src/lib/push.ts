@@ -16,6 +16,23 @@ export interface PushMessage {
   tag: string;
 }
 
+/** Reasons a push service gives for a subscription that will never work again. */
+const DEAD_REASONS = new Set(["BadWebPushToken", "BadDeviceToken", "DeviceTokenNotForTopic", "Unregistered"]);
+
+/** Reads only the provider's short reason code, never the endpoint or payload. */
+function failureReason(error: unknown): string | undefined {
+  const body = (error as { body?: unknown }).body;
+  if (typeof body !== "string") return undefined;
+  try {
+    const parsed = JSON.parse(body) as { reason?: unknown };
+    return typeof parsed.reason === "string" && /^[A-Za-z0-9_-]{1,80}$/.test(parsed.reason)
+      ? parsed.reason
+      : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 /** Sending needs both VAPID keys and the service role key. Without them the app still works. */
 export function isPushConfigured() {
   return Boolean(VAPID_PUBLIC_KEY && process.env.VAPID_PRIVATE_KEY && process.env.SUPABASE_SERVICE_ROLE_KEY);
@@ -43,7 +60,12 @@ export async function sendPush(messages: { target: PushTarget; message: PushMess
         );
       } catch (error) {
         const status = (error as { statusCode?: number }).statusCode;
-        if (status === 404 || status === 410) gone.push(target.endpoint);
+        const reason = failureReason(error);
+        if (status === 404 || status === 410 || (reason !== undefined && DEAD_REASONS.has(reason))) {
+          gone.push(target.endpoint);
+        } else {
+          console.error("[bloomfit] push delivery failed", status ?? "network", reason ?? "unknown");
+        }
         throw error;
       }
     }),
