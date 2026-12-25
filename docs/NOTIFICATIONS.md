@@ -39,8 +39,14 @@ select cron.schedule('bloomfit-reminders', '*/5 * * * *', $$
     ),
     timeout_milliseconds := 20000
   )
-  where exists (select 1 from public.notification_preferences where is_enabled and kind <> 'new_note')
-    and exists (select 1 from public.push_subscriptions)
+  where exists (select 1 from public.push_subscriptions)
+    and (
+      exists (select 1 from public.notification_preferences where is_enabled)
+      or exists (
+        select 1 from public.personal_messages
+        where notified_at is null and recipient_id is not null and deliver_at <= now()
+      )
+    )
 $$);
 ```
 
