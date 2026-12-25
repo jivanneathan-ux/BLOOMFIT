@@ -251,6 +251,49 @@ export async function logPlannedMeal(id: string, date: string, slot?: string): P
   return finishAction(viewer);
 }
 
+/** Copies the most recent entry for a meal slot onto the chosen day, servings and all. */
+export async function repeatMeal(date: string, slotInput: string): Promise<ActionResult> {
+  const viewer = await requirePrimary();
+  const day = isoDate.safeParse(date);
+  const slot = mealSlot.safeParse(slotInput);
+  if (!day.success || !slot.success) return failure("Please refresh and try again.");
+
+  const { data: source, error } = await viewer.supabase
+    .from("food_entries")
+    .select(
+      "name, serving_label, servings, calories, protein_g, carbs_g, fat_g, price_rm, is_approximate, note, saved_food_id",
+    )
+    .eq("user_id", viewer.userId)
+    .eq("meal_type", slot.data)
+    .lt("logged_on", day.data)
+    .order("logged_on", { ascending: false })
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (error) return databaseFailure(error, "find last meal");
+  if (!source) return failure("Nothing to repeat yet for that meal.");
+
+  const { error: inserted } = await viewer.supabase.from("food_entries").insert({
+    user_id: viewer.userId,
+    logged_on: day.data,
+    meal_type: slot.data,
+    name: source.name,
+    serving_label: source.serving_label,
+    servings: source.servings,
+    calories: source.calories,
+    protein_g: source.protein_g,
+    carbs_g: source.carbs_g,
+    fat_g: source.fat_g,
+    price_rm: source.price_rm,
+    is_approximate: source.is_approximate,
+    note: source.note,
+    saved_food_id: source.saved_food_id,
+    meal_plan_id: null,
+  });
+  if (inserted) return databaseFailure(inserted, "repeat meal");
+  return finishAction(viewer);
+}
+
 /** Fills only the empty places in a week, using favourites first. */
 export async function fillMealWeek(date: string): Promise<ActionResult<number>> {
   const viewer = await requirePrimary();

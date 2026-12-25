@@ -1,15 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronLeft, Plus } from "lucide-react";
+import { ChevronLeft, Plus, RotateCcw } from "lucide-react";
 import { MealArt } from "@/components/illustrations/meal-art";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Sheet } from "@/components/ui/sheet";
 import { useAction } from "@/hooks/use-action";
-import { logPlannedMeal } from "@/lib/actions/nutrition";
-import type { DiaryEntry, Food, PlannedMeal } from "@/lib/data/nutrition";
-import type { IsoDate } from "@/lib/dates";
+import { logPlannedMeal, repeatMeal } from "@/lib/actions/nutrition";
+import type { DiaryEntry, Food, PlannedMeal, RepeatCandidate } from "@/lib/data/nutrition";
+import { relativeDay, type IsoDate } from "@/lib/dates";
 import { MEAL_LABELS, MEAL_SLOTS, sumMacros, type MealSlot } from "@/lib/nutrition";
 import { compactNumber, wholeNumber } from "@/lib/utils";
 import { EntryForm, type EntrySource } from "./entry-form";
@@ -25,6 +25,7 @@ export function Diary({
   planned,
   foods,
   recentIds,
+  repeat,
   initialSlot,
 }: {
   date: IsoDate;
@@ -32,8 +33,10 @@ export function Diary({
   planned: PlannedMeal[];
   foods: Food[];
   recentIds: string[];
+  repeat: Partial<Record<MealSlot, RepeatCandidate>>;
   initialSlot: MealSlot | null;
 }) {
+  const { run: runRepeat, pending: repeatPending } = useAction();
   const [sheet, setSheet] = useState<SheetState>(initialSlot ? { slot: initialSlot, source: null } : null);
   // Keeps the content in place while the sheet slides away.
   const [shown, setShown] = useState<NonNullable<SheetState>>(sheet ?? { slot: "breakfast", source: null });
@@ -42,6 +45,8 @@ export function Diary({
     setSheet(next);
   };
   const close = () => setSheet(null);
+  const repeatOne = (slot: MealSlot, candidate: RepeatCandidate) =>
+    runRepeat(() => repeatMeal(date, slot), { success: `Added ${candidate.name}` });
   const editing = shown.source?.type === "edit";
 
   return (
@@ -51,6 +56,7 @@ export function Diary({
           const eaten = entries.filter((entry) => entry.meal_type === slot);
           const waiting = planned.filter((meal) => meal.meal_type === slot && !meal.logged);
           const total = sumMacros(eaten.map((entry) => entry.total));
+          const candidate = repeat[slot];
           return (
             <Card key={slot} className="content-start">
               <header className="mb-2 flex items-center justify-between gap-3">
@@ -62,15 +68,44 @@ export function Diary({
                     </p>
                   ) : null}
                 </div>
+                <span className="flex shrink-0 items-center gap-2">
+                  {candidate ? (
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      pending={repeatPending}
+                      aria-label={`Repeat ${candidate.name} for ${MEAL_LABELS[slot].toLowerCase()}`}
+                      title={`Repeat ${candidate.name}`}
+                      onClick={() => repeatOne(slot, candidate)}
+                    >
+                      <RotateCcw aria-hidden />
+                    </Button>
+                  ) : null}
+                  <Button
+                    variant="soft"
+                    size="icon"
+                    aria-label={`Add to ${MEAL_LABELS[slot].toLowerCase()}`}
+                    onClick={() => open({ slot, source: null })}
+                  >
+                    <Plus aria-hidden />
+                  </Button>
+                </span>
+              </header>
+              {candidate && eaten.length === 0 ? (
                 <Button
                   variant="soft"
-                  size="icon"
-                  aria-label={`Add to ${MEAL_LABELS[slot].toLowerCase()}`}
-                  onClick={() => open({ slot, source: null })}
+                  size="sm"
+                  pending={repeatPending}
+                  className="mb-2 w-full justify-start"
+                  onClick={() => repeatOne(slot, candidate)}
                 >
-                  <Plus aria-hidden />
+                  <RotateCcw aria-hidden />
+                  <span className="min-w-0 truncate">Repeat {candidate.name}</span>
+                  <span className="hidden shrink-0 text-muted-foreground min-[370px]:inline">
+                    {relativeDay(candidate.logged_on, date)} · about {wholeNumber(candidate.calories)} kcal
+                  </span>
                 </Button>
-              </header>
+              ) : null}
               <ul className="-mx-1.5">
                 {eaten.map((entry) => (
                   <li key={entry.id}>

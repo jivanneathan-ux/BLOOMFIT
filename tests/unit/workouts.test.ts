@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { EXERCISE_LIST, exerciseKeyFromName } from "@/lib/exercise-library";
+import { EXERCISE_LIST, exerciseKeyFromName, swapCandidates } from "@/lib/exercise-library";
 import {
   adaptForReadiness,
   describePrescription,
@@ -139,6 +139,16 @@ describe("exercise library", () => {
       expect(guide.muscles.length, guide.key).toBeGreaterThan(0);
       expect(guide.cue && guide.easier, guide.key).toBeTruthy();
     }
+  });
+  it("suggests same-kind swaps that share muscles, never the exercise itself", () => {
+    const candidates = swapCandidates(legPress);
+    expect(candidates.length).toBeGreaterThan(0);
+    for (const candidate of candidates) {
+      expect(candidate.key).not.toBe(legPress.key);
+      expect(candidate.kind).toBe(legPress.kind);
+      expect(candidate.muscles.some((muscle) => legPress.muscles.includes(muscle))).toBe(true);
+    }
+    expect(swapCandidates({ ...legPress, muscles: [] })).toEqual([]);
   });
   it("creates stable keys for her own exercises", () => {
     expect(exerciseKeyFromName("Leg Press")).toBe("leg-press");

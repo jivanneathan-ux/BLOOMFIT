@@ -5,6 +5,7 @@ import {
   BookPlus,
   Check,
   ChevronLeft,
+  Copy,
   CopyPlus,
   Heart,
   MoreHorizontal,
@@ -12,6 +13,7 @@ import {
   Plus,
   Replace,
   Search,
+  ShoppingBasket,
   Trash2,
   WandSparkles,
 } from "lucide-react";
@@ -39,6 +41,7 @@ import {
   MEAL_SLOTS,
   formatRinggit,
   grabFoodSearchUrl,
+  shoppingList,
   sumMacros,
   summariseBudget,
   type MealSlot,
@@ -247,6 +250,7 @@ export function MealPlanner({
         <div className="grid gap-4 lg:sticky lg:top-8">
           <BudgetCard budget={budget} weekly={limits.weekly} />
           <WeekGlance dates={dates} meals={meals} day={day} onSelect={setDay} />
+          <ShoppingWeek meals={meals} />
           <WeekTools dates={dates} />
         </div>
       </div>
@@ -465,6 +469,117 @@ function WeekGlance({
         })}
       </ul>
     </Card>
+  );
+}
+
+function ShoppingWeek({ meals }: { meals: PlannedMeal[] }) {
+  const [open, setOpen] = useState(false);
+  const [ticked, setTicked] = useState<Set<string>>(new Set());
+  const [copied, setCopied] = useState(false);
+  const items = shoppingList(meals);
+  const total = items.reduce((sum, item) => sum + item.totalPrice, 0);
+
+  const copy = async () => {
+    const text = items
+      .map(
+        (item) =>
+          `${item.count > 1 ? `${item.count} × ` : ""}${item.name}${item.servingLabel ? ` (${item.servingLabel})` : ""}`,
+      )
+      .join("\n");
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopied(false);
+    }
+  };
+
+  return (
+    <>
+      <Button variant="outline" className="w-full" onClick={() => setOpen(true)}>
+        <ShoppingBasket aria-hidden /> Shopping list
+        {items.length > 0 ? (
+          <span className="text-muted-foreground">· {plural(items.length, "thing")}</span>
+        ) : null}
+      </Button>
+      <Sheet
+        open={open}
+        onOpenChange={setOpen}
+        title="Shopping list"
+        description="Everything planned this week"
+      >
+        {items.length === 0 ? (
+          <p className="text-muted-foreground">
+            Nothing planned yet this week. Plan a few meals and your shopping list builds itself.
+          </p>
+        ) : (
+          <div className="grid gap-4">
+            <ul className="grid gap-1">
+              {items.map((item) => {
+                const done = ticked.has(item.name);
+                return (
+                  <li key={item.name}>
+                    <button
+                      type="button"
+                      aria-pressed={done}
+                      onClick={() =>
+                        setTicked((current) => {
+                          const next = new Set(current);
+                          if (done) next.delete(item.name);
+                          else next.add(item.name);
+                          return next;
+                        })
+                      }
+                      className="flex w-full items-center gap-3 rounded-xl px-2 py-2 text-left transition-colors outline-none hover:bg-muted focus-visible:ring-4 focus-visible:ring-ring/35"
+                    >
+                      <span
+                        className={cn(
+                          "grid size-6 shrink-0 place-items-center rounded-md border-2 transition-colors",
+                          done ? "border-primary bg-primary text-primary-foreground" : "border-border",
+                        )}
+                      >
+                        {done ? <Check className="size-4" aria-hidden /> : null}
+                      </span>
+                      <span className={cn("min-w-0 flex-1", done && "text-muted-foreground line-through")}>
+                        <span className="block truncate font-medium">
+                          {item.count > 1 ? `${item.count} × ` : ""}
+                          {item.name}
+                        </span>
+                        <span className="block truncate text-xs text-muted-foreground">
+                          {item.servingLabel}
+                          {item.servingLabel ? " · " : ""}
+                          {item.slots.map((slot) => MEAL_LABELS[slot].toLowerCase()).join(", ")} ·{" "}
+                          {item.days.map((day) => formatDate(day, "weekdayShort")).join(", ")}
+                        </span>
+                      </span>
+                      {item.totalPrice > 0 ? (
+                        <span className="shrink-0 text-sm text-muted-foreground tabular-nums">
+                          {formatRinggit(item.totalPrice)}
+                        </span>
+                      ) : null}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+            <div className="flex items-center justify-between gap-3">
+              <p className="text-sm text-muted-foreground">
+                {ticked.size} of {items.length} ticked
+                {total > 0 ? <> · about {formatRinggit(total)} for the week</> : null}
+              </p>
+              <Button variant="soft" size="sm" onClick={() => void copy()}>
+                {copied ? <Check aria-hidden /> : <Copy aria-hidden />}
+                {copied ? "Copied" : "Copy list"}
+              </Button>
+            </div>
+            <p className="text-sm text-muted-foreground">
+              Tap a line to tick it off as it goes in the basket.
+            </p>
+          </div>
+        )}
+      </Sheet>
+    </>
   );
 }
 

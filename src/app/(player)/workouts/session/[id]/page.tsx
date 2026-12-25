@@ -5,7 +5,7 @@ import type { Guide } from "@/components/workouts/exercise-guide";
 import { SessionScreen, SessionSkeleton } from "@/components/workouts/player/session-screen";
 import { requirePrimary } from "@/lib/auth/viewer";
 import { getLastPerformance, getProgramme, getSession } from "@/lib/data/workouts";
-import { guideFor } from "@/lib/exercise-library";
+import { guideFor, swapCandidates } from "@/lib/exercise-library";
 import { plainName } from "@/lib/utils";
 import { uuid } from "@/lib/validation/common";
 
@@ -37,12 +37,23 @@ async function Session({ params }: { params: PageProps<"/workouts/session/[id]">
   const guides: Record<string, Guide> = Object.fromEntries(
     keys.map((key) => [key, guideFor(key, written.get(key))]),
   );
+  const swaps: Record<string, { key: string; name: string; equipment: string }[]> = Object.fromEntries(
+    session.exercises.map((exercise) => [
+      exercise.key,
+      swapCandidates(exercise).map((guide) => ({
+        key: guide.key,
+        name: guide.name,
+        equipment: guide.equipment,
+      })),
+    ]),
+  );
   return (
     <SessionScreen
       key={session.id}
       session={session}
       last={last}
       guides={guides}
+      swaps={swaps}
       name={plainName(viewer.profile.display_name)}
     />
   );

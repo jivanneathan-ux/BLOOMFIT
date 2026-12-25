@@ -11,7 +11,7 @@ import { useConfirm } from "@/components/ui/confirm";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/components/ui/menu";
 import { ProgressBar } from "@/components/ui/progress";
 import { Sheet } from "@/components/ui/sheet";
-import { ExerciseGuideText, type Guide } from "@/components/workouts/exercise-guide";
+import { ExerciseGuideText, SwapSection, type Guide } from "@/components/workouts/exercise-guide";
 import { useAction } from "@/hooks/use-action";
 import { useCountdown, useNow } from "@/hooks/use-countdown";
 import { useWakeLock } from "@/hooks/use-wake-lock";
@@ -20,6 +20,7 @@ import {
   finishWorkout,
   logSet,
   removeSet,
+  swapExercise,
   type FinishedWorkout,
 } from "@/lib/actions/workouts";
 import { buzz, chime, prepareChime } from "@/lib/chime";
@@ -68,17 +69,20 @@ export function Player({
   session,
   last,
   guides,
+  swaps,
   onFinished,
 }: {
   session: WorkoutSession;
   last: Record<string, LastTime>;
   guides: Record<string, Guide>;
+  swaps: Record<string, { key: string; name: string; equipment: string }[]>;
   onFinished: (result: FinishedWorkout) => void;
 }) {
   const { exercises } = session;
   const router = useRouter();
   const confirm = useConfirm();
   const finishing = useAction();
+  const swapping = useAction();
   const discarding = useAction();
 
   const suggestions = useMemo(
@@ -473,6 +477,16 @@ export function Player({
       >
         <ExerciseGuideText
           guide={guides[exercises[guide.position].key] ?? { steps: [], cue: null, easier: null }}
+        />
+        <SwapSection
+          options={swaps[exercises[guide.position].key] ?? []}
+          pending={swapping.pending}
+          onSwap={(newKey) =>
+            swapping.run(() => swapExercise(session.id, guide.position, newKey), {
+              success: (name) => `Now ${name}`,
+              onSuccess: () => setGuide({ position: guide.position, open: false }),
+            })
+          }
         />
       </Sheet>
       <FinishSheet

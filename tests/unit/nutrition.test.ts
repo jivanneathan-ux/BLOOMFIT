@@ -8,6 +8,7 @@ import {
   loggedAverages,
   macroMismatch,
   scaleMacros,
+  shoppingList,
   summariseBudget,
   sumMacros,
 } from "@/lib/nutrition";
@@ -92,6 +93,46 @@ describe("budget", () => {
       "RM17.50",
       "RM1,539",
     ]);
+  });
+});
+
+describe("shopping list", () => {
+  const planned = [
+    {
+      name: "Nasi lemak",
+      serving_label: "1 pack",
+      planned_on: "2026-12-22",
+      meal_type: "breakfast" as const,
+      price_rm: 8,
+    },
+    {
+      name: "nasi lemak",
+      serving_label: "1 pack",
+      planned_on: "2026-12-24",
+      meal_type: "breakfast" as const,
+      price_rm: 8,
+    },
+    {
+      name: "Chicken rice",
+      serving_label: "1 plate",
+      planned_on: "2026-12-22",
+      meal_type: "lunch" as const,
+      price_rm: 10.5,
+    },
+  ];
+  it("groups repeats into one line with a count and both days", () => {
+    const items = shoppingList(planned);
+    expect(items).toHaveLength(2);
+    expect(items[0]).toMatchObject({
+      name: "Nasi lemak",
+      count: 2,
+      days: ["2026-12-22", "2026-12-24"],
+      totalPrice: 16,
+    });
+    expect(items[1]).toMatchObject({ name: "Chicken rice", count: 1, totalPrice: 10.5 });
+  });
+  it("is empty for an empty week", () => {
+    expect(shoppingList([])).toEqual([]);
   });
 });
 

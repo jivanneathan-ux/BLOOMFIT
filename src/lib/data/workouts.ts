@@ -49,7 +49,7 @@ export interface WorkoutSession extends SessionSummary {
 export type PersonalRecord = Database["public"]["Functions"]["personal_records"]["Returns"][number];
 
 /** The snapshot is written by our own code, but it is still parsed on the way out. */
-const snapshotSchema = z.array(
+export const snapshotSchema = z.array(
   z.object({
     key: z.string(),
     name: z.string(),

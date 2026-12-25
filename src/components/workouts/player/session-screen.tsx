@@ -27,11 +27,13 @@ export function SessionScreen({
   session,
   last,
   guides,
+  swaps,
   name,
 }: {
   session: WorkoutSession;
   last: Record<string, LastTime>;
   guides: Record<string, Guide>;
+  swaps: Record<string, { key: string; name: string; equipment: string }[]>;
   name: string;
 }) {
   const mounted = useMounted();
@@ -47,6 +49,7 @@ export function SessionScreen({
       session={session}
       last={last}
       guides={guides}
+      swaps={swaps}
       onFinished={(result) => {
         setFinished(result);
         window.scrollTo({ top: 0 });

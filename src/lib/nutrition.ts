@@ -121,6 +121,57 @@ export function summariseBudget(
   };
 }
 
+export interface ShoppingMeal {
+  name: string;
+  serving_label: string;
+  planned_on: string;
+  meal_type: MealSlot;
+  price_rm: number;
+}
+
+export interface ShoppingItem {
+  name: string;
+  servingLabel: string;
+  count: number;
+  days: string[];
+  slots: MealSlot[];
+  totalPrice: number;
+}
+
+/**
+ * Turns a week's planned meals into a shopping list: the same meal twice is one
+ * line with a count, so the list reads like a shop rather than a diary.
+ */
+export function shoppingList(meals: ShoppingMeal[]): ShoppingItem[] {
+  const byName = new Map<string, ShoppingItem>();
+  for (const meal of meals) {
+    const key = meal.name.trim().toLowerCase();
+    const existing = byName.get(key);
+    if (existing) {
+      existing.count += 1;
+      existing.totalPrice = round(existing.totalPrice + meal.price_rm, 2);
+      if (!existing.days.includes(meal.planned_on)) existing.days.push(meal.planned_on);
+      if (!existing.slots.includes(meal.meal_type)) existing.slots.push(meal.meal_type);
+    } else {
+      byName.set(key, {
+        name: meal.name,
+        servingLabel: meal.serving_label,
+        count: 1,
+        days: [meal.planned_on],
+        slots: [meal.meal_type],
+        totalPrice: round(meal.price_rm, 2),
+      });
+    }
+  }
+  return [...byName.values()]
+    .map((item) => ({
+      ...item,
+      days: [...item.days].sort(),
+      slots: [...item.slots].sort((a, b) => MEAL_SLOTS.indexOf(a) - MEAL_SLOTS.indexOf(b)),
+    }))
+    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+}
+
 /** Opens GrabFood's own search. BLOOMFIT never claims to know what is open or what it costs. */
 export function grabFoodSearchUrl(query: string) {
   const cleaned = query.replace(/\s+/g, " ").trim().slice(0, 80);

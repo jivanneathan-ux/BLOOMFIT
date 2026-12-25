@@ -142,6 +142,45 @@ export async function getRecentFoodIds(viewer: Viewer): Promise<string[]> {
   );
 }
 
+export interface RepeatCandidate {
+  name: string;
+  logged_on: IsoDate;
+  serving_label: string;
+  calories: number;
+}
+
+/** The most recent thing she ate at each meal, from before the day on screen — for one-tap repeats. */
+export async function getRepeatCandidates(
+  viewer: Viewer,
+  date: IsoDate,
+): Promise<Partial<Record<MealSlot, RepeatCandidate>>> {
+  const data = await rows(
+    viewer.supabase
+      .from("food_entries")
+      .select("name, logged_on, meal_type, serving_label, calories")
+      .eq("user_id", viewer.userId)
+      .lt("logged_on", date)
+      .order("logged_on", { ascending: false })
+      .order("created_at", { ascending: false })
+      .limit(60),
+    "recent meals",
+  );
+  const found: Partial<Record<MealSlot, RepeatCandidate>> = {};
+  for (const row of data) {
+    const slot = row.meal_type as MealSlot;
+    if (!found[slot]) {
+      found[slot] = {
+        name: row.name,
+        logged_on: row.logged_on,
+        serving_label: row.serving_label,
+        calories: row.calories,
+      };
+    }
+    if (MEAL_SLOTS.every((entry) => found[entry])) break;
+  }
+  return found;
+}
+
 const slotOrder = (slot: MealSlot) => MEAL_SLOTS.indexOf(slot);
 
 export async function getPlannedMeals(viewer: Viewer, from: IsoDate, to: IsoDate): Promise<PlannedMeal[]> {

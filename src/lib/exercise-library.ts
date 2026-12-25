@@ -1,4 +1,4 @@
-import type { ExerciseKind } from "./workouts";
+import type { ExerciseKind, PlannedExercise } from "./workouts";
 
 export interface ExerciseGuide {
   key: string;
@@ -461,6 +461,28 @@ export function exerciseKeyFromName(name: string) {
     .replace(/^-+|-+$/g, "")
     .slice(0, 80);
   return slug || "my-exercise";
+}
+
+/**
+ * Same-kind exercises that work the same muscles, most shared muscles first.
+ * Used when a machine is busy mid-workout: swapping within the same kind keeps
+ * set counts, reps and timers sensible without touching her plan.
+ */
+export function swapCandidates(exercise: Pick<PlannedExercise, "key" | "kind" | "muscles">): ExerciseGuide[] {
+  if (exercise.muscles.length === 0) return [];
+  return GUIDES.filter(
+    (guide) =>
+      guide.key !== exercise.key &&
+      guide.kind === exercise.kind &&
+      guide.muscles.some((muscle) => exercise.muscles.includes(muscle)),
+  )
+    .map((guide) => ({
+      guide,
+      shared: guide.muscles.filter((muscle) => exercise.muscles.includes(muscle)).length,
+    }))
+    .sort((a, b) => b.shared - a.shared || a.guide.name.localeCompare(b.guide.name))
+    .slice(0, 4)
+    .map((entry) => entry.guide);
 }
 
 /** Her own steps win over ours. The cue and the softer version come from the library. */

@@ -10,7 +10,14 @@ import { DayNavigator } from "@/components/shared/day-navigator";
 import { Button } from "@/components/ui/button";
 import { PageSkeleton } from "@/components/ui/skeleton";
 import { requirePrimary } from "@/lib/auth/viewer";
-import { getDiary, getFoods, getPlannedMeals, getRecentFoodIds, targetsOf } from "@/lib/data/nutrition";
+import {
+  getDiary,
+  getFoods,
+  getPlannedMeals,
+  getRecentFoodIds,
+  getRepeatCandidates,
+  targetsOf,
+} from "@/lib/data/nutrition";
 import { getDailySummary, summarisePeriod } from "@/lib/data/summary";
 import { addDays, isIsoDate, weekDates } from "@/lib/dates";
 import { mealSlot } from "@/lib/validation/common";
@@ -38,12 +45,13 @@ async function NutritionDay({ searchParams }: { searchParams: Search }) {
   const week = weekDates(date);
   const slot = mealSlot.safeParse(add);
 
-  const [diary, planned, foods, recentIds, days] = await Promise.all([
+  const [diary, planned, foods, recentIds, days, repeat] = await Promise.all([
     getDiary(viewer, date),
     getPlannedMeals(viewer, date, date),
     getFoods(viewer),
     getRecentFoodIds(viewer),
     getDailySummary(viewer, week[0], week[6]),
+    getRepeatCandidates(viewer, date),
   ]);
   const targets = targetsOf(viewer);
   const stats = summarisePeriod(days, {
@@ -69,6 +77,7 @@ async function NutritionDay({ searchParams }: { searchParams: Search }) {
         planned={planned}
         foods={foods}
         recentIds={recentIds}
+        repeat={repeat}
         initialSlot={slot.success ? slot.data : null}
       />
       <WeekAverages days={days} stats={stats} target={targets.calories} date={date} />

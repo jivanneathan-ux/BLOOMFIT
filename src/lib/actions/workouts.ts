@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requirePrimary, type Viewer } from "@/lib/auth/viewer";
 import { getSession, toSnapshot } from "@/lib/data/workouts";
-import { exerciseKeyFromName } from "@/lib/exercise-library";
+import { EXERCISE_LIBRARY, exerciseKeyFromName } from "@/lib/exercise-library";
 import type { PlannedExercise } from "@/lib/workouts";
 import { adaptForReadiness } from "@/lib/workouts";
 import { uuid } from "@/lib/validation/common";
@@ -107,6 +107,53 @@ export async function logSet(sessionId: string, input: SetInput): Promise<Action
   const { error } = await viewer.supabase.from("workout_set_logs").upsert(row, { onConflict: SET_KEY });
   // No refresh here: the player keeps its own state, and typing must never be interrupted.
   return error ? databaseFailure(error, "log set") : done();
+}
+
+/** Swaps one exercise in an open session for another of the same kind, e.g. when equipment is busy. Logged sets stay put; the plan is untouched. */
+export async function swapExercise(
+  sessionId: string,
+  positionInput: number,
+  newKeyInput: string,
+): Promise<ActionResult<string>> {
+  const viewer = await requirePrimary();
+  const parsed = z
+    .tuple([uuid, z.int().min(0).max(60), z.string().min(1).max(80)])
+    .safeParse([sessionId, positionInput, newKeyInput]);
+  if (!parsed.success) return failure(STALE);
+  const [id, position, newKey] = parsed.data;
+
+  const session = await loadOpenSession(viewer, id);
+  if (!session) return failure("This workout is already finished.");
+  const current = session.exercises[position];
+  if (!current) return failure(STALE);
+
+  const candidate = EXERCISE_LIBRARY.get(newKey);
+  if (
+    !candidate ||
+    candidate.key === current.key ||
+    candidate.kind !== current.kind ||
+    !candidate.muscles.some((muscle) => current.muscles.includes(muscle))
+  ) {
+    return failure("That swap is not available for this exercise.");
+  }
+
+  const swapped: PlannedExercise = {
+    ...current,
+    key: candidate.key,
+    name: candidate.name,
+    muscles: candidate.muscles,
+  };
+  const exercises = session.exercises.map((exercise, at) => (at === position ? swapped : exercise));
+
+  const { error } = await viewer.supabase
+    .from("workout_logs")
+    .update({ exercises: exercises.map((exercise) => ({ ...exercise })) })
+    .eq("id", id)
+    .eq("user_id", viewer.userId)
+    .eq("status", "in_progress");
+  if (error) return databaseFailure(error, "swap exercise");
+  refreshApp();
+  return success(candidate.name);
 }
 
 export async function removeSet(
