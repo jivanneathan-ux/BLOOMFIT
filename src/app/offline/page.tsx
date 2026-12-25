@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { GrowthFlower } from "@/components/illustrations/flower";
+import { Pinky } from "@/components/illustrations/pinky";
 import { FULL_PAGE, PageMessage } from "@/components/shared/page-message";
 import { RetryButton } from "@/components/shared/retry-button";
 
@@ -10,7 +10,7 @@ export default function OfflinePage() {
   return (
     <main className={FULL_PAGE}>
       <PageMessage
-        art={<GrowthFlower stage="bud" className="mx-auto h-52" />}
+        art={<Pinky variant="sleep" sizes="160px" className="h-52 aspect-[2/3] rounded-[2rem]" />}
         title="No signal right now"
         action={<RetryButton />}
       >

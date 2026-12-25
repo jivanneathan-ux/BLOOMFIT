@@ -29,7 +29,7 @@ export function Hero({
           aria-label="Your profile"
           className="rounded-full outline-none focus-visible:ring-4 focus-visible:ring-ring/35"
         >
-          <Avatar name={viewer.profile.display_name} url={avatarUrl} />
+          <Avatar name={viewer.profile.display_name} url={avatarUrl} pinky />
         </Link>
         <HeaderActions />
       </div>

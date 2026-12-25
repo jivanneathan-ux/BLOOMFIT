@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Trash2 } from "lucide-react";
-import { Envelope } from "@/components/dashboard/note-card";
+import { Pinky } from "@/components/illustrations/pinky";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
 import { useConfirm } from "@/components/ui/confirm";
@@ -31,7 +31,11 @@ export function SentNotes({ notes }: { notes: (SentNote & { sent: string; opened
     <Card>
       <CardHeader title="Notes you sent" className="mb-1" />
       {notes.length === 0 ? (
-        <EmptyState art={<Envelope className="w-24" />} title="Your first note" className="py-5">
+        <EmptyState
+          art={<Pinky variant="note" sizes="112px" className="h-36 aspect-[2/3] rounded-[2rem]" />}
+          title="Your first note"
+          className="py-5"
+        >
           A few honest words are more than enough.
         </EmptyState>
       ) : (

@@ -24,6 +24,7 @@ _The screenshots show an invented person._
 - **Progress.** Measurements with a calm trend line, private photos, weekly and monthly summaries
 - **Water and habits.** One tap each, with flowers instead of check marks
 - **Garden.** A flower that grows through the month and never shrinks
+- **Pinky.** A little pink panda companion for welcomes, water, meals, workouts, notes and rest
 - **A Little Note From You 💌** Her supporter writes, she reads and keeps the ones she loves
 - **Reminders.** All optional, inside the app or on the phone
 - **Installable.** Works from the home screen, with a soft lavender night mode

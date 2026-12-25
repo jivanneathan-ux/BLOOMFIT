@@ -3,7 +3,7 @@
 import { useOptimistic, useState } from "react";
 import Link from "next/link";
 import { Plus } from "lucide-react";
-import { WaterGlass } from "@/components/illustrations/water-glass";
+import { Pinky } from "@/components/illustrations/pinky";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useAction } from "@/hooks/use-action";
@@ -44,7 +44,7 @@ export function WaterCard({
   return (
     <Card className={cn("bg-linear-to-br from-lavender to-card", className)}>
       <div className="flex items-center gap-5">
-        <WaterGlass percent={share} className="h-36 shrink-0" />
+        <Pinky variant="main" sizes="120px" className="h-36 aspect-[2/3] rounded-3xl" />
         <div className="min-w-0 flex-1">
           <h2 className="text-[1.45rem] leading-tight">
             <Link href="/water" className="underline-offset-4 hover:underline">

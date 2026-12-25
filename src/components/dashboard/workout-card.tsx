@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, Check, Clock, ListChecks } from "lucide-react";
-import { BloomMark } from "@/components/illustrations/flower";
+import { Pinky } from "@/components/illustrations/pinky";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { StartWorkoutButton } from "@/components/workouts/start-workout";
@@ -37,7 +37,7 @@ export function WorkoutCard({
           className="grid aspect-16/9 place-items-center bg-linear-to-br from-lavender to-blush lg:aspect-auto lg:min-h-52 lg:flex-1"
           aria-hidden
         >
-          <BloomMark className="size-28" />
+          <Pinky variant="sleep" sizes="128px" className="h-36 aspect-[2/3] rounded-3xl" />
         </div>
       )}
       <div className="p-5 sm:p-6">

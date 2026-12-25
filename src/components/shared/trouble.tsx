@@ -1,6 +1,6 @@
 "use client";
 
-import { GrowthFlower } from "@/components/illustrations/flower";
+import { Pinky } from "@/components/illustrations/pinky";
 import { PageMessage } from "./page-message";
 import { RetryButton } from "./retry-button";
 
@@ -8,7 +8,7 @@ import { RetryButton } from "./retry-button";
 export function Trouble({ children }: { children?: React.ReactNode }) {
   return (
     <PageMessage
-      art={<GrowthFlower stage="bud" className="mx-auto h-48" />}
+      art={<Pinky variant="sleep" sizes="144px" className="h-48 aspect-[2/3] rounded-[2rem]" />}
       title="A small hiccup"
       action={<RetryButton />}
     >

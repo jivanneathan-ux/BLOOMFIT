@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { Pinky } from "@/components/illustrations/pinky";
 import { Logo } from "@/components/layout/logo";
 import { Button } from "@/components/ui/button";
 
@@ -15,6 +16,12 @@ export default function LandingPage() {
           preload
           sizes="(min-width: 1024px) 55vw, 100vw"
           className="object-contain object-bottom p-6 pt-[max(1.5rem,env(safe-area-inset-top))] lg:p-16"
+        />
+        <Pinky
+          variant="main"
+          eager
+          sizes="(min-width: 1024px) 320px, 160px"
+          className="absolute right-4 bottom-4 h-40 aspect-[2/3] -rotate-2 rounded-[2rem] shadow-lift lg:right-12 lg:bottom-12 lg:h-80"
         />
       </div>
       <div className="flex flex-1 flex-col px-7 pt-4 pb-[max(2rem,env(safe-area-inset-bottom))] text-center lg:max-w-xl lg:justify-center lg:px-20 lg:text-left">

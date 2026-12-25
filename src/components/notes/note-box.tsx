@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Heart, Trash2 } from "lucide-react";
-import { Envelope } from "@/components/dashboard/note-card";
+import { Pinky } from "@/components/illustrations/pinky";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useConfirm } from "@/components/ui/confirm";
@@ -70,7 +70,11 @@ export function NoteBox({
     <>
       {notes.length === 0 ? (
         <Card>
-          <EmptyState art={<Envelope className="w-28" />} title="Your letterbox" action={emptyAction}>
+          <EmptyState
+            art={<Pinky variant="note" sizes="128px" className="h-44 aspect-[2/3] rounded-[2rem]" />}
+            title="Your letterbox"
+            action={emptyAction}
+          >
             Little notes will be kept here, so you can come back to them whenever you like.
           </EmptyState>
         </Card>
@@ -85,7 +89,7 @@ export function NoteBox({
               onClick={() => open(note)}
               className="flex items-center gap-4 rounded-2xl border border-border/70 bg-linear-to-br from-petal to-card p-5 text-left shadow-lift transition-transform duration-200 ease-petal outline-none focus-visible:ring-4 focus-visible:ring-ring/35 active:scale-[0.98]"
             >
-              <Envelope className="w-20 shrink-0" />
+              <Pinky variant="note" sizes="80px" className="h-24 aspect-[2/3] rounded-2xl" />
               <span className="min-w-0">
                 <span className="font-display block text-2xl leading-tight font-semibold">
                   {messageKindLabel(note.kind)}

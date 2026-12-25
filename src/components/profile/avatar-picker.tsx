@@ -80,7 +80,7 @@ export function AvatarPicker({ name, url }: { name: string; url: string | null }
           aria-label="Add your photo"
           onClick={openPicker}
         >
-          <Avatar name={name} url={null} className="size-28 text-5xl" />
+          <Avatar name={name} url={null} pinky className="size-28 text-5xl" />
           {badge}
         </Button>
       )}

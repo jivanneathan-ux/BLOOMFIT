@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
-import { GrowthFlower, HabitFlower } from "@/components/illustrations/flower";
+import { HabitFlower } from "@/components/illustrations/flower";
+import { Pinky } from "@/components/illustrations/pinky";
 import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -45,7 +46,7 @@ async function History({ searchParams }: { searchParams: PageProps<"/workouts/hi
     return (
       <Card>
         <EmptyState
-          art={<GrowthFlower stage="seed" className="h-36" />}
+          art={<Pinky variant="gym" sizes="128px" className="h-44 aspect-[2/3] rounded-[2rem]" />}
           title="Your first session is waiting"
           action={
             <Button asChild>

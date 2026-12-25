@@ -3,6 +3,7 @@
 import { useDeferredValue, useOptimistic, useState } from "react";
 import { Heart, Plus, Search } from "lucide-react";
 import { MealArt } from "@/components/illustrations/meal-art";
+import { Pinky } from "@/components/illustrations/pinky";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -78,7 +79,13 @@ export function FoodsManager({ foods }: { foods: Food[] }) {
       {visible.length === 0 ? (
         <Card>
           <EmptyState
-            art={<MealArt imageKey={null} className="size-24 rounded-full" />}
+            art={
+              foods.length === 0 ? (
+                <Pinky variant="food" sizes="128px" className="h-44 aspect-[2/3] rounded-[2rem]" />
+              ) : (
+                <MealArt imageKey={null} className="size-24 rounded-full" />
+              )
+            }
             title={foods.length === 0 ? "Your foods live here" : "Nothing found"}
             action={
               <Button variant="soft" onClick={() => open(null)}>
