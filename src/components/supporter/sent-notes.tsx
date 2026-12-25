@@ -14,7 +14,11 @@ import { messageKindLabel } from "@/lib/encouragement";
 
 const SHOWN = 5;
 
-export function SentNotes({ notes }: { notes: (SentNote & { sent: string; opened: string | null })[] }) {
+export function SentNotes({
+  notes,
+}: {
+  notes: (SentNote & { sent: string; opened: string | null; scheduled: string | null })[];
+}) {
   const [showAll, setShowAll] = useState(false);
   const { run } = useAction();
   const confirm = useConfirm();
@@ -48,9 +52,13 @@ export function SentNotes({ notes }: { notes: (SentNote & { sent: string; opened
                 </p>
                 {note.title ? <p className="font-semibold break-words">{note.title}</p> : null}
                 <p className="line-clamp-4 break-words whitespace-pre-wrap">{note.body}</p>
-                {note.waiting || note.opened ? (
+                {note.scheduled || note.waiting || note.opened ? (
                   <p className="mt-1 text-[0.8125rem] font-semibold text-rose-ink">
-                    {note.waiting ? "Waiting for her to join" : `Opened ${note.opened}`}
+                    {note.scheduled
+                      ? `Scheduled for ${note.scheduled}`
+                      : note.waiting
+                        ? "Waiting for her to join"
+                        : `Opened ${note.opened}`}
                   </p>
                 ) : null}
               </div>

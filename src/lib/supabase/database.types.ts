@@ -468,8 +468,10 @@ export type Database = {
         Row: {
           body: string;
           created_at: string;
+          deliver_at: string;
           id: string;
           kind: Database["public"]["Enums"]["message_kind"];
+          notified_at: string | null;
           recipient_id: string | null;
           sender_id: string;
           title: string | null;
@@ -479,8 +481,10 @@ export type Database = {
         Insert: {
           body: string;
           created_at?: string;
+          deliver_at?: string;
           id?: string;
           kind?: Database["public"]["Enums"]["message_kind"];
+          notified_at?: string | null;
           recipient_id?: string | null;
           sender_id: string;
           title?: string | null;
@@ -489,8 +493,10 @@ export type Database = {
         Update: {
           body?: string;
           created_at?: string;
+          deliver_at?: string;
           id?: string;
           kind?: Database["public"]["Enums"]["message_kind"];
+          notified_at?: string | null;
           recipient_id?: string | null;
           sender_id?: string;
           title?: string | null;

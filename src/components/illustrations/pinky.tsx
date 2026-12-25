@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { cn } from "@/lib/utils";
 
-export type PinkyVariant = "face" | "main" | "food" | "gym" | "note" | "sleep";
+export type PinkyVariant = "face" | "main" | "food" | "gym" | "note" | "sleep" | "cheer";
 
 const SRC: Record<PinkyVariant, string> = {
   face: "/mascot/pinky-face.webp",
@@ -10,11 +10,12 @@ const SRC: Record<PinkyVariant, string> = {
   gym: "/mascot/pinky-gym.webp",
   note: "/mascot/pinky-note.webp",
   sleep: "/mascot/pinky-sleep.webp",
+  cheer: "/mascot/pinky-cheer.webp",
 };
 
 /**
  * Pinky, her little panda companion: waving hello, holding a meal, ready for
- * the gym, carrying a love note, or resting. The full-body paintings are
+ * the gym, carrying a love note, resting, or cheering her on. The full-body paintings are
  * portrait, so give the frame an aspect such as `aspect-[2/3]` alongside its
  * height; `face` is a square head crop for avatars.
  */

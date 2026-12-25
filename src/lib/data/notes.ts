@@ -12,17 +12,19 @@ export interface Note {
   title: string | null;
   body: string;
   created_at: string;
+  deliver_at: string;
   read_at: string | null;
   is_favourite: boolean;
 }
 
-/** Notes sent to her, newest first. */
+/** Notes sent to her, newest first. Scheduled notes appear once their time arrives. */
 export const getNotes = cache(async (viewer: Viewer, limit = 200): Promise<Note[]> => {
   const data = await rows(
     viewer.supabase
       .from("personal_messages")
-      .select("id, kind, title, body, created_at, message_states(read_at, is_favourite, user_id)")
+      .select("id, kind, title, body, created_at, deliver_at, message_states(read_at, is_favourite, user_id)")
       .eq("recipient_id", viewer.userId)
+      .lte("deliver_at", new Date().toISOString())
       .order("created_at", { ascending: false })
       .limit(limit),
     "your notes",
@@ -44,6 +46,9 @@ export interface SentNote {
   title: string | null;
   body: string;
   created_at: string;
+  deliver_at: string;
+  /** Its delivery time is still in the future. */
+  isScheduled: boolean;
   waiting: boolean;
   /** Only present when she chose to share read receipts. */
   read_at: string | null;
@@ -53,7 +58,7 @@ export async function getSentNotes(viewer: Viewer, limit = 200): Promise<SentNot
   const data = await rows(
     viewer.supabase
       .from("personal_messages")
-      .select("id, kind, title, body, created_at, recipient_id, message_states(read_at)")
+      .select("id, kind, title, body, created_at, deliver_at, recipient_id, message_states(read_at)")
       .eq("sender_id", viewer.userId)
       .order("created_at", { ascending: false })
       .limit(limit),
@@ -61,7 +66,12 @@ export async function getSentNotes(viewer: Viewer, limit = 200): Promise<SentNot
   );
   return data.map(({ message_states, recipient_id, ...note }) => {
     const states = Array.isArray(message_states) ? message_states : message_states ? [message_states] : [];
-    return { ...note, waiting: recipient_id === null, read_at: states[0]?.read_at ?? null };
+    return {
+      ...note,
+      isScheduled: new Date(note.deliver_at).getTime() > Date.now(),
+      waiting: recipient_id === null,
+      read_at: states[0]?.read_at ?? null,
+    };
   });
 }
 

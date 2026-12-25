@@ -108,9 +108,11 @@ export function Sheet({
                     />
                     <div className="flex items-start justify-between gap-3">
                       <div className={cn("min-w-0", hideTitle && "sr-only")}>
-                        <Dialog.Title className="text-[1.7rem] leading-tight">{title}</Dialog.Title>
+                        <Dialog.Title className="text-[1.45rem] leading-tight break-words sm:text-[1.7rem]">
+                          {title}
+                        </Dialog.Title>
                         {description ? (
-                          <Dialog.Description className="mt-1 text-sm text-muted-foreground">
+                          <Dialog.Description className="mt-1 text-sm text-muted-foreground break-words">
                             {description}
                           </Dialog.Description>
                         ) : null}

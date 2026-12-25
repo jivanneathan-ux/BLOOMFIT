@@ -45,6 +45,7 @@ async function Supporter() {
               ...note,
               sent: formatMoment(note.created_at, timezone),
               opened: note.read_at ? formatMoment(note.read_at, timezone) : null,
+              scheduled: note.isScheduled ? formatMoment(note.deliver_at, timezone) : null,
             }))}
           />
         </div>

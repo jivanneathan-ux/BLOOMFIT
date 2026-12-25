@@ -1,4 +1,5 @@
 import { createHash, timingSafeEqual } from "node:crypto";
+import { announceDueNotes } from "@/lib/due-notes";
 import { isPushConfigured, sendPush } from "@/lib/push";
 import { REMINDER_INFO } from "@/lib/reminders";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -27,7 +28,8 @@ export async function POST(request: Request) {
       return { target: { endpoint, p256dh, auth_key }, message: { title, body, url, tag: kind } };
     }),
   );
-  return answer(result, 200);
+  const notes = await announceDueNotes();
+  return answer({ sent: result.sent + notes.sent, expired: result.expired + notes.expired }, 200);
 }
 
 const answer = (body: object, status: number) =>

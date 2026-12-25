@@ -10,7 +10,12 @@ import { noteSchema } from "@/lib/validation/schemas";
 import type { ActionResult } from "./result";
 import { databaseFailure, done, failure, invalid, refreshApp } from "./support";
 
-export async function sendNote(input: { kind: string; title: string; body: string }): Promise<ActionResult> {
+export async function sendNote(input: {
+  kind: string;
+  title: string;
+  body: string;
+  deliver_at?: string | null;
+}): Promise<ActionResult> {
   const viewer = await requireSupporter();
   const parsed = noteSchema.safeParse(input);
   if (!parsed.success) return invalid(parsed.error);
@@ -25,12 +30,22 @@ export async function sendNote(input: { kind: string; title: string; body: strin
 
   // Without a connection the note waits, and reaches her when she joins.
   const recipient = link.data?.owner_id ?? null;
-  const { error } = await viewer.supabase
-    .from("personal_messages")
-    .insert({ ...parsed.data, sender_id: viewer.userId, recipient_id: recipient });
+  const now = new Date();
+  const deliverAt = parsed.data.deliver_at ? new Date(parsed.data.deliver_at) : now;
+  const scheduled = deliverAt.getTime() > now.getTime() + 1000;
+  const { error } = await viewer.supabase.from("personal_messages").insert({
+    kind: parsed.data.kind,
+    title: parsed.data.title,
+    body: parsed.data.body,
+    sender_id: viewer.userId,
+    recipient_id: recipient,
+    deliver_at: deliverAt.toISOString(),
+    // Immediate notes are announced below, so the cron route must not send them again.
+    notified_at: scheduled ? null : now.toISOString(),
+  });
   if (error) return databaseFailure(error, "send note");
 
-  if (recipient) after(() => announceNote(recipient));
+  if (recipient && !scheduled) after(() => announceNote(recipient));
   refreshApp();
   return done();
 }

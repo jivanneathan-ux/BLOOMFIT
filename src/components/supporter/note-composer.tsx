@@ -12,14 +12,39 @@ import { MESSAGE_KINDS, NOTE_IDEAS, type MessageKind } from "@/lib/encouragement
 
 const MAX = 4000;
 
+/** A local datetime-local value such as tomorrow at nine in the morning. */
+function localInput(date: Date) {
+  const pad = (value: number) => String(value).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
+function tomorrowAtNine() {
+  const date = new Date();
+  date.setDate(date.getDate() + 1);
+  date.setHours(9, 0, 0, 0);
+  return localInput(date);
+}
+
 export function NoteComposer({ name, connected }: { name: string; connected: boolean }) {
   const [kind, setKind] = useState<MessageKind>("encouragement");
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [idea, setIdea] = useState(0);
+  const [when, setWhen] = useState<"now" | "later">("now");
+  const [deliverAt, setDeliverAt] = useState(tomorrowAtNine);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const { run, pending } = useAction();
   const ideas = NOTE_IDEAS[kind];
+  const scheduledFor =
+    when === "later"
+      ? new Date(deliverAt).toLocaleString(undefined, {
+          weekday: "short",
+          day: "numeric",
+          month: "short",
+          hour: "numeric",
+          minute: "2-digit",
+        })
+      : null;
 
   return (
     <Card className="bg-linear-to-b from-blush to-card">
@@ -32,18 +57,33 @@ export function NoteComposer({ name, connected }: { name: string; connected: boo
         className="grid gap-4"
         onSubmit={(event) => {
           event.preventDefault();
-          run(() => sendNote({ kind, title, body }), {
-            success: connected ? "Sent with love 💌" : "Saved. It arrives as soon as you're connected.",
-            onSuccess: () => {
-              setTitle("");
-              setBody("");
-              setErrors({});
+          run(
+            () =>
+              sendNote({
+                kind,
+                title,
+                body,
+                deliver_at: when === "later" ? new Date(deliverAt).toISOString() : null,
+              }),
+            {
+              success: scheduledFor
+                ? `Scheduled. It will arrive ${scheduledFor}.`
+                : connected
+                  ? "Sent with love 💌"
+                  : "Saved. It arrives as soon as you're connected.",
+              onSuccess: () => {
+                setTitle("");
+                setBody("");
+                setErrors({});
+                setWhen("now");
+                setDeliverAt(tomorrowAtNine());
+              },
+              onError: (_, fields) => {
+                setErrors(fields ?? {});
+                return Boolean(fields);
+              },
             },
-            onError: (_, fields) => {
-              setErrors(fields ?? {});
-              return Boolean(fields);
-            },
-          });
+          );
         }}
       >
         <PillGroup
@@ -78,8 +118,27 @@ export function NoteComposer({ name, connected }: { name: string; connected: boo
         >
           <Sparkles aria-hidden /> Give me an idea
         </Button>
+        <PillGroup
+          label="When it arrives"
+          value={when}
+          onChange={setWhen}
+          options={[
+            { value: "now", label: "Now" },
+            { value: "later", label: "Schedule it" },
+          ]}
+        />
+        {when === "later" ? (
+          <Field label="Arrives" error={errors.deliver_at}>
+            <Input
+              type="datetime-local"
+              value={deliverAt}
+              min={localInput(new Date())}
+              onChange={(event) => setDeliverAt(event.target.value)}
+            />
+          </Field>
+        ) : null}
         <Button type="submit" size="lg" pending={pending}>
-          <Send aria-hidden /> Send note
+          <Send aria-hidden /> {when === "later" ? "Schedule note" : "Send note"}
         </Button>
       </form>
     </Card>

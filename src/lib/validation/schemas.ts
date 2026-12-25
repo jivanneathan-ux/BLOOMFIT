@@ -230,11 +230,21 @@ export type HabitInput = z.input<typeof habitSchema>;
 
 /* ---- Notes and reminders ------------------------------------------------ */
 
-export const noteSchema = z.object({
-  kind: z.enum(["encouragement", "weekly_note", "workout_motivation", "personal"]),
-  title: optionalText(120),
-  body: requiredText(4000, "Write her a few words first"),
-});
+export const noteSchema = z
+  .object({
+    kind: z.enum(["encouragement", "weekly_note", "workout_motivation", "personal"]),
+    title: optionalText(120),
+    body: requiredText(4000, "Write her a few words first"),
+    deliver_at: z.string().datetime({ offset: true }).nullable().optional(),
+  })
+  .refine((value) => !value.deliver_at || new Date(value.deliver_at).getTime() > Date.now() - 60_000, {
+    path: ["deliver_at"],
+    message: "Choose a time in the future",
+  })
+  .refine(
+    (value) => !value.deliver_at || new Date(value.deliver_at).getTime() <= Date.now() + 366 * 86_400_000,
+    { path: ["deliver_at"], message: "Choose a time within the next year" },
+  );
 
 export const reminderSchema = z.object({
   kind: z.enum([
