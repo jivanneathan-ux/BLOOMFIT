@@ -18,6 +18,25 @@ import { cn } from "@/lib/utils";
 
 type Status = PushSupport | "checking" | "on";
 
+/** Remembering the test ticked its box keeps the checklist honest after a reload. */
+const TESTED_KEY = "bloomfit-push-tested";
+
+function readTested() {
+  try {
+    return window.localStorage.getItem(TESTED_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function rememberTested() {
+  try {
+    window.localStorage.setItem(TESTED_KEY, "1");
+  } catch {
+    // Private mode may refuse; the tick simply will not stick.
+  }
+}
+
 /** Asks for permission only after a tap, and explains what is missing otherwise. */
 export function PushPanel({
   publicKey,
@@ -42,6 +61,7 @@ export function PushPanel({
       .then((subscription) => {
         if (current) {
           setInstalled(isInstalled());
+          setTested(readTested());
           setStatus(
             support === "ready" && subscription && devices.includes(subscription.endpoint) ? "on" : support,
           );
@@ -144,7 +164,10 @@ export function PushPanel({
           onClick={() =>
             run(() => sendTestNotification(), {
               success: "Sent. It should appear in a moment.",
-              onSuccess: () => setTested(true),
+              onSuccess: () => {
+                setTested(true);
+                rememberTested();
+              },
             })
           }
         >

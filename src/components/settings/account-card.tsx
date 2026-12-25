@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useState, useTransition } from "react";
-import { KeyRound, Trash2 } from "lucide-react";
+import { Download, KeyRound, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Notice, PasswordField, SubmitButton } from "@/components/auth/auth-form";
 import { SignOutButton } from "@/components/profile/sign-out-button";
@@ -26,6 +26,15 @@ export function AccountCard({ email, deletes }: { email: string | null; deletes:
         >
           <KeyRound aria-hidden /> Change password
         </Button>
+        <Button variant="soft" asChild>
+          <a href="/api/export">
+            <Download aria-hidden /> Download my data
+          </a>
+        </Button>
+        <p className="text-[0.8125rem] text-muted-foreground">
+          A JSON copy of your records — meals, workouts, measurements, habits, water and notes. Progress
+          photos stay in your gallery and aren&apos;t part of the file.
+        </p>
         <SignOutButton className="h-11" />
         <Button
           variant="ghost"

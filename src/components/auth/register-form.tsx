@@ -24,7 +24,7 @@ export function RegisterForm() {
         <MailCheck className="mx-auto size-12 text-rose-ink" strokeWidth={1.4} aria-hidden />
         <AuthHeading title="Check your inbox">
           We sent a link to <strong className="font-semibold text-foreground">{state.data}</strong>. Open it
-          on this device to finish.
+          to finish signing in.
         </AuthHeading>
         <Button asChild variant="soft" className="w-full">
           <Link href="/login">Back to sign in</Link>

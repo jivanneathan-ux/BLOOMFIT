@@ -32,7 +32,8 @@ _The screenshots show an invented person._
 ## Private by design
 
 Two accounts, by invitation only. Her diary, photos and measurements are hers alone, and the database enforces
-it. Her supporter sees totals she switches on, one by one. [How it works](docs/SECURITY.md)
+it. Her supporter sees totals she switches on, one by one. She can download a copy of her records from Settings
+any time. [How it works](docs/SECURITY.md)
 
 Personal details never belong in this repository. They are typed into the app, or preloaded straight into the
 private database.
