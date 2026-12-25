@@ -99,7 +99,7 @@ describe("signing up", () => {
     expect(counts).toEqual({
       days: 7,
       exercises: 33,
-      foods: 24,
+      foods: 56,
       confirmed_foods: 0,
       habits: 8,
       planned_meals: 21,

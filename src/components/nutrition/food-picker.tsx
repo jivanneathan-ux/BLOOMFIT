@@ -13,6 +13,7 @@ const normalise = (text: string) =>
   text
     .normalize("NFKD")
     .replace(/[\u0300-\u036f]/g, "")
+    .replace(/['’]/g, "")
     .toLowerCase();
 
 export const matchesFood = (food: Pick<Food, "name" | "category">, query: string) => {

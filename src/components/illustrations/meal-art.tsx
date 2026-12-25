@@ -5,6 +5,10 @@ import { cn } from "@/lib/utils";
 /** Meals with a painted picture in /public/meals. */
 const PAINTED = new Set([
   "banana-milk",
+  "brand-burger",
+  "brand-crispy-chicken-burger",
+  "brand-pitta",
+  "brand-sub",
   "chicken-donburi",
   "chicken-rice",
   "chicken-rice-bowl",
