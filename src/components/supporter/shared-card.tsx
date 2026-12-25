@@ -1,13 +1,15 @@
 import { GrowthFlower } from "@/components/illustrations/flower";
 import { BadgeIcon } from "@/components/shared/badge-icon";
+import { MomentPrompts } from "@/components/supporter/moment-prompts";
 import { Card, CardHeader } from "@/components/ui/card";
 import type { SharedSummary } from "@/lib/data/notes";
+import type { CelebrationMoment } from "@/lib/moments";
 import { formatDate } from "@/lib/dates";
 import { badgeInfo, stageInfo } from "@/lib/rewards";
 import { compactNumber, plainName, plural, wholeNumber } from "@/lib/utils";
 
 /** Only what she chose to share. Totals, never entries. */
-export function SharedCard({ summary }: { summary: SharedSummary }) {
+export function SharedCard({ summary, moments }: { summary: SharedSummary; moments: CelebrationMoment[] }) {
   const { growth, badges, workouts, habits, water, nutrition, weight } = summary;
   const facts = [
     workouts
@@ -66,6 +68,7 @@ export function SharedCard({ summary }: { summary: SharedSummary }) {
           </figcaption>
         </figure>
       ) : null}
+      <MomentPrompts moments={moments} />
       {facts.length > 0 ? (
         <dl className="grid grid-cols-2 gap-x-4 gap-y-4">
           {facts.map(({ label, value, note }) => (

@@ -11,25 +11,29 @@ import { PageSkeleton } from "@/components/ui/skeleton";
 import { requireSupporter } from "@/lib/auth/viewer";
 import { getConnection, getSentNotes, getSharedSummary } from "@/lib/data/notes";
 import { formatMoment } from "@/lib/dates";
+import { celebrationMoments } from "@/lib/moments";
 import { themeSchema } from "@/lib/validation/schemas";
 
 export const metadata: Metadata = { title: "For her" };
 
-export default function SupporterPage() {
+export default function SupporterPage({ searchParams }: PageProps<"/supporter">) {
   return (
     <Suspense fallback={<PageSkeleton cards={3} />}>
-      <Supporter />
+      <Supporter searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function Supporter() {
+async function Supporter({ searchParams }: Pick<PageProps<"/supporter">, "searchParams">) {
   const viewer = await requireSupporter();
-  const [connection, notes, summary] = await Promise.all([
+  const [connection, notes, summary, params] = await Promise.all([
     getConnection(viewer),
     getSentNotes(viewer),
     getSharedSummary(viewer),
+    searchParams,
   ]);
+  const draft = typeof params.note === "string" ? params.note.trim().slice(0, 4000) : "";
+  const moments = summary ? celebrationMoments(summary) : [];
   const { timezone, display_name } = viewer.profile;
   const partner = connection?.partner_name ?? null;
   return (
@@ -39,7 +43,12 @@ async function Supporter() {
       <div className="grid gap-4 lg:grid-cols-2 lg:items-start lg:gap-5">
         <div className="grid gap-4 lg:gap-5">
           {connection ? null : <ConnectCard />}
-          <NoteComposer name={partner ?? "her"} connected={connection !== null} />
+          <NoteComposer
+            key={draft || "blank"}
+            name={partner ?? "her"}
+            connected={connection !== null}
+            initialNote={draft || undefined}
+          />
           <SentNotes
             notes={notes.map((note) => ({
               ...note,
@@ -50,7 +59,7 @@ async function Supporter() {
           />
         </div>
         <div className="grid gap-4 lg:gap-5">
-          {summary ? <SharedCard summary={summary} /> : null}
+          {summary ? <SharedCard summary={summary} moments={moments} /> : null}
           <SupporterSettings key={display_name} name={display_name} partner={partner} />
           <ThemeCard theme={themeSchema.catch("light").parse(viewer.profile.theme)} />
           <AccountCard

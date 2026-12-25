@@ -24,6 +24,18 @@ export const MESSAGE_KINDS: { kind: MessageKind; label: string; hint: string }[]
 export const messageKindLabel = (kind: MessageKind) =>
   MESSAGE_KINDS.find((entry) => entry.kind === kind)?.label ?? "Note";
 
+/** One-tap lines the supporter can add to a note he is writing. */
+export const NOTE_QUICK_PHRASES: string[] = [
+  "Proud of you, always. 🌷",
+  "One day at a time — you've got this.",
+  "Rest is part of the training too. 💤",
+  "Small steps add up. Look how far you've come.",
+  "I'm rooting for you today. 💪",
+  "Drink some water for me, okay? 💧",
+  "Whatever today brings, I'm here.",
+  "You make hard things look graceful.",
+];
+
 /** Starting points for the supporter. Nothing is ever sent on its own. */
 export const NOTE_IDEAS: Record<MessageKind, string[]> = {
   encouragement: [

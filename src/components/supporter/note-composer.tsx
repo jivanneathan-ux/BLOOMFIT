@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Send, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
@@ -8,7 +8,7 @@ import { Field, Input, Textarea } from "@/components/ui/field";
 import { PillGroup } from "@/components/ui/segmented";
 import { useAction } from "@/hooks/use-action";
 import { sendNote } from "@/lib/actions/notes";
-import { MESSAGE_KINDS, NOTE_IDEAS, type MessageKind } from "@/lib/encouragement";
+import { MESSAGE_KINDS, NOTE_IDEAS, NOTE_QUICK_PHRASES, type MessageKind } from "@/lib/encouragement";
 
 const MAX = 4000;
 
@@ -25,10 +25,25 @@ function tomorrowAtNine() {
   return localInput(date);
 }
 
-export function NoteComposer({ name, connected }: { name: string; connected: boolean }) {
+export function NoteComposer({
+  name,
+  connected,
+  initialNote,
+}: {
+  name: string;
+  connected: boolean;
+  /** A celebration draft handed over from the shared summary, ready to make his own. */
+  initialNote?: string;
+}) {
   const [kind, setKind] = useState<MessageKind>("encouragement");
   const [title, setTitle] = useState("");
-  const [body, setBody] = useState("");
+  const [body, setBody] = useState(initialNote ?? "");
+
+  useEffect(() => {
+    // The draft now lives in the textarea; take it out of the address bar
+    // without a navigation, which would remount this form empty.
+    if (initialNote) window.history.replaceState({}, "", "/supporter#write-note");
+  }, [initialNote]);
   const [idea, setIdea] = useState(0);
   const [when, setWhen] = useState<"now" | "later">("now");
   const [deliverAt, setDeliverAt] = useState(tomorrowAtNine);
@@ -46,8 +61,14 @@ export function NoteComposer({ name, connected }: { name: string; connected: boo
         })
       : null;
 
+  const addPhrase = (phrase: string) =>
+    setBody((current) => {
+      const separator = current === "" || /\s$/.test(current) ? "" : " ";
+      return `${current}${separator}${phrase}`.slice(0, MAX);
+    });
+
   return (
-    <Card className="bg-linear-to-b from-blush to-card">
+    <Card id="write-note" className="scroll-mt-24 bg-linear-to-b from-blush to-card">
       <CardHeader
         title={`Write to ${name}`}
         description={MESSAGE_KINDS.find((entry) => entry.kind === kind)?.hint}
@@ -107,6 +128,21 @@ export function NoteComposer({ name, connected }: { name: string; connected: boo
             onChange={(event) => setBody(event.target.value)}
           />
         </Field>
+        <div className="-mt-1">
+          <p className="mb-1.5 text-[0.8125rem] font-medium text-muted-foreground">Add a line</p>
+          <div className="flex flex-wrap gap-1.5">
+            {NOTE_QUICK_PHRASES.map((phrase) => (
+              <button
+                key={phrase}
+                type="button"
+                onClick={() => addPhrase(phrase)}
+                className="rounded-full border border-border bg-card px-3 py-1 text-[0.8125rem] shadow-card transition-colors outline-none hover:bg-muted focus-visible:ring-4 focus-visible:ring-ring/35"
+              >
+                {phrase}
+              </button>
+            ))}
+          </div>
+        </div>
         <Button
           variant="ghost"
           size="sm"
