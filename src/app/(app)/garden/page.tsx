@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { Sprout } from "lucide-react";
 import { BadgeWall } from "@/components/garden/badge-wall";
 import { Flower3D } from "@/components/garden/flower-3d";
 import { Flowerbed3D } from "@/components/garden/flowerbed-3d";
+import { Island3D } from "@/components/garden/island-3d";
 import { StageUpCelebration } from "@/components/garden/stage-up";
 import { StagePath } from "@/components/garden/stage-path";
 import { GrowthFlower } from "@/components/illustrations/flower";
@@ -113,6 +115,27 @@ async function Garden() {
             />
           </Card>
         ) : null}
+        <Card>
+          <CardHeader title="Her island" description="Every strong month plants something new" />
+          <Island3D
+            months={[...months]
+              .sort((a, b) => a.month.localeCompare(b.month))
+              .filter((month) => month.workouts > 0)
+              .map((month) => ({
+                label: formatDate(month.month, "monthName"),
+                workouts: month.workouts,
+              }))}
+            fallback={
+              <div className="flex h-full flex-col items-center justify-center gap-2 p-6 text-center">
+                <Sprout className="size-10 text-sage-ink" aria-hidden />
+                <p className="text-sm text-muted-foreground">
+                  Her island grows here, one strong month at a time.
+                </p>
+              </div>
+            }
+            className="h-72 w-full"
+          />
+        </Card>
         <BadgeWall earned={badges} />
       </div>
     </div>

@@ -23,6 +23,7 @@ interface Scene {
  * every few seconds), "sleepy" (nightcap on, heavy eyelids, slow nodding)
  * and "dance" (twirling, arms up, hearts — for celebrations).
  * `letter` puts a sealed envelope in her paws; `accessory` is a badge win she wears.
+ * "squat"/"press"/"stretch" are her workout-buddy loops beside an exercise.
  * `interactive={false}` is for decorative spots inside links: she still
  * sways and turns on her own, but taps pass through.
  */
@@ -562,6 +563,9 @@ function buildScene(
     armLeftBase = letter ? -0.25 : next === "sleepy" ? -0.3 : -0.55;
     armRight.rotation.z = next === "dance" ? 2.55 : armRightBase;
     armLeft.rotation.z = next === "dance" ? -2.55 : armLeftBase;
+    const holdX = letter ? -0.85 : 0;
+    armRight.rotation.x = holdX;
+    armLeft.rotation.x = holdX;
     if (next === "cheer") nextCheerAt = elapsed + 0.25;
     if (next === "dance") nextDanceHeartsAt = elapsed + 0.4;
   };
@@ -644,6 +648,9 @@ function buildScene(
       !dragging &&
       mood !== "sleepy" &&
       mood !== "dance" &&
+      mood !== "squat" &&
+      mood !== "press" &&
+      mood !== "stretch" &&
       performance.now() - lastTouch > 3500
     ) {
       targetY += delta * 0.2;
@@ -699,13 +706,39 @@ function buildScene(
       if (mood === "dance") {
         armRight.rotation.z = 2.55 + Math.sin(t * 6) * 0.35 + Math.sin(waveAge * 11) * 0.38 * wave;
         armLeft.rotation.z = -2.55 + Math.sin(t * 6 + Math.PI) * 0.35;
+      } else if (mood === "squat") {
+        const bend = Math.pow((Math.sin(t * 2.6) + 1) / 2, 1.4);
+        armLeft.rotation.x = -bend * 0.85;
+        armRight.rotation.x = -bend * 0.85;
+        armLeft.rotation.z = armLeftBase + bend * 0.15;
+        armRight.rotation.z = armRightBase - bend * 0.15;
+        panda.position.y = -bend * 0.26;
+        panda.rotation.x = rotX + bend * 0.3;
+        head.rotation.x = bend * 0.18;
+      } else if (mood === "press") {
+        const punchRight = (Math.sin(t * 3.4) + 1) / 2;
+        const punchLeft = (Math.sin(t * 3.4 + Math.PI) + 1) / 2;
+        armRight.rotation.x = -0.5 - punchRight * 0.85;
+        armLeft.rotation.x = -0.5 - punchLeft * 0.85;
+        armRight.rotation.z = 0.45 + punchRight * 0.3;
+        armLeft.rotation.z = -0.45 - punchLeft * 0.3;
+        panda.position.y = Math.abs(Math.sin(t * 3.4)) * 0.04;
+        panda.rotation.y = rotY + Math.sin(t * 3.4) * 0.09;
+      } else if (mood === "stretch") {
+        armRight.rotation.x = 0;
+        armLeft.rotation.x = 0;
+        armRight.rotation.z = 2.5 + Math.sin(t * 1.5) * 0.35;
+        armLeft.rotation.z = -2.5 + Math.sin(t * 1.5 + Math.PI) * 0.35;
+        panda.position.y = Math.abs(Math.sin(t * 1.5)) * 0.03;
       } else {
         armRight.rotation.z = armRightBase + Math.sin(t * 1.8) * 0.07 + Math.sin(waveAge * 11) * 0.38 * wave;
         armLeft.rotation.z = armLeftBase;
       }
       const waveHop = waveAge < 0.9 ? Math.abs(Math.sin(waveAge * 5.2)) * 0.14 * wave : 0;
       const danceBounce = mood === "dance" ? Math.abs(Math.sin(t * 6)) * 0.09 : 0;
-      panda.position.y = waveHop + danceBounce;
+      if (mood !== "squat" && mood !== "press" && mood !== "stretch") {
+        panda.position.y = waveHop + danceBounce;
+      }
       head.rotation.z += Math.sin(waveAge * 5.2) * 0.08 * wave;
     }
 

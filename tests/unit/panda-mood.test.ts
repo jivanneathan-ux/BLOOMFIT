@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { accessoryForBadges, isSleepyHour, waterPandaMood } from "@/lib/panda-mood";
+import { accessoryForBadges, buddyMoodFor, isSleepyHour, waterPandaMood } from "@/lib/panda-mood";
 
 describe("isSleepyHour", () => {
   it("is sleepy from 22:00 until 05:00", () => {
@@ -58,5 +58,24 @@ describe("accessoryForBadges", () => {
     expect(accessoryForBadges([badge("week_strong"), badge("rhythm_2")])).toBe("scarf");
     expect(accessoryForBadges([badge("week_hydration"), badge("week_new_best")])).toBe("hat");
     expect(accessoryForBadges([badge("week_new_best"), badge("week_hydration")])).toBe("medal");
+  });
+});
+
+describe("buddyMoodFor", () => {
+  it("squats for leg exercises", () => {
+    expect(buddyMoodFor("strength", ["quadriceps", "glutes"])).toBe("squat");
+    expect(buddyMoodFor("bodyweight", ["hamstrings", "calves"])).toBe("squat");
+    expect(buddyMoodFor("strength", ["hip abductors"])).toBe("squat");
+  });
+
+  it("presses for upper-body work", () => {
+    expect(buddyMoodFor("strength", ["chest", "triceps"])).toBe("press");
+    expect(buddyMoodFor("assisted", ["lats", "biceps"])).toBe("press");
+    expect(buddyMoodFor("strength", [])).toBe("press");
+  });
+
+  it("stretches for timed and cardio work, whatever it targets", () => {
+    expect(buddyMoodFor("timed", ["glutes"])).toBe("stretch");
+    expect(buddyMoodFor("cardio", ["quadriceps"])).toBe("stretch");
   });
 });

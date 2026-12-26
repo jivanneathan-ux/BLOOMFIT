@@ -14,7 +14,9 @@ import {
 import { HabitFlower } from "@/components/illustrations/flower";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Panda3D } from "@/components/shared/panda-3d";
 import { ExerciseFigure } from "@/components/workouts/exercise-figure";
+import { buddyMoodFor } from "@/lib/panda-mood";
 import type { LastTime } from "@/lib/data/workouts";
 import { formatDate } from "@/lib/dates";
 import { MAX_SETS, isExerciseDone, type missingFrom, type SetDraft } from "@/lib/session";
@@ -147,6 +149,17 @@ export function ExerciseCard({
                 animate={open}
                 className="aspect-16/9"
               />
+              {open ? (
+                <span aria-hidden className="pointer-events-none absolute bottom-1 left-2 block">
+                  <Panda3D
+                    mood={buddyMoodFor(exercise.kind, exercise.muscles)}
+                    interactive={false}
+                    spin={false}
+                    hint={false}
+                    className="h-28 w-24"
+                  />
+                </span>
+              ) : null}
               <Button
                 variant="outline"
                 size="sm"

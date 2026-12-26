@@ -1,4 +1,4 @@
-export type PandaMood = "idle" | "cheer" | "sleepy" | "dance";
+export type PandaMood = "idle" | "cheer" | "sleepy" | "dance" | "squat" | "press" | "stretch";
 
 /** Pinky winds down late at night. */
 export function isSleepyHour(hour: number): boolean {
@@ -31,6 +31,17 @@ const ACCESSORIES: Record<string, Exclude<PandaAccessory, "none">> = {
   week_habits: "scarf",
   week_recovery: "scarf",
 };
+
+export type BuddyMood = "squat" | "press" | "stretch";
+
+const LEG_HINTS = ["quad", "glute", "hamstring", "calf", "calves", "leg", "hip", "adductor", "abductor"];
+
+/** How Pinky trains along beside an exercise: legs squat, arms press, the rest stretch. */
+export function buddyMoodFor(kind: string, muscles: string[]): BuddyMood {
+  if (kind === "timed" || kind === "cardio") return "stretch";
+  const legs = muscles.some((muscle) => LEG_HINTS.some((hint) => muscle.toLowerCase().includes(hint)));
+  return legs ? "squat" : "press";
+}
 
 /** The accessory from her most recent qualifying badge, newest first. */
 export function accessoryForBadges(badges: { badge_key: string }[]): PandaAccessory {
