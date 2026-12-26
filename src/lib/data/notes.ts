@@ -77,6 +77,26 @@ export async function getSentNotes(viewer: Viewer, limit = 200): Promise<SentNot
 
 /* ---- The connection between the two accounts ---------------------------- */
 
+const liveWorkoutSchema = z.object({
+  session_id: z.string(),
+  title: z.string(),
+  started_at: z.string(),
+  performed_on: z.string(),
+  minutes: z.number(),
+  sets_done: z.number(),
+});
+export type LiveWorkout = z.infer<typeof liveWorkoutSchema>;
+
+/**
+ * Whether she is training right now. The database only answers when she
+ * switched live training sharing on, so this is null almost all the time.
+ */
+export async function getLiveWorkout(viewer: Viewer): Promise<LiveWorkout | null> {
+  const { data, error } = await viewer.supabase.rpc("live_workout");
+  if (error) throw new Error(`Could not see live training: ${error.message}`);
+  return data ? liveWorkoutSchema.parse(data) : null;
+}
+
 const connectionSchema = z.object({
   permission_id: z.string(),
   partner_name: z.string(),

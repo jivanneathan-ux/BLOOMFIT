@@ -5,7 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { AnimatePresence, motion } from "framer-motion";
-import { BellOff, BellRing, ChevronLeft, CloudOff, MoreHorizontal, Trash2 } from "lucide-react";
+import { BellOff, BellRing, ChevronLeft, CloudOff, MoreHorizontal, Trash2, X } from "lucide-react";
+import { Pinky } from "@/components/illustrations/pinky";
 import { Button } from "@/components/ui/button";
 import { useConfirm } from "@/components/ui/confirm";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/components/ui/menu";
@@ -23,6 +24,7 @@ import { useWakeLock } from "@/hooks/use-wake-lock";
 import {
   deleteWorkout,
   finishWorkout,
+  getSessionCheers,
   logSet,
   removeSet,
   swapExercise,
@@ -49,7 +51,7 @@ import {
   type SetDraft,
 } from "@/lib/session";
 import { estimateMinutes, formatClock, suggestProgression, topEndStreak, usesReps } from "@/lib/workouts";
-import { plural } from "@/lib/utils";
+import { plainName, plural } from "@/lib/utils";
 import { ExerciseCard, type SetProblem } from "./exercise-card";
 import { FinishSheet, type FinishAnswers } from "./finish-sheet";
 import { clearSessions, readSession, readSound, writeSession, writeSound, type Rest } from "./storage";
@@ -134,6 +136,7 @@ export function Player({
   const [problem, setProblem] = useState<SetProblem | null>(null);
   const [guide, setGuide] = useState<{ position: number; open: boolean }>({ position: 0, open: false });
   const [finishOpen, setFinishOpen] = useState(false);
+  const [cheer, setCheer] = useState<{ from: string; text: string; count: number } | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [sound, setSound] = useState(readSound);
   const now = useNow(true);
@@ -152,6 +155,41 @@ export function Player({
       }),
     [session.id, drafts, rest, exerciseNotes],
   );
+
+  /* Cheers from afar arrive beside Pinky while she trains. Polling (not a socket)
+     keeps this gentle on battery and signal; seen notes are never shown twice. */
+  const cheerSeen = useRef<Set<string>>(new Set());
+  const cheerCursor = useRef(session.started_at);
+  const cheerTimer = useRef<number | null>(null);
+  useEffect(() => {
+    let alive = true;
+    const poll = async () => {
+      try {
+        const result = await getSessionCheers(session.id, cheerCursor.current);
+        if (!alive || !result.ok) return;
+        cheerCursor.current = new Date().toISOString();
+        const fresh = result.data.filter((item) => !cheerSeen.current.has(item.id));
+        if (fresh.length === 0) return;
+        fresh.forEach((item) => cheerSeen.current.add(item.id));
+        const latest = fresh[fresh.length - 1];
+        setCheer({ from: latest.sender_name, text: latest.body, count: fresh.length });
+        buzz([70, 60, 90]);
+        if (cheerTimer.current) window.clearTimeout(cheerTimer.current);
+        cheerTimer.current = window.setTimeout(() => setCheer(null), 14000);
+      } catch {
+        // No signal right now: the cheer waits and arrives when signal returns.
+      }
+    };
+    void poll();
+    const timer = window.setInterval(() => {
+      if (!document.hidden) void poll();
+    }, 15000);
+    return () => {
+      alive = false;
+      window.clearInterval(timer);
+      if (cheerTimer.current) window.clearTimeout(cheerTimer.current);
+    };
+  }, [session.id]);
 
   /* Saving happens in the background. A set that could not be sent stays on the phone. */
   const [noSignal, setNoSignal] = useState(false);
@@ -395,6 +433,35 @@ export function Player({
           </Menu>
         </div>
         <ProgressBar value={counts.done} max={counts.total} label="Sets done" className="mt-2 h-2" />
+        <AnimatePresence>
+          {cheer ? (
+            <motion.div
+              initial={{ opacity: 0, y: -6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.25 }}
+              role="status"
+              className="mt-3 flex items-center gap-3 rounded-2xl bg-linear-to-r from-blush to-lavender p-2.5 pr-2 shadow-card"
+            >
+              <Pinky variant="cheer" sizes="80px" className="aspect-[2/3] h-16 rounded-xl" />
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-semibold">
+                  {plainName(cheer.from)} is here
+                  {cheer.count > 1 ? ` · ${cheer.count} cheers` : ""}
+                </p>
+                <p className="line-clamp-2 text-sm text-foreground/80">{cheer.text}</p>
+              </div>
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-label="Dismiss cheer"
+                onClick={() => setCheer(null)}
+              >
+                <X aria-hidden />
+              </Button>
+            </motion.div>
+          ) : null}
+        </AnimatePresence>
       </header>
 
       {noSignal && counts.unsaved > 0 ? (

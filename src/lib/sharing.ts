@@ -2,6 +2,7 @@
 export const SHARE_KEYS = [
   "share_achievements",
   "share_workouts",
+  "share_live_workout",
   "share_habits",
   "share_water",
   "share_nutrition",
@@ -18,6 +19,10 @@ export const SHARE_INFO: Record<ShareKey, { label: string; description: string }
   share_workouts: {
     label: "Workout count",
     description: "How many sessions you finished this week, no details",
+  },
+  share_live_workout: {
+    label: "Live training",
+    description: "Shows when a workout is in progress, so he can cheer you on. Nothing else",
   },
   share_habits: {
     label: "Habit total",

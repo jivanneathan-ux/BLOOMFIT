@@ -2,13 +2,24 @@
 
 import { after } from "next/server";
 import { requirePrimary, requireSupporter, requireViewer } from "@/lib/auth/viewer";
+import { getLiveWorkout, type LiveWorkout } from "@/lib/data/notes";
 import { isPushConfigured, sendPush } from "@/lib/push";
 import { REMINDER_INFO } from "@/lib/reminders";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { uuid } from "@/lib/validation/common";
 import { noteSchema } from "@/lib/validation/schemas";
 import type { ActionResult } from "./result";
-import { databaseFailure, done, failure, invalid, refreshApp } from "./support";
+import { databaseFailure, done, failure, invalid, refreshApp, success } from "./support";
+
+/** Polled by his training card. Reads only, and never refreshes the page. */
+export async function fetchLiveWorkout(): Promise<ActionResult<LiveWorkout | null>> {
+  const viewer = await requireSupporter();
+  try {
+    return success(await getLiveWorkout(viewer));
+  } catch (error) {
+    return failure(error instanceof Error ? error.message : "Could not check training just now.");
+  }
+}
 
 export async function sendNote(input: {
   kind: string;

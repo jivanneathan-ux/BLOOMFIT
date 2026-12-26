@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requirePrimary, type Viewer } from "@/lib/auth/viewer";
+import { getConnection } from "@/lib/data/notes";
 import { getSession, toSnapshot } from "@/lib/data/workouts";
 import { EXERCISE_LIBRARY, exerciseKeyFromName } from "@/lib/exercise-library";
 import type { PlannedExercise } from "@/lib/workouts";
@@ -297,6 +298,62 @@ export async function saveSessionNote(sessionId: string, note: string): Promise<
   if (error) return databaseFailure(error, "save workout note");
   refreshApp();
   return done();
+}
+
+export interface SessionCheer {
+  id: string;
+  title: string | null;
+  body: string;
+  created_at: string;
+  sender_name: string;
+}
+
+/**
+ * Notes that became deliverable since `since` — cheers sent while she trains,
+ * and scheduled notes whose time arrived mid-workout. Reading them here counts
+ * as seen, so they are quietly marked read without refreshing her player.
+ */
+export async function getSessionCheers(
+  sessionId: string,
+  since: string,
+): Promise<ActionResult<SessionCheer[]>> {
+  const viewer = await requirePrimary();
+  const parsed = z.tuple([uuid, z.iso.datetime({ offset: true })]).safeParse([sessionId, since]);
+  if (!parsed.success) return failure(STALE);
+  const [id, cursor] = parsed.data;
+
+  const session = await getSession(viewer, id);
+  if (!session || session.status !== "in_progress") return success([]);
+
+  const [{ data, error }, connection] = await Promise.all([
+    viewer.supabase
+      .from("personal_messages")
+      .select("id, title, body, created_at")
+      .eq("recipient_id", viewer.userId)
+      .neq("sender_id", viewer.userId)
+      .gte("deliver_at", cursor)
+      .lte("deliver_at", new Date().toISOString())
+      .order("deliver_at", { ascending: true })
+      .limit(5),
+    getConnection(viewer),
+  ]);
+  if (error) return databaseFailure(error, "load cheers");
+
+  const cheers: SessionCheer[] = (data ?? []).map((note) => ({
+    ...note,
+    sender_name: connection?.partner_name ?? "He",
+  }));
+  if (cheers.length > 0) {
+    await viewer.supabase.from("message_states").upsert(
+      cheers.map((cheer) => ({
+        message_id: cheer.id,
+        user_id: viewer.userId,
+        read_at: new Date().toISOString(),
+      })),
+      { onConflict: "message_id,user_id" },
+    );
+  }
+  return success(cheers);
 }
 
 /** Discards an unfinished session, or removes one from the history. Its page is gone afterwards, so it leaves too. */

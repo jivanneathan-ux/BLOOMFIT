@@ -789,6 +789,7 @@ export type Database = {
           owner_id: string;
           share_achievements: boolean;
           share_habits: boolean;
+          share_live_workout: boolean;
           share_nutrition: boolean;
           share_read_receipts: boolean;
           share_water: boolean;
@@ -805,6 +806,7 @@ export type Database = {
           owner_id: string;
           share_achievements?: boolean;
           share_habits?: boolean;
+          share_live_workout?: boolean;
           share_nutrition?: boolean;
           share_read_receipts?: boolean;
           share_water?: boolean;
@@ -820,6 +822,7 @@ export type Database = {
           owner_id?: string;
           share_achievements?: boolean;
           share_habits?: boolean;
+          share_live_workout?: boolean;
           share_nutrition?: boolean;
           share_read_receipts?: boolean;
           share_water?: boolean;
@@ -1206,6 +1209,10 @@ export type Database = {
           days: string[];
           habit_id: string;
         }[];
+      };
+      live_workout: {
+        Args: Record<PropertyKey, never>;
+        Returns: Json;
       };
       last_performance: {
         Args: { p_keys: string[] };

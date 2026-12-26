@@ -293,6 +293,30 @@ describe("what the supporter can see", () => {
     await db.as(her, "update user_permissions set share_achievements = false");
   });
 
+  it("only shows live training when she switches it on", async () => {
+    const live = async (who: string) =>
+      (await db.as<{ l: Record<string, unknown> | null }>(who, "select live_workout() as l"))[0].l;
+    expect(await live(him)).toBeNull();
+
+    await db.as(her, "update user_permissions set share_live_workout = true");
+    const [{ id }] = await db.as<{ id: string }>(
+      her,
+      "insert into workout_logs (user_id, title, performed_on, status) values ($1, 'Live test', current_date, 'in_progress') returning id",
+      [her],
+    );
+    await db.as(
+      her,
+      "insert into workout_set_logs (user_id, workout_log_id, exercise_key, exercise_name, set_number, performed_on) values ($1, $2, 'leg-press', 'Leg press', 1, current_date)",
+      [her, id],
+    );
+    expect(await live(him)).toMatchObject({ title: "Live test", sets_done: 1 });
+    expect(await live(stranger)).toBeNull();
+
+    await db.as(her, "update user_permissions set share_live_workout = false");
+    expect(await live(him)).toBeNull();
+    await db.as(her, "delete from workout_logs where id = $1", [id]);
+  });
+
   it("gives an unlinked person nothing", async () => {
     const [row] = await db.as<{ s: unknown }>(stranger, "select get_shared_summary() as s");
     expect(row.s).toBeNull();
