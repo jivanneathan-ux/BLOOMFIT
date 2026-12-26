@@ -5,8 +5,12 @@ import {
   describePrescription,
   describeSet,
   estimateMinutes,
+  exerciseNoteFor,
   formatClock,
+  isTopEndSession,
+  normalizeExerciseNotes,
   suggestProgression,
+  topEndStreak,
   totalVolume,
   type PlannedExercise,
   type SetResult,
@@ -87,16 +91,31 @@ describe("listening to the body", () => {
 });
 
 describe("progressive overload", () => {
-  it("only moves up when every set was filled with something to spare", () => {
-    expect(suggestProgression(legPress, done(12, 40))).toMatchObject({ tone: "up", weight_kg: 42.5 });
-    expect(suggestProgression(legPress, done(11, 40))).toMatchObject({ tone: "steady", weight_kg: 40 });
-    expect(suggestProgression(legPress, done(12, 40, { reps_in_reserve: 0 }))).toMatchObject({
+  it("only moves up when every set was filled with something to spare, twice in a row", () => {
+    expect(suggestProgression(legPress, done(12, 40), "good", 2)).toMatchObject({
+      tone: "up",
+      weight_kg: 42.5,
+    });
+    expect(suggestProgression(legPress, done(11, 40), "good", 2)).toMatchObject({
+      tone: "steady",
+      weight_kg: 40,
+    });
+    expect(suggestProgression(legPress, done(12, 40, { reps_in_reserve: 0 }), "good", 2)).toMatchObject({
       tone: "steady",
     });
-    expect(suggestProgression(legPress, done(12, 40).slice(0, 2))).toMatchObject({ tone: "steady" });
+    expect(suggestProgression(legPress, done(12, 40).slice(0, 2), "good", 2)).toMatchObject({
+      tone: "steady",
+    });
+  });
+  it("asks for one more good session before adding weight", () => {
+    const suggestion = suggestProgression(legPress, done(12, 40), "good", 1);
+    expect(suggestion).toMatchObject({ tone: "almost", weight_kg: 40 });
+    expect(suggestion.text).toContain("One more session like this at 40 kg");
   });
   it("uses small steps for small muscles", () => {
-    expect(suggestProgression({ ...legPress, muscles: ["Side shoulders"] }, done(12, 12))).toMatchObject({
+    expect(
+      suggestProgression({ ...legPress, muscles: ["Side shoulders"] }, done(12, 12), "good", 2),
+    ).toMatchObject({
       weight_kg: 13,
     });
   });
@@ -108,7 +127,7 @@ describe("progressive overload", () => {
   });
   it("never pushes on a tired or sore day", () => {
     for (const readiness of ["tired", "sore"] as const) {
-      expect(suggestProgression(legPress, done(12, 40), readiness)).toMatchObject({
+      expect(suggestProgression(legPress, done(12, 40), readiness, 2)).toMatchObject({
         tone: "ease",
         weight_kg: 36,
       });
@@ -116,6 +135,35 @@ describe("progressive overload", () => {
   });
   it("starts gently with no history", () => {
     expect(suggestProgression(legPress, [])).toMatchObject({ tone: "start" });
+  });
+  it("counts consecutive top-end sessions and stops at the first miss", () => {
+    const sessions = [
+      { sets: done(12, 40) },
+      { sets: done(12, 40) },
+      { sets: done(11, 40) },
+      { sets: done(12, 40) },
+    ];
+    expect(topEndStreak(sessions, legPress)).toBe(2);
+    expect(isTopEndSession(legPress, sessions[0].sets)).toBe(true);
+    expect(isTopEndSession(legPress, sessions[2].sets)).toBe(false);
+    expect(isTopEndSession(legPress, done(12, 40, { reps_in_reserve: 0 }))).toBe(false);
+    expect(topEndStreak([], legPress)).toBe(0);
+  });
+});
+
+describe("exercise notes", () => {
+  it("trims notes, drops blanks, and ignores anything that is not a position", () => {
+    expect(
+      normalizeExerciseNotes({ "0": "  Seat on 4  ", "2": "", "3": 42, seat: "nope", "61": "too far" }),
+    ).toEqual({ "0": "Seat on 4" });
+    expect(normalizeExerciseNotes(null)).toEqual({});
+    expect(normalizeExerciseNotes("Seat on 4")).toEqual({});
+  });
+  it("finds the note for one exercise position", () => {
+    const notes = normalizeExerciseNotes({ "1": "Machine was busy" });
+    expect(exerciseNoteFor(notes, 1)).toBe("Machine was busy");
+    expect(exerciseNoteFor(notes, 0)).toBeNull();
+    expect(exerciseNoteFor(undefined, 1)).toBeNull();
   });
 });
 

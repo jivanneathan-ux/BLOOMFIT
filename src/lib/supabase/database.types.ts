@@ -969,6 +969,7 @@ export type Database = {
           created_at: string;
           duration_seconds: number | null;
           energy: number | null;
+          exercise_notes: Json;
           exercises: NonNullable<Json>;
           id: string;
           note: string | null;
@@ -987,6 +988,7 @@ export type Database = {
           created_at?: string;
           duration_seconds?: number | null;
           energy?: number | null;
+          exercise_notes?: Json;
           exercises?: NonNullable<Json>;
           id?: string;
           note?: string | null;
@@ -1004,6 +1006,7 @@ export type Database = {
           created_at?: string;
           duration_seconds?: number | null;
           energy?: number | null;
+          exercise_notes?: Json;
           exercises?: NonNullable<Json>;
           id?: string;
           note?: string | null;

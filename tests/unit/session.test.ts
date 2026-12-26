@@ -57,6 +57,14 @@ const result = (set_number: number, reps: number, weight_kg: number | null): Set
 });
 
 describe("starting a session", () => {
+  it("keeps last time's weight and reps while nearly ready for heavier", () => {
+    const last = [result(1, 12, 12), result(2, 12, 12), result(3, 12, 12)];
+    const suggestion = suggestProgression(squat, last, "good", 1);
+    expect(suggestion.tone).toBe("almost");
+    const sets = buildSets(squat, suggestion, last, []);
+    expect(sets[0]).toMatchObject({ weight: "12", reps: "12", done: false });
+  });
+
   it("prefills last time's numbers", () => {
     const last = [result(1, 10, 12), result(2, 10, 12), result(3, 9, 12)];
     const sets = buildSets(squat, suggestProgression(squat, last), last, []);

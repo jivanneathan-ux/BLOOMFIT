@@ -3,7 +3,14 @@ import { z } from "zod";
 import type { Viewer } from "@/lib/auth/viewer";
 import { weekDates, weekdayOf, type IsoDate } from "@/lib/dates";
 import type { Database, Tables } from "@/lib/supabase/database.types";
-import { totalVolume, type PlannedExercise, type SetResult } from "@/lib/workouts";
+import {
+  exerciseNoteFor,
+  normalizeExerciseNotes,
+  totalVolume,
+  type ExerciseNotes,
+  type PlannedExercise,
+  type SetResult,
+} from "@/lib/workouts";
 import { maybeOne, rows } from "./query";
 
 export interface ProgrammeExercise extends PlannedExercise {
@@ -42,6 +49,7 @@ export interface WorkoutSession extends SessionSummary {
   completed_at: string | null;
   energy: number | null;
   note: string | null;
+  exercise_notes: ExerciseNotes;
   exercises: PlannedExercise[];
   sets: LoggedSet[];
 }
@@ -164,6 +172,7 @@ export async function getSession(viewer: Viewer, id: string): Promise<WorkoutSes
     completed_at: data.completed_at,
     energy: data.energy,
     note: data.note,
+    exercise_notes: normalizeExerciseNotes(data.exercise_notes),
     exercises: exercises.success ? exercises.data : [],
     sets: data.workout_set_logs.sort(
       (a, b) => a.exercise_position - b.exercise_position || a.set_number - b.set_number,
@@ -174,21 +183,88 @@ export async function getSession(viewer: Viewer, id: string): Promise<WorkoutSes
 export interface LastTime {
   performed_on: IsoDate;
   sets: SetResult[];
+  /** The reminder she left against this exercise at her last session, if any. */
+  note: string | null;
+  /** Sets from her two most recent sessions, newest first, for the heavier-weight rule. */
+  recent_sessions: SetResult[][];
 }
 
-/** What she did last time, per exercise. */
+/**
+ * What she did last time, per exercise. Each exercise asks for its own recent
+ * sessions so a frequently trained movement cannot crowd out a rarer one.
+ */
 export async function getLastPerformance(viewer: Viewer, keys: string[]): Promise<Record<string, LastTime>> {
-  if (keys.length === 0) return {};
-  const data = await rows(
-    viewer.supabase.rpc("last_performance", { p_keys: [...new Set(keys)] }),
-    "your last session",
+  const unique = [...new Set(keys)];
+  if (unique.length === 0) return {};
+
+  const perExercise = await Promise.all(
+    unique.map(async (key) => {
+      const data = await rows(
+        viewer.supabase
+          .from("workout_set_logs")
+          .select(
+            "set_number, reps, weight_kg, duration_seconds, reps_in_reserve, performed_on, workout_log_id, exercise_position, workout_logs!inner(status, completed_at, exercise_notes)",
+          )
+          .eq("user_id", viewer.userId)
+          .eq("exercise_key", key)
+          .eq("workout_logs.status", "completed")
+          .order("performed_on", { ascending: false })
+          .order("exercise_position")
+          .order("set_number")
+          .limit(120),
+        "your last sessions",
+      );
+
+      const sessions = new Map<
+        string,
+        {
+          performed_on: IsoDate;
+          completed_at: string | null;
+          notes: ExerciseNotes;
+          byPosition: Map<number, SetResult[]>;
+        }
+      >();
+      for (const row of data) {
+        const session = sessions.get(row.workout_log_id) ?? {
+          performed_on: row.performed_on,
+          completed_at: row.workout_logs.completed_at,
+          notes: normalizeExerciseNotes(row.workout_logs.exercise_notes),
+          byPosition: new Map<number, SetResult[]>(),
+        };
+        const sets = session.byPosition.get(row.exercise_position) ?? [];
+        sets.push({
+          set_number: row.set_number,
+          reps: row.reps,
+          weight_kg: row.weight_kg,
+          duration_seconds: row.duration_seconds,
+          reps_in_reserve: row.reps_in_reserve,
+        });
+        session.byPosition.set(row.exercise_position, sets);
+        sessions.set(row.workout_log_id, session);
+      }
+
+      const ordered = [...sessions.values()].sort(
+        (a, b) =>
+          b.performed_on.localeCompare(a.performed_on) ||
+          (b.completed_at ?? "").localeCompare(a.completed_at ?? ""),
+      );
+      const latest = ordered[0];
+      if (!latest) return null;
+      const latestPosition = latest.byPosition.keys().next().value as number | undefined;
+      if (latestPosition === undefined) return null;
+      const last: LastTime = {
+        performed_on: latest.performed_on,
+        sets: latest.byPosition.get(latestPosition) ?? [],
+        note: exerciseNoteFor(latest.notes, latestPosition),
+        recent_sessions: ordered.slice(0, 2).map((session) => {
+          const position = session.byPosition.keys().next().value as number | undefined;
+          return position === undefined ? [] : (session.byPosition.get(position) ?? []);
+        }),
+      };
+      return [key, last] as const;
+    }),
   );
-  const result: Record<string, LastTime> = {};
-  for (const { exercise_key, performed_on, ...set } of data) {
-    result[exercise_key] ??= { performed_on, sets: [] };
-    result[exercise_key].sets.push(set);
-  }
-  return result;
+  return Object.fromEntries(perExercise.filter((entry) => entry !== null));
 }
 
 /** Newest first. */
@@ -208,9 +284,12 @@ export async function getHistory(viewer: Viewer, page: number, perPage = 20) {
   const from = (page - 1) * perPage;
   const { data, count, error } = await viewer.supabase
     .from("workout_logs")
-    .select(`${SESSION_COLUMNS}, note, energy, readiness, workout_set_logs(kind, reps, weight_kg)`, {
-      count: "exact",
-    })
+    .select(
+      `${SESSION_COLUMNS}, note, exercise_notes, energy, readiness, workout_set_logs(kind, reps, weight_kg)`,
+      {
+        count: "exact",
+      },
+    )
     .eq("user_id", viewer.userId)
     .eq("status", "completed")
     .order("performed_on", { ascending: false })
@@ -221,8 +300,9 @@ export async function getHistory(viewer: Viewer, page: number, perPage = 20) {
   return {
     total: count ?? 0,
     pages: Math.max(1, Math.ceil((count ?? 0) / perPage)),
-    sessions: (data ?? []).map(({ workout_set_logs, ...session }) => ({
+    sessions: (data ?? []).map(({ workout_set_logs, exercise_notes, ...session }) => ({
       ...session,
+      exercise_notes: normalizeExerciseNotes(exercise_notes),
       sets: workout_set_logs.length,
       volume: totalVolume(workout_set_logs),
     })),
@@ -235,27 +315,35 @@ export async function getExerciseHistory(viewer: Viewer, key: string) {
     viewer.supabase
       .from("workout_set_logs")
       .select(
-        "set_number, reps, weight_kg, duration_seconds, reps_in_reserve, performed_on, workout_log_id, workout_logs!inner(status)",
+        "set_number, reps, weight_kg, duration_seconds, reps_in_reserve, performed_on, workout_log_id, exercise_position, workout_logs!inner(status, exercise_notes)",
       )
       .eq("user_id", viewer.userId)
       .eq("exercise_key", key)
       .eq("workout_logs.status", "completed")
       .order("performed_on", { ascending: false })
+      .order("exercise_position")
       .order("set_number")
       .limit(300),
     "this exercise's history",
   );
-  const sessions = new Map<string, { id: string; date: IsoDate; sets: SetResult[] }>();
+  const sessions = new Map<string, { id: string; date: IsoDate; sets: SetResult[]; note: string | null }>();
   for (const row of data) {
     const session = sessions.get(row.workout_log_id) ?? {
       id: row.workout_log_id,
       date: row.performed_on,
       sets: [],
+      note: exerciseNoteFor(normalizeExerciseNotes(row.workout_logs.exercise_notes), row.exercise_position),
     };
-    session.sets.push(row);
+    session.sets.push({
+      set_number: row.set_number,
+      reps: row.reps,
+      weight_kg: row.weight_kg,
+      duration_seconds: row.duration_seconds,
+      reps_in_reserve: row.reps_in_reserve,
+    });
     sessions.set(row.workout_log_id, session);
   }
-  return [...sessions.values()];
+  return [...sessions.values()].sort((a, b) => b.date.localeCompare(a.date));
 }
 
 /** Her version of an exercise from the programme, which may differ from the library. */

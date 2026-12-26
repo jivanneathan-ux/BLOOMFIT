@@ -11,10 +11,15 @@ import { useConfirm } from "@/components/ui/confirm";
 import { Textarea } from "@/components/ui/field";
 import { ExerciseFigure } from "@/components/workouts/exercise-figure";
 import { useAction } from "@/hooks/use-action";
-import { deleteWorkout, saveSessionNote, type FinishedWorkout } from "@/lib/actions/workouts";
+import {
+  deleteWorkout,
+  saveExerciseNote,
+  saveSessionNote,
+  type FinishedWorkout,
+} from "@/lib/actions/workouts";
 import type { WorkoutSession } from "@/lib/data/workouts";
 import { formatDate } from "@/lib/dates";
-import { describeSet, totalVolume } from "@/lib/workouts";
+import { describeSet, exerciseNoteFor, totalVolume } from "@/lib/workouts";
 import { compactNumber, wholeNumber } from "@/lib/utils";
 import { ENERGY_LABELS } from "./finish-sheet";
 
@@ -138,6 +143,12 @@ export function SessionReview({
                     </span>
                   </span>
                 </Link>
+                <ExerciseNoteEditor
+                  sessionId={session.id}
+                  position={position}
+                  name={exercise.name}
+                  saved={exerciseNoteFor(session.exercise_notes, position) ?? ""}
+                />
               </li>
             );
           })}
@@ -163,6 +174,99 @@ export function SessionReview({
         </Button>
       )}
     </>
+  );
+}
+
+function ExerciseNoteEditor({
+  sessionId,
+  position,
+  name,
+  saved,
+}: {
+  sessionId: string;
+  position: number;
+  name: string;
+  saved: string;
+}) {
+  const [current, setCurrent] = useState(saved);
+  const [note, setNote] = useState(saved);
+  const [editing, setEditing] = useState(false);
+  const { run, pending } = useAction();
+  const changed = note.trim() !== current.trim();
+
+  if (!editing) {
+    return (
+      <div className="mt-1 flex items-center gap-2 px-1.5">
+        <p className="min-w-0 flex-1 text-sm text-muted-foreground italic">
+          {current ? current : "No note for next time"}
+        </p>
+        <Button
+          variant="ghost"
+          size="sm"
+          className="shrink-0"
+          onClick={() => {
+            setNote(current);
+            setEditing(true);
+          }}
+        >
+          {current ? "Edit" : "Add note"}
+        </Button>
+      </div>
+    );
+  }
+  return (
+    <div className="mt-1.5 px-1.5">
+      <Textarea
+        aria-label={`Note for ${name}`}
+        value={note}
+        maxLength={500}
+        placeholder="Seat on 4. Felt strong on the last set."
+        onChange={(event) => setNote(event.target.value)}
+      />
+      {changed ? (
+        <div className="mt-2 flex gap-2">
+          <Button
+            variant="soft"
+            size="sm"
+            className="flex-1"
+            pending={pending}
+            onClick={() =>
+              run(() => saveExerciseNote(sessionId, position, note), {
+                success: "Note saved",
+                onSuccess: () => {
+                  setCurrent(note.trim());
+                  setEditing(false);
+                },
+              })
+            }
+          >
+            Save note
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              setNote(current);
+              setEditing(false);
+            }}
+          >
+            Cancel
+          </Button>
+        </div>
+      ) : (
+        <Button
+          variant="ghost"
+          size="sm"
+          className="mt-2 w-full"
+          onClick={() => {
+            setNote(current);
+            setEditing(false);
+          }}
+        >
+          Cancel
+        </Button>
+      )}
+    </div>
   );
 }
 

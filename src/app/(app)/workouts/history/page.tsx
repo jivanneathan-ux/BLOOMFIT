@@ -90,6 +90,11 @@ async function History({ searchParams }: { searchParams: PageProps<"/workouts/hi
                             : ""}
                           {session.volume > 0 ? `, ${wholeNumber(session.volume)} kg` : ""}
                         </span>
+                        {session.note ? (
+                          <span className="mt-0.5 line-clamp-2 block text-[0.8125rem] text-muted-foreground italic">
+                            {session.note}
+                          </span>
+                        ) : null}
                       </span>
                       <ChevronRight className="size-5 shrink-0 text-muted-foreground" aria-hidden />
                     </Link>

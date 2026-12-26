@@ -6,9 +6,10 @@ import { requirePrimary, type Viewer } from "@/lib/auth/viewer";
 import { getSession, toSnapshot } from "@/lib/data/workouts";
 import { EXERCISE_LIBRARY, exerciseKeyFromName } from "@/lib/exercise-library";
 import type { PlannedExercise } from "@/lib/workouts";
-import { adaptForReadiness } from "@/lib/workouts";
+import { adaptForReadiness, normalizeExerciseNotes } from "@/lib/workouts";
 import { uuid } from "@/lib/validation/common";
 import {
+  exerciseNotesSchema,
   exerciseSchema,
   finishSchema,
   planDaySchema,
@@ -225,6 +226,7 @@ export async function finishWorkout(
       duration_seconds: parsed.data.duration_seconds,
       energy: parsed.data.energy,
       note: parsed.data.note,
+      exercise_notes: parsed.data.exercise_notes,
     })
     .eq("id", session.id)
     .eq("user_id", viewer.userId)
@@ -248,6 +250,38 @@ export async function finishWorkout(
   const earned = await collectRewards(viewer);
   refreshApp();
   return success({ records }, earned);
+}
+
+/** Saves (or clears) the reminder against one exercise in a session. */
+export async function saveExerciseNote(
+  sessionId: string,
+  positionInput: number,
+  note: string,
+): Promise<ActionResult> {
+  const viewer = await requirePrimary();
+  const parsed = z
+    .tuple([uuid, z.int().min(0).max(60), z.string().max(500)])
+    .safeParse([sessionId, positionInput, note]);
+  if (!parsed.success) return failure(STALE);
+  const [id, position, rawNote] = parsed.data;
+  const cleaned = exerciseNotesSchema.safeParse({ [position]: rawNote });
+  if (!cleaned.success) return invalid(cleaned.error);
+
+  const session = await getSession(viewer, id);
+  if (!session || !session.exercises[position]) return failure(STALE);
+  const notes = normalizeExerciseNotes(session.exercise_notes);
+  const value = cleaned.data[String(position)];
+  if (value) notes[String(position)] = value;
+  else delete notes[String(position)];
+
+  const { error } = await viewer.supabase
+    .from("workout_logs")
+    .update({ exercise_notes: notes })
+    .eq("id", id)
+    .eq("user_id", viewer.userId);
+  if (error) return databaseFailure(error, "save exercise note");
+  refreshApp();
+  return done();
 }
 
 export async function saveSessionNote(sessionId: string, note: string): Promise<ActionResult> {

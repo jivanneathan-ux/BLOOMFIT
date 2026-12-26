@@ -1,4 +1,5 @@
 import type { SetDraft } from "@/lib/session";
+import { normalizeExerciseNotes, type ExerciseNotes } from "@/lib/workouts";
 
 /** The set she is resting after, and when the rest is over. */
 export interface Rest {
@@ -12,6 +13,8 @@ export interface Rest {
 interface Stored {
   drafts: SetDraft[][];
   rest: Rest | null;
+  /** Reminders typed during the workout, kept on the phone until it finishes. */
+  notes: ExerciseNotes;
 }
 
 const PREFIX = "bloomfit-session-";
@@ -40,6 +43,7 @@ export function readSession(id: string): Stored | null {
     return {
       drafts: stored.drafts,
       rest: rest && typeof rest.endsAt === "number" && rest.endsAt > Date.now() ? rest : null,
+      notes: normalizeExerciseNotes(stored.notes),
     };
   } catch {
     return null;

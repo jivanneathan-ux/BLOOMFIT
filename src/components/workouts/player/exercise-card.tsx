@@ -6,6 +6,7 @@ import {
   Info,
   Minus,
   Plus,
+  Sparkles,
   Sprout,
   TrendingUp,
   Waves,
@@ -14,6 +15,7 @@ import {
 import { HabitFlower } from "@/components/illustrations/flower";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Field, Textarea } from "@/components/ui/field";
 import { Panda3D } from "@/components/shared/panda-3d";
 import { ExerciseFigure } from "@/components/workouts/exercise-figure";
 import { buddyMoodFor } from "@/lib/panda-mood";
@@ -34,6 +36,7 @@ import { SetRow } from "./set-row";
 
 const TONES: Record<Suggestion["tone"], { icon: LucideIcon; className: string }> = {
   up: { icon: TrendingUp, className: "bg-sage-soft text-sage-ink" },
+  almost: { icon: Sparkles, className: "bg-lavender text-lavender-ink" },
   steady: { icon: Waves, className: "bg-blush text-foreground" },
   ease: { icon: Feather, className: "bg-lavender text-lavender-ink" },
   start: { icon: Sprout, className: "bg-peach text-peach-ink" },
@@ -51,11 +54,13 @@ export function ExerciseCard({
   sets,
   suggestion,
   last,
+  note,
   open,
   problem,
   holdingIndex,
   onOpen,
   onGuide,
+  onNoteChange,
   onChange,
   onCommit,
   onToggle,
@@ -68,11 +73,13 @@ export function ExerciseCard({
   sets: SetDraft[];
   suggestion: Suggestion;
   last: LastTime | undefined;
+  note: string;
   open: boolean;
   problem: SetProblem | null;
   holdingIndex: number | null;
   onOpen: () => void;
   onGuide: () => void;
+  onNoteChange: (note: string) => void;
   onChange: (index: number, values: Partial<SetDraft>) => void;
   onCommit: (index: number) => void;
   onToggle: (index: number) => void;
@@ -180,6 +187,22 @@ export function ExerciseCard({
             {exercise.note ? (
               <p className="px-1 text-[0.8125rem] text-muted-foreground italic">{exercise.note}</p>
             ) : null}
+            <Field
+              label="Note for next time"
+              optional
+              hint={
+                last?.note && note.trim() === last.note.trim()
+                  ? "Carried from last time. Change it, or clear it if it no longer applies."
+                  : "For things like the machine setting or how it felt."
+              }
+            >
+              <Textarea
+                value={note}
+                maxLength={500}
+                placeholder="Seat on 4. Last set felt wobbly at the knees."
+                onChange={(event) => onNoteChange(event.target.value)}
+              />
+            </Field>
             {last ? (
               <p className="px-1 text-[0.8125rem] text-muted-foreground">
                 Last time, {formatDate(last.performed_on, "medium")}:{" "}

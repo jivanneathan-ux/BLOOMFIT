@@ -11,7 +11,12 @@ import { useConfirm } from "@/components/ui/confirm";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/components/ui/menu";
 import { ProgressBar } from "@/components/ui/progress";
 import { Sheet } from "@/components/ui/sheet";
-import { ExerciseGuideText, SwapSection, type Guide } from "@/components/workouts/exercise-guide";
+import {
+  ExerciseGuideText,
+  GoingHeavier,
+  SwapSection,
+  type Guide,
+} from "@/components/workouts/exercise-guide";
 import { useAction } from "@/hooks/use-action";
 import { useCountdown, useNow } from "@/hooks/use-countdown";
 import { useWakeLock } from "@/hooks/use-wake-lock";
@@ -43,7 +48,7 @@ import {
   type HoldStep,
   type SetDraft,
 } from "@/lib/session";
-import { estimateMinutes, formatClock, suggestProgression, usesReps } from "@/lib/workouts";
+import { estimateMinutes, formatClock, suggestProgression, topEndStreak, usesReps } from "@/lib/workouts";
 import { plural } from "@/lib/utils";
 import { ExerciseCard, type SetProblem } from "./exercise-card";
 import { FinishSheet, type FinishAnswers } from "./finish-sheet";
@@ -87,9 +92,16 @@ export function Player({
 
   const suggestions = useMemo(
     () =>
-      exercises.map((exercise) =>
-        suggestProgression(exercise, last[exercise.key]?.sets ?? [], session.readiness),
-      ),
+      exercises.map((exercise) => {
+        const previous = last[exercise.key];
+        const recent = previous?.recent_sessions.map((sets) => ({ sets })) ?? [];
+        return suggestProgression(
+          exercise,
+          previous?.sets ?? [],
+          session.readiness,
+          topEndStreak(recent, exercise),
+        );
+      }),
     [exercises, last, session.readiness],
   );
   const [drafts, setDrafts] = useState<SetDraft[][]>(() => {
@@ -106,6 +118,16 @@ export function Player({
       ),
     );
   });
+  const [exerciseNotes, setExerciseNotes] = useState<string[]>(() => {
+    const phone = readSession(session.id)?.notes ?? {};
+    return exercises.map((exercise, position) => {
+      const key = String(position);
+      // What she typed on this phone wins, then anything already saved, then
+      // last time's reminder carried forward for her to update or clear.
+      if (Object.hasOwn(phone, key)) return phone[key] ?? "";
+      return session.exercise_notes[key] ?? last[exercise.key]?.note ?? "";
+    });
+  });
   const [open, setOpen] = useState<number | null>(() => nextOpenExercise(drafts, -1));
   const [rest, setRest] = useState<Rest | null>(() => readSession(session.id)?.rest ?? null);
   const [hold, setHold] = useState<Hold | null>(null);
@@ -121,7 +143,15 @@ export function Player({
   const allDone = counts.done === counts.total;
   const elapsed = Math.max(0, (now - Date.parse(session.started_at)) / 1000);
 
-  useEffect(() => writeSession(session.id, { drafts, rest }), [session.id, drafts, rest]);
+  useEffect(
+    () =>
+      writeSession(session.id, {
+        drafts,
+        rest,
+        notes: Object.fromEntries(exerciseNotes.map((note, position) => [position, note])),
+      }),
+    [session.id, drafts, rest, exerciseNotes],
+  );
 
   /* Saving happens in the background. A set that could not be sent stays on the phone. */
   const [noSignal, setNoSignal] = useState(false);
@@ -289,6 +319,7 @@ export function Player({
       () =>
         finishWorkout(session.id, {
           sets: doneInputs(exercises, drafts),
+          exercise_notes: Object.fromEntries(exerciseNotes.map((note, position) => [String(position), note])),
           duration_seconds: Number.isFinite(time) ? Math.round(time * 60) : minutes,
           energy,
           note,
@@ -385,11 +416,15 @@ export function Player({
             sets={drafts[position]}
             suggestion={suggestions[position]}
             last={last[exercise.key]}
+            note={exerciseNotes[position] ?? ""}
             open={open === position}
             problem={problem?.position === position ? problem : null}
             holdingIndex={hold?.position === position ? hold.index : null}
             onOpen={() => (open === position ? setOpen(null) : show(position))}
             onGuide={() => setGuide({ position, open: true })}
+            onNoteChange={(value) =>
+              setExerciseNotes((current) => current.map((note, at) => (at === position ? value : note)))
+            }
             onChange={(index, values) => setDrafts((current) => replaceSet(current, position, index, values))}
             onCommit={(index) => commit(position, index)}
             onToggle={(index) => toggle(position, index)}
@@ -478,6 +513,7 @@ export function Player({
         <ExerciseGuideText
           guide={guides[exercises[guide.position].key] ?? { steps: [], cue: null, easier: null }}
         />
+        <GoingHeavier kind={exercises[guide.position].kind} />
         <SwapSection
           options={swaps[exercises[guide.position].key] ?? []}
           pending={swapping.pending}

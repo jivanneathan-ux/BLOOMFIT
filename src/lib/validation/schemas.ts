@@ -181,8 +181,26 @@ export const setSchema = z.object({
 });
 export type SetInput = z.input<typeof setSchema>;
 
+/** Reminders keyed by exercise position. Blank entries are dropped, never stored. */
+export const exerciseNotesSchema = z
+  .record(z.string(), optionalText(500))
+  .transform((notes) => {
+    const cleaned: Record<string, string> = {};
+    for (const [key, value] of Object.entries(notes)) {
+      if (value) cleaned[key] = value;
+    }
+    return cleaned;
+  })
+  .refine((notes) => Object.keys(notes).every((key) => /^\d+$/.test(key) && Number(key) <= 60), {
+    message: "Those exercise notes look out of place",
+  })
+  .refine((notes) => Object.keys(notes).length <= 61, {
+    message: "Please keep fewer exercise notes",
+  });
+
 export const finishSchema = z.object({
   sets: z.array(setSchema).max(400),
+  exercise_notes: exerciseNotesSchema.default({}),
   duration_seconds: integer(0, 86400),
   energy: optionalInteger(1, 5),
   note: optionalText(1000),

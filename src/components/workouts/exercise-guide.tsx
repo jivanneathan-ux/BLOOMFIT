@@ -4,8 +4,9 @@ export interface Guide {
   easier: string | null;
 }
 
-import { Repeat } from "lucide-react";
+import { Dumbbell, Repeat } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import type { ExerciseKind } from "@/lib/workouts";
 
 /** Busy machine? One tap swaps this exercise for a similar one, just for today. */
 export function SwapSection({
@@ -43,6 +44,55 @@ export function SwapSection({
         Same muscles, same sets and reps. Only today&apos;s workout changes, not your plan.
       </p>
     </div>
+  );
+}
+
+/**
+ * When extra weight is earned, in everyday words. Timed and cardio work do not
+ * carry a weight to increase, so they get no section.
+ */
+export function GoingHeavier({ kind }: { kind: ExerciseKind }) {
+  if (kind === "timed" || kind === "cardio") return null;
+  const assisted = kind === "assisted";
+  const bodyweight = kind === "bodyweight";
+  const bullets = assisted
+    ? [
+        "Reach the top number on every set, with tidy form and a rep or two to spare.",
+        "Then use a little less help next time — about 2.5 kg less. Doing the same work with less help is getting stronger.",
+        "Stay at the same help if your form wobbles or the last rep turns into a grind.",
+      ]
+    : bodyweight
+      ? [
+          "Reach the top number on every set, with tidy form and a rep or two to spare.",
+          "Then add one or two reps, or make each rep slower. That is the bodyweight version of lifting heavier.",
+          "Stay put until the new number feels smooth for a whole session.",
+        ]
+      : [
+          "Reach the top number on every set, with tidy form and one to three reps to spare.",
+          "Do that again next workout. Two good sessions in a row is the sign — one good day can be a fluke, two mean the weight suits you now.",
+          "Add the smallest jump available: about 1 kg for small muscles, 2.5 kg for bigger ones. Your reps will likely drop towards the low end at first. That is expected while your body catches up.",
+          "Stay at the same weight if form breaks down, a set gets missed, or the last rep feels like a grind.",
+        ];
+  return (
+    <section className="mt-4 rounded-xl bg-sage-soft px-4 py-3 text-sm text-sage-ink">
+      <h3 className="flex items-center gap-2 font-semibold text-foreground">
+        <Dumbbell className="size-4 shrink-0" aria-hidden />
+        {assisted
+          ? "When to use less help"
+          : bodyweight
+            ? "When to do a little more"
+            : "When to lift heavier"}
+      </h3>
+      <ul className="mt-2 grid list-disc gap-1.5 pl-5">
+        {bullets.map((bullet) => (
+          <li key={bullet}>{bullet}</li>
+        ))}
+      </ul>
+      <p className="mt-2">
+        Effort in the muscles is fine. Sharp pain, joint pain, or pain that changes how you move is not — stop
+        that exercise and take it easier.
+      </p>
+    </section>
   );
 }
 

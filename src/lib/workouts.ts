@@ -115,16 +115,23 @@ export const roundToPlate = (kg: number) => round(Math.round(kg * 2) / 2, 1);
 /** Small muscles move up in small steps. */
 const SMALL_MUSCLES = new Set(["Side shoulders", "Side glutes", "Triceps", "Biceps", "Shoulders"]);
 
-export type Suggestion = { tone: "up" | "steady" | "ease" | "start"; text: string; weight_kg: number | null };
+export type Suggestion = {
+  tone: "up" | "almost" | "steady" | "ease" | "start";
+  text: string;
+  weight_kg: number | null;
+};
 
 /**
- * Double progression: first fill the rep range, then add a little weight. Asks for
- * one to three reps in reserve and never pushes on a tired or sore day.
+ * Double progression: first fill the rep range, then add a little weight. Adding
+ * load takes two clean top-end sessions in a row; adding reps or taking less
+ * help only takes one. Asks for one to three reps in reserve and never pushes
+ * on a tired or sore day.
  */
 export function suggestProgression(
   exercise: PlannedExercise,
   last: SetResult[],
   readiness: Readiness = "good",
+  streak: number = 0,
 ): Suggestion {
   if (exercise.kind === "cardio") {
     return { tone: "steady", weight_kg: null, text: "A pace where you can still chat is perfect." };
@@ -193,13 +200,65 @@ export function suggestProgression(
       text: `Beautiful work last time. Try ${next} kg of help if you feel ready.`,
     };
   }
+  // Heavier weights wait for a second clean session at the top of the range.
+  if (streak < 2) {
+    return {
+      tone: "almost",
+      weight_kg: usual,
+      text: `Nearly there. One more session like this at ${usual} kg and we will try a little heavier.`,
+    };
+  }
   const step = usual < 10 || exercise.muscles.some((muscle) => SMALL_MUSCLES.has(muscle)) ? 1 : 2.5;
   const next = roundToPlate(usual + step);
   return {
     tone: "up",
     weight_kg: next,
-    text: `Every rep done last time. Try ${next} kg, keeping one to three reps spare.`,
+    text: `Two strong sessions in a row. Try ${next} kg, keeping one to three reps spare.`,
   };
+}
+
+/** Short reminders written against an exercise, keyed by its position in a session. */
+export type ExerciseNotes = Record<string, string>;
+
+/** Notes as they are stored: trimmed, keyed by position, with blanks dropped. */
+export function normalizeExerciseNotes(raw: unknown): ExerciseNotes {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
+  const notes: ExerciseNotes = {};
+  for (const [key, value] of Object.entries(raw)) {
+    if (!/^\d+$/.test(key) || Number(key) > 60 || typeof value !== "string") continue;
+    const trimmed = value.trim();
+    if (trimmed) notes[key] = trimmed;
+  }
+  return notes;
+}
+
+/** The reminder left against one exercise position, if there is one. */
+export function exerciseNoteFor(
+  notes: ExerciseNotes | Record<string, string> | null | undefined,
+  position: number,
+): string | null {
+  const note = notes?.[String(position)]?.trim();
+  return note ? note : null;
+}
+
+/** A session finished every prescribed set at the top of the rep range, without grinding. */
+export function isTopEndSession(exercise: PlannedExercise, sets: SetResult[]): boolean {
+  const top = exercise.reps_max ?? exercise.reps_min;
+  if (top === null || sets.length < exercise.sets) return false;
+  return sets.every((set) => (set.reps ?? 0) >= top) && !sets.some((set) => set.reps_in_reserve === 0);
+}
+
+/**
+ * Consecutive top-end sessions, newest first. The run ends at the first session
+ * that missed a set, fell short of the top reps, or was ground out.
+ */
+export function topEndStreak(sessions: { sets: SetResult[] }[], exercise: PlannedExercise): number {
+  let streak = 0;
+  for (const session of sessions) {
+    if (!isTopEndSession(exercise, session.sets)) break;
+    streak += 1;
+  }
+  return streak;
 }
 
 /** Total weight moved. Assisted work is left out because its number means help, not load. */

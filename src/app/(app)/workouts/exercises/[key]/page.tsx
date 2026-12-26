@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
 import { PageSkeleton } from "@/components/ui/skeleton";
 import { ExerciseFigure } from "@/components/workouts/exercise-figure";
-import { ExerciseGuideText } from "@/components/workouts/exercise-guide";
+import { ExerciseGuideText, GoingHeavier } from "@/components/workouts/exercise-guide";
 import { requirePrimary } from "@/lib/auth/viewer";
 import { getExerciseHistory, getPersonalRecords, getProgrammeExercise } from "@/lib/data/workouts";
 import { formatDate } from "@/lib/dates";
@@ -22,6 +22,7 @@ import {
   formatDuration,
   sessionBest,
   suggestProgression,
+  topEndStreak,
   usesDuration,
   usesWeight,
   type PlannedExercise,
@@ -79,7 +80,15 @@ async function Exercise({ params }: { params: Props["params"] }) {
     }),
   };
   const last = history[0];
-  const suggestion = suggestProgression(exercise, last?.sets ?? []);
+  const suggestion = suggestProgression(
+    exercise,
+    last?.sets ?? [],
+    "good",
+    topEndStreak(
+      history.map((session) => ({ sets: session.sets })),
+      exercise,
+    ),
+  );
   const used = last ? sessionBest(kind, last.sets) : null;
   const points = history
     .map((session) => ({ date: session.date, value: sessionBest(kind, session.sets) }))
@@ -143,6 +152,11 @@ async function Exercise({ params }: { params: Props["params"] }) {
                 {suggestion.tone === "start" ? "Your first time" : "Next time"}
               </span>
               {suggestion.text}
+              {last?.note ? (
+                <span className="mt-2 block">
+                  <span className="font-semibold">Your note last time:</span> {last.note}
+                </span>
+              ) : null}
             </p>
             {exercise.note ? (
               <p className="mt-3 text-sm text-muted-foreground italic">{exercise.note}</p>
@@ -151,6 +165,7 @@ async function Exercise({ params }: { params: Props["params"] }) {
           <Card>
             <CardHeader title="How to do it" />
             <ExerciseGuideText guide={guideFor(key, planned?.instructions)} />
+            <GoingHeavier kind={kind} />
           </Card>
         </div>
 
@@ -181,6 +196,11 @@ async function Exercise({ params }: { params: Props["params"] }) {
                     <span className="block text-[0.8125rem] text-muted-foreground">
                       {session.sets.map((set) => describeSet(kind, set)).join(", ")}
                     </span>
+                    {session.note ? (
+                      <span className="block text-[0.8125rem] text-muted-foreground italic">
+                        {session.note}
+                      </span>
+                    ) : null}
                   </Link>
                 </li>
               ))}
