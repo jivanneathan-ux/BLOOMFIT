@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { BadgeWall } from "@/components/garden/badge-wall";
+import { Flower3D } from "@/components/garden/flower-3d";
 import { StagePath } from "@/components/garden/stage-path";
 import { GrowthFlower } from "@/components/illustrations/flower";
 import { PageHeader } from "@/components/layout/page-header";
@@ -38,7 +39,11 @@ async function Garden() {
       <div className="grid gap-4 lg:gap-5">
         <Card className="bg-linear-to-b from-hero-from via-hero-via to-card text-center">
           <p className="text-sm font-semibold text-foreground">{formatDate(current.month, "month")}</p>
-          <GrowthFlower stage={current.stage} className="mx-auto my-3 h-60" />
+          <Flower3D
+            stage={current.stage}
+            progress={stageProgress(current)}
+            className="mx-auto my-3 h-64 w-full max-w-sm"
+          />
           <h2 className="text-[2rem] leading-tight">{stage.name}</h2>
           <p className="text-sm text-muted-foreground">{stage.note}</p>
           <ProgressBar
