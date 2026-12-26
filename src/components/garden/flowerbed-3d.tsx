@@ -286,8 +286,10 @@ function buildScene(THREE: Three, host: HTMLDivElement, months: FlowerbedMonth[]
   let lastY = 0;
   const canvas = renderer.domElement;
   canvas.style.touchAction = "pan-y";
+  canvas.style.cursor = "grab";
   const onDown = (event: PointerEvent) => {
     dragging = true;
+    canvas.style.cursor = "grabbing";
     lastX = event.clientX;
     lastY = event.clientY;
     lastTouch = performance.now();
@@ -306,6 +308,7 @@ function buildScene(THREE: Three, host: HTMLDivElement, months: FlowerbedMonth[]
   const onUp = (event: PointerEvent) => {
     if (!dragging) return;
     dragging = false;
+    canvas.style.cursor = "grab";
     try {
       canvas.releasePointerCapture(event.pointerId);
     } catch {
@@ -324,7 +327,7 @@ function buildScene(THREE: Three, host: HTMLDivElement, months: FlowerbedMonth[]
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
     const halfFovTan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-    const distV = 3.4 / (2 * halfFovTan);
+    const distV = 4.9 / (2 * halfFovTan);
     const distH = (2 * R + 2.6) / camera.aspect / (2 * halfFovTan);
     camera.position.set(0, 1.7, Math.max(distV, distH));
     camera.lookAt(0, 0.95, 0);

@@ -592,8 +592,10 @@ function buildScene(
   let lastY = 0;
   const canvas = renderer.domElement;
   canvas.style.touchAction = "pan-y";
+  canvas.style.cursor = "grab";
   const onDown = (event: PointerEvent) => {
     dragging = true;
+    canvas.style.cursor = "grabbing";
     dragMoved = 0;
     dragStart = performance.now();
     lastX = event.clientX;
@@ -615,6 +617,7 @@ function buildScene(
   const onUp = (event: PointerEvent) => {
     if (!dragging) return;
     dragging = false;
+    canvas.style.cursor = "grab";
     try {
       canvas.releasePointerCapture(event.pointerId);
     } catch {

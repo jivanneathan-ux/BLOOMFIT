@@ -136,7 +136,7 @@ function buildScene(THREE: Three, host: HTMLDivElement): Scene {
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 60);
-  const DISTANCE = 5.4;
+  const DISTANCE = 6.4;
   camera.position.set(0, 1.95, DISTANCE);
   camera.lookAt(0, 1.35, 0);
 
@@ -346,8 +346,10 @@ function buildScene(THREE: Three, host: HTMLDivElement): Scene {
   let lastY = 0;
   const canvas = renderer.domElement;
   canvas.style.touchAction = "pan-y";
+  canvas.style.cursor = "grab";
   const onDown = (event: PointerEvent) => {
     dragging = true;
+    canvas.style.cursor = "grabbing";
     dragMoved = 0;
     dragStart = performance.now();
     lastX = event.clientX;
@@ -369,6 +371,7 @@ function buildScene(THREE: Three, host: HTMLDivElement): Scene {
   const onUp = (event: PointerEvent) => {
     if (!dragging) return;
     dragging = false;
+    canvas.style.cursor = "grab";
     try {
       canvas.releasePointerCapture(event.pointerId);
     } catch {

@@ -118,7 +118,7 @@ async function Garden() {
                   ))}
                 </ul>
               }
-              className="h-72 w-full"
+              className="h-72 w-full sm:h-80 lg:h-96"
             />
           </Card>
         ) : null}
@@ -135,7 +135,7 @@ async function Garden() {
                   </p>
                 </div>
               }
-              className="h-72 w-full"
+              className="h-72 w-full sm:h-80 lg:h-96"
             />
           </Card>
         ) : null}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
 import type { Group, Material, MeshStandardMaterial } from "three";
 import { islandPlotFor, type IslandPlot } from "@/lib/island";
 import { cn } from "@/lib/utils";
@@ -12,6 +12,7 @@ export interface IslandMonth {
 
 interface Scene {
   setRunning: (running: boolean) => void;
+  nudge: (turn: number, tilt: number) => void;
   dispose: () => void;
 }
 
@@ -30,6 +31,7 @@ export function Island3D({
   className?: string;
 }) {
   const hostRef = useRef<HTMLDivElement>(null);
+  const sceneRef = useRef<Scene | null>(null);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
@@ -44,6 +46,7 @@ export function Island3D({
         const THREE = await import("three");
         if (disposed || !host.isConnected) return;
         scene = buildScene(THREE, host, months);
+        sceneRef.current = scene;
         setReady(true);
 
         let inView = true;
@@ -70,16 +73,31 @@ export function Island3D({
       disposed = true;
       cleanups.forEach((fn) => fn());
       scene?.dispose();
+      if (sceneRef.current === scene) sceneRef.current = null;
     };
     // The island is built once for the months she arrives with.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const onKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    const turn = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
+    const tilt = event.key === "ArrowDown" ? 1 : event.key === "ArrowUp" ? -1 : 0;
+    if (!turn && !tilt) return;
+    event.preventDefault();
+    sceneRef.current?.nudge(turn, tilt);
+  };
+
   return (
     <div
-      className={cn("relative touch-pan-y overflow-hidden select-none", className)}
-      role="img"
-      aria-label="Her island in 3D, growing with every month she trains: bushes, trees and palms. Drag to walk around it."
+      className={cn(
+        "relative touch-pan-y overflow-hidden select-none focus-visible:ring-2 focus-visible:ring-rose-ink/50 focus-visible:ring-inset focus-visible:outline-none",
+        className,
+      )}
+      role="group"
+      aria-roledescription="interactive 3D scene"
+      aria-label="Her island in 3D, growing with every month she trains: bushes, trees and palms. Drag, or use the arrow keys, to walk around it."
+      tabIndex={0}
+      onKeyDown={onKeyDown}
     >
       <div
         aria-hidden
@@ -347,8 +365,10 @@ function buildScene(THREE: Three, host: HTMLDivElement, months: IslandMonth[]): 
   let lastY = 0;
   const canvas = renderer.domElement;
   canvas.style.touchAction = "pan-y";
+  canvas.style.cursor = "grab";
   const onDown = (event: PointerEvent) => {
     dragging = true;
+    canvas.style.cursor = "grabbing";
     lastX = event.clientX;
     lastY = event.clientY;
     lastTouch = performance.now();
@@ -367,6 +387,7 @@ function buildScene(THREE: Three, host: HTMLDivElement, months: IslandMonth[]): 
   const onUp = (event: PointerEvent) => {
     if (!dragging) return;
     dragging = false;
+    canvas.style.cursor = "grab";
     try {
       canvas.releasePointerCapture(event.pointerId);
     } catch {
@@ -386,7 +407,7 @@ function buildScene(THREE: Three, host: HTMLDivElement, months: IslandMonth[]): 
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
     const halfFovTan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-    const distV = 4.4 / (2 * halfFovTan);
+    const distV = 5.9 / (2 * halfFovTan);
     const distH = (2 * R + 2.4) / camera.aspect / (2 * halfFovTan);
     fitDistance = Math.max(distV, distH);
     camera.updateProjectionMatrix();
@@ -439,6 +460,11 @@ function buildScene(THREE: Three, host: HTMLDivElement, months: IslandMonth[]): 
     setRunning: (next) => {
       running = next;
       lastT = performance.now();
+    },
+    nudge: (turn, tilt) => {
+      targetY += turn * 0.45;
+      targetX = Math.min(0.55, Math.max(0.08, targetX + tilt * 0.12));
+      lastTouch = performance.now();
     },
     dispose: () => {
       cancelAnimationFrame(raf);
