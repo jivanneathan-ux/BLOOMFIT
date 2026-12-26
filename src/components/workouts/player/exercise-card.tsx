@@ -150,10 +150,9 @@ export function ExerciseCard({
                 className="aspect-16/9"
               />
               {open ? (
-                <div aria-hidden className="pointer-events-none absolute bottom-1 left-2">
+                <div aria-hidden className="absolute bottom-1 left-2">
                   <Panda3D
                     mood={buddyMoodFor(exercise.kind, exercise.muscles)}
-                    interactive={false}
                     spin={false}
                     hint={false}
                     className="h-28 w-24"
