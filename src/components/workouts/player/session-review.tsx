@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, ChevronLeft, Trash2, Trophy } from "lucide-react";
 import { HabitFlower } from "@/components/illustrations/flower";
-import { Pinky } from "@/components/illustrations/pinky";
+import { Panda3D } from "@/components/shared/panda-3d";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
 import { useConfirm } from "@/components/ui/confirm";
@@ -55,7 +55,7 @@ export function SessionReview({
     <>
       {finished ? (
         <header className="safe-top -mx-4 mb-5 bg-linear-to-b from-hero-from via-hero-via to-hero-to px-4 pt-8 pb-2 text-center sm:-mx-6 sm:px-6">
-          <Pinky variant="cheer" eager sizes="160px" className="h-52 aspect-[2/3] -rotate-1 rounded-[2rem]" />
+          <Panda3D mood="dance" className="mx-auto h-60 w-52 -rotate-1" />
           <h1 className="mt-2 text-[2.6rem] leading-none">You did it, {name}!</h1>
           <p className="mx-auto mt-2 max-w-xs text-muted-foreground">
             {session.title} is done. Drink some water and be proud of yourself.

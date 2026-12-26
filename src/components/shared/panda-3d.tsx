@@ -3,10 +3,14 @@
 import { useEffect, useRef, useState } from "react";
 import type { Euler, Group, Material, MeshStandardMaterial, Vector3 } from "three";
 import { Pinky } from "@/components/illustrations/pinky";
+import type { PandaMood } from "@/lib/panda-mood";
 import { cn } from "@/lib/utils";
+
+export type { PandaMood };
 
 interface Scene {
   setRunning: (running: boolean) => void;
+  setMood: (mood: PandaMood) => void;
   dispose: () => void;
 }
 
@@ -14,10 +18,37 @@ interface Scene {
  * Pinky in 3D: drag to turn her, tap to make her wave. three.js loads only
  * where she appears; her painted portraits stand in until then and remain
  * the fallback without WebGL.
+ *
+ * Moods: "idle" (her usual wave-on-tap self), "cheer" (waves on her own
+ * every few seconds), "sleepy" (nightcap on, heavy eyelids, slow nodding)
+ * and "dance" (twirling, arms up, hearts — for celebrations).
+ * `interactive={false}` is for decorative spots inside links: she still
+ * sways and turns on her own, but taps pass through.
  */
-export function Panda3D({ className }: { className?: string }) {
+export function Panda3D({
+  className,
+  mood = "idle",
+  interactive = true,
+  spin = true,
+  hint,
+}: {
+  className?: string;
+  mood?: PandaMood;
+  interactive?: boolean;
+  /** Slow auto-turn while idle. Turn off for small ambient placements, where she sways in place instead. */
+  spin?: boolean;
+  /** Hint line under her; defaults to the drag/tap hint when interactive. */
+  hint?: string | false;
+}) {
   const hostRef = useRef<HTMLDivElement>(null);
+  const sceneRef = useRef<Scene | null>(null);
+  const latestMood = useRef(mood);
   const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    latestMood.current = mood;
+    sceneRef.current?.setMood(mood);
+  }, [mood]);
 
   useEffect(() => {
     const host = hostRef.current;
@@ -30,7 +61,9 @@ export function Panda3D({ className }: { className?: string }) {
       try {
         const THREE = await import("three");
         if (disposed || !host.isConnected) return;
-        scene = buildScene(THREE, host);
+        scene = buildScene(THREE, host, latestMood.current, spin);
+        sceneRef.current = scene;
+        scene.setMood(latestMood.current);
         setReady(true);
 
         let inView = true;
@@ -57,14 +90,24 @@ export function Panda3D({ className }: { className?: string }) {
       disposed = true;
       cleanups.forEach((fn) => fn());
       scene?.dispose();
+      if (sceneRef.current === scene) sceneRef.current = null;
     };
+    // The scene is built once; later mood changes go through setMood below.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const fallbackVariant = mood === "sleepy" ? "sleep" : mood === "idle" ? "note" : "cheer";
+  const hintText = hint ?? (interactive ? "Drag to turn her · tap to say hello" : false);
 
   return (
     <div
       className={cn("relative touch-pan-y overflow-hidden select-none", className)}
-      role="img"
-      aria-label="Pinky, her little panda companion, in 3D. Drag to turn her, tap to say hello."
+      {...(interactive
+        ? {
+            role: "img" as const,
+            "aria-label": "Pinky, her little panda companion, in 3D. Drag to turn her, tap to say hello.",
+          }
+        : { "aria-hidden": true })}
     >
       <div
         aria-hidden
@@ -73,15 +116,23 @@ export function Panda3D({ className }: { className?: string }) {
           ready && "pointer-events-none opacity-0",
         )}
       >
-        <Pinky variant="note" sizes="160px" className="h-full aspect-[2/3]" />
+        <Pinky variant={fallbackVariant} sizes="160px" className="h-full aspect-[2/3]" />
       </div>
-      <div ref={hostRef} className="absolute inset-0 [&>canvas]:block [&>canvas]:h-full [&>canvas]:w-full" />
-      <p
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 bottom-1 text-center text-[0.8125rem] whitespace-nowrap text-muted-foreground"
-      >
-        Drag to turn her · tap to say hello
-      </p>
+      <div
+        ref={hostRef}
+        className={cn(
+          "absolute inset-0 [&>canvas]:block [&>canvas]:h-full [&>canvas]:w-full",
+          !interactive && "pointer-events-none",
+        )}
+      />
+      {hintText ? (
+        <p
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 bottom-1 text-center text-[0.8125rem] whitespace-nowrap text-muted-foreground"
+        >
+          {hintText}
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -92,7 +143,7 @@ const CREAM = 0xfdf3e7;
 const COCOA = 0xa9716a;
 const PINK = 0xf6b3c1;
 
-function buildScene(THREE: Three, host: HTMLDivElement): Scene {
+function buildScene(THREE: Three, host: HTMLDivElement, initialMood: PandaMood, spin: boolean): Scene {
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -290,6 +341,27 @@ function buildScene(THREE: Three, host: HTMLDivElement): Scene {
   earFlower.rotation.z = -0.3;
   head.add(earFlower);
 
+  /* Her nightcap, for when she is sleepy */
+  const nightcap = new THREE.Group();
+  const capMat = mat(0xb3a1e6, 0.85);
+  const band = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.075, 10, 28), cream);
+  band.castShadow = true;
+  band.rotation.x = Math.PI / 2;
+  band.scale.set(1.08, 0.95, 1);
+  nightcap.add(band);
+  const cone = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.52, 20), capMat);
+  cone.castShadow = true;
+  cone.position.set(0.12, 0.2, -0.02);
+  cone.rotation.z = -0.8;
+  nightcap.add(cone);
+  const pompom = ball(0.09, cream, 14, 12);
+  pompom.position.set(0, 0.29, 0);
+  cone.add(pompom);
+  nightcap.position.set(0, 0.48, 0);
+  nightcap.rotation.z = 0.12;
+  nightcap.visible = false;
+  head.add(nightcap);
+
   /* Lavender bow at her neck */
   const bow = new THREE.Group();
   const bowMat = mat(0xb3a1e6, 0.75);
@@ -350,10 +422,15 @@ function buildScene(THREE: Three, host: HTMLDivElement): Scene {
   let waveAt = -10;
   let nextBlink = 2.4;
   let blinkAt = -10;
+  let nextCheerAt = 10;
+  let nextDanceHeartsAt = 10;
 
-  const sayHello = () => {
-    waveAt = elapsed;
-    const origin = new THREE.Vector3(0.4, 2.1, 0.3);
+  let mood: PandaMood = initialMood;
+  let armLeftBase = -0.55;
+  let armRightBase = WAVE_BASE;
+
+  const burstHearts = () => {
+    const origin = new THREE.Vector3(0.4, 1.95, 0.3);
     sparks = Array.from({ length: BURST }, () => {
       const angle = Math.random() * Math.PI * 2;
       const speed = 0.5 + Math.random() * 0.8;
@@ -361,7 +438,7 @@ function buildScene(THREE: Three, host: HTMLDivElement): Scene {
         pos: origin.clone(),
         vel: new THREE.Vector3(
           Math.cos(angle) * speed * 0.5,
-          1.1 + Math.random() * 0.9,
+          0.85 + Math.random() * 0.7,
           Math.sin(angle) * speed * 0.5,
         ),
         rot: new THREE.Euler(Math.random() * 3, Math.random() * 3, Math.random() * 3),
@@ -373,6 +450,23 @@ function buildScene(THREE: Three, host: HTMLDivElement): Scene {
         life: 0,
       };
     });
+  };
+
+  const sayHello = () => {
+    waveAt = elapsed;
+    burstHearts();
+  };
+
+  /** Applies a mood's resting pose; the loop adds its motion from there. */
+  const applyMood = (next: PandaMood) => {
+    mood = next;
+    nightcap.visible = next === "sleepy";
+    armRightBase = next === "sleepy" ? 1.3 : WAVE_BASE;
+    armLeftBase = next === "sleepy" ? -0.3 : -0.55;
+    armRight.rotation.z = next === "dance" ? 2.55 : armRightBase;
+    armLeft.rotation.z = next === "dance" ? -2.55 : armLeftBase;
+    if (next === "cheer") nextCheerAt = elapsed + 0.25;
+    if (next === "dance") nextDanceHeartsAt = elapsed + 0.4;
   };
 
   let dragging = false;
@@ -423,13 +517,16 @@ function buildScene(THREE: Three, host: HTMLDivElement): Scene {
     const height = host.clientHeight || 192;
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
-    camera.position.z = camera.aspect < 1 ? DISTANCE / Math.max(0.55, camera.aspect) : DISTANCE;
+    const fitHeight = Math.max(3.1, 2.0 / camera.aspect);
+    camera.position.z = fitHeight / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
     camera.lookAt(0, 1.12, 0);
     camera.updateProjectionMatrix();
   };
   resize();
   const resizeObserver = new ResizeObserver(resize);
   resizeObserver.observe(host);
+
+  applyMood(initialMood);
 
   /* Loop */
   let running = true;
@@ -444,33 +541,74 @@ function buildScene(THREE: Three, host: HTMLDivElement): Scene {
     elapsed += delta;
     const t = elapsed;
 
-    if (!reduced && !dragging && performance.now() - lastTouch > 3500) targetY += delta * 0.2;
+    if (
+      spin &&
+      !reduced &&
+      !dragging &&
+      mood !== "sleepy" &&
+      mood !== "dance" &&
+      performance.now() - lastTouch > 3500
+    ) {
+      targetY += delta * 0.2;
+    }
+    if (!reduced && !dragging && mood === "dance") targetY += delta * 0.7;
     const ease = reduced ? 1 : 0.08;
     rotY += (targetY - rotY) * ease;
     rotX += (targetX - rotX) * ease;
-    panda.rotation.y = rotY;
+    panda.rotation.y = rotY + (!spin && mood !== "dance" && !reduced ? Math.sin(t * 0.45) * 0.1 : 0);
     panda.rotation.x = rotX;
 
     if (!reduced) {
-      const breathe = 1 + Math.sin(t * 1.5) * 0.012;
+      const sleepy = mood === "sleepy";
+      const breatheFreq = sleepy ? 0.8 : 1.5;
+      const breatheAmp = sleepy ? 0.02 : 0.012;
+      const breathe = 1 + Math.sin(t * breatheFreq) * breatheAmp;
       body.scale.set(breathe, 1.02 * (1 - (breathe - 1) * 0.6), 0.88 * breathe);
-      head.position.y = 1.58 + Math.sin(t * 1.5) * 0.012;
-      head.rotation.z = Math.sin(t * 0.6) * 0.03;
+      head.position.y = 1.58 + Math.sin(t * breatheFreq) * breatheAmp;
+
+      if (mood === "dance") {
+        head.rotation.z = Math.sin(t * 3) * 0.09;
+        head.rotation.x = -0.06 + Math.sin(t * 6) * 0.03;
+      } else if (sleepy) {
+        head.rotation.z = Math.sin(t * 0.4) * 0.04;
+        head.rotation.x = 0.14 + Math.sin(t * 0.5) * 0.05;
+      } else {
+        head.rotation.z = Math.sin(t * 0.6) * 0.03;
+        head.rotation.x = 0;
+      }
 
       if (t > nextBlink) {
         blinkAt = t;
-        nextBlink = t + 2.6 + Math.random() * 2.6;
+        nextBlink = t + (sleepy ? 3.5 + Math.random() * 2.5 : 2.6 + Math.random() * 2.6);
       }
+      const blinkDur = sleepy ? 0.5 : 0.22;
       const blinkAge = t - blinkAt;
-      const lid = blinkAge < 0.22 ? Math.sin((blinkAge / 0.22) * Math.PI) : 0;
-      const eyeScale = 1 - lid * 0.88;
+      const lid = blinkAge < blinkDur ? Math.sin((blinkAge / blinkDur) * Math.PI) : 0;
+      const eyeBase = sleepy ? 0.45 : 1;
+      const eyeScale = eyeBase - lid * (eyeBase - 0.08);
       eyeGroups.forEach((group) => group.scale.set(1, eyeScale, 1));
+
+      if (mood === "cheer" && t > nextCheerAt) {
+        sayHello();
+        nextCheerAt = t + 3.4 + Math.random() * 1.4;
+      }
+      if (mood === "dance" && t > nextDanceHeartsAt) {
+        burstHearts();
+        nextDanceHeartsAt = t + 2.4 + Math.random();
+      }
 
       const waveAge = t - waveAt;
       const wave = waveAge < 1.8 ? Math.sin((waveAge / 1.8) * Math.PI) : 0;
-      armRight.rotation.z = WAVE_BASE + Math.sin(t * 1.8) * 0.07 + Math.sin(waveAge * 11) * 0.38 * wave;
-      const hop = waveAge < 0.9 ? Math.abs(Math.sin(waveAge * 5.2)) * 0.14 * wave : 0;
-      panda.position.y = hop;
+      if (mood === "dance") {
+        armRight.rotation.z = 2.55 + Math.sin(t * 6) * 0.35 + Math.sin(waveAge * 11) * 0.38 * wave;
+        armLeft.rotation.z = -2.55 + Math.sin(t * 6 + Math.PI) * 0.35;
+      } else {
+        armRight.rotation.z = armRightBase + Math.sin(t * 1.8) * 0.07 + Math.sin(waveAge * 11) * 0.38 * wave;
+        armLeft.rotation.z = armLeftBase;
+      }
+      const waveHop = waveAge < 0.9 ? Math.abs(Math.sin(waveAge * 5.2)) * 0.14 * wave : 0;
+      const danceBounce = mood === "dance" ? Math.abs(Math.sin(t * 6)) * 0.09 : 0;
+      panda.position.y = waveHop + danceBounce;
       head.rotation.z += Math.sin(waveAge * 5.2) * 0.08 * wave;
     }
 
@@ -509,6 +647,7 @@ function buildScene(THREE: Three, host: HTMLDivElement): Scene {
       running = next;
       lastT = performance.now();
     },
+    setMood: applyMood,
     dispose: () => {
       cancelAnimationFrame(raf);
       resizeObserver.disconnect();
