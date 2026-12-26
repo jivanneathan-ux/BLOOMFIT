@@ -8,6 +8,7 @@ import { Card } from "@/components/ui/card";
 import { useConfirm } from "@/components/ui/confirm";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Segmented } from "@/components/ui/segmented";
+import { Panda3D } from "@/components/shared/panda-3d";
 import { Sheet } from "@/components/ui/sheet";
 import { useAction } from "@/hooks/use-action";
 import { deleteNote, markNoteRead, setNoteFavourite } from "@/lib/actions/notes";
@@ -158,6 +159,7 @@ export function NoteBox({
       >
         {letter ? (
           <article>
+            <Panda3D mood="idle" letter hint={false} spin={false} className="mx-auto mb-3 h-36 w-28" />
             <p className="font-display rounded-2xl bg-linear-to-b from-blush to-peach px-6 py-7 text-[1.45rem] leading-[1.45] font-semibold break-words whitespace-pre-wrap">
               {letter.body}
             </p>

@@ -15,7 +15,8 @@ import { requirePrimary } from "@/lib/auth/viewer";
 import { getDiary, getPlannedMeals, targetsOf } from "@/lib/data/nutrition";
 import { getUnreadNotes } from "@/lib/data/notes";
 import { getAvatarUrl } from "@/lib/data/progress";
-import { getGarden } from "@/lib/data/rewards";
+import { getBadges, getGarden } from "@/lib/data/rewards";
+import { accessoryForBadges } from "@/lib/panda-mood";
 import { getNudge } from "@/lib/data/settings";
 import { getDailySummary, summarisePeriod } from "@/lib/data/summary";
 import { getHabits } from "@/lib/data/wellbeing";
@@ -36,17 +37,19 @@ async function Dashboard() {
   const viewer = await requirePrimary();
   const { today } = viewer;
   const week = weekDates(today);
-  const [avatarUrl, garden, days, diary, planned, workoutWeek, active, habits, unread] = await Promise.all([
-    getAvatarUrl(viewer),
-    getGarden(viewer),
-    getDailySummary(viewer, week[0], week[6]),
-    getDiary(viewer, today),
-    getPlannedMeals(viewer, today, today),
-    getWeek(viewer, today),
-    getActiveSession(viewer),
-    getHabits(viewer),
-    getUnreadNotes(viewer),
-  ]);
+  const [avatarUrl, garden, earned, days, diary, planned, workoutWeek, active, habits, unread] =
+    await Promise.all([
+      getAvatarUrl(viewer),
+      getGarden(viewer),
+      getBadges(viewer),
+      getDailySummary(viewer, week[0], week[6]),
+      getDiary(viewer, today),
+      getPlannedMeals(viewer, today, today),
+      getWeek(viewer, today),
+      getActiveSession(viewer),
+      getHabits(viewer),
+      getUnreadNotes(viewer),
+    ]);
   const targets = targetsOf(viewer);
   const stats = summarisePeriod(days, {
     today,
@@ -89,7 +92,13 @@ async function Dashboard() {
           </div>
         ) : null}
         <CalorieCard totals={diary.totals} targets={targets} className="lg:col-span-7" />
-        <WaterCard total={water} goal={targets.water_ml} date={today} className="lg:col-span-5" />
+        <WaterCard
+          total={water}
+          goal={targets.water_ml}
+          date={today}
+          accessory={accessoryForBadges(earned)}
+          className="lg:col-span-5"
+        />
         <WorkoutCard day={workoutDay} active={active} className="lg:col-span-5" />
         <MealsCard entries={diary.entries} planned={planned} today={today} className="lg:col-span-7" />
         <HabitBed habits={habits} today={today} className="lg:col-span-7" />

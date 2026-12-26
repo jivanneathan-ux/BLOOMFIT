@@ -5,6 +5,7 @@ import { Send, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
 import { Field, Input, Textarea } from "@/components/ui/field";
+import { Panda3D } from "@/components/shared/panda-3d";
 import { PillGroup } from "@/components/ui/segmented";
 import { useAction } from "@/hooks/use-action";
 import { sendNote } from "@/lib/actions/notes";
@@ -38,6 +39,7 @@ export function NoteComposer({
   const [kind, setKind] = useState<MessageKind>("encouragement");
   const [title, setTitle] = useState("");
   const [body, setBody] = useState(initialNote ?? "");
+  const [justSent, setJustSent] = useState<string | null>(null);
 
   useEffect(() => {
     // The draft now lives in the textarea; take it out of the address bar
@@ -93,6 +95,13 @@ export function NoteComposer({
                   ? "Sent with love 💌"
                   : "Saved. It arrives as soon as you're connected.",
               onSuccess: () => {
+                setJustSent(
+                  scheduledFor
+                    ? `Pinky has it tucked safely. She'll deliver it ${scheduledFor}.`
+                    : connected
+                      ? "Sent with love. Pinky is on her way to her."
+                      : "Saved. Pinky will pass it on as soon as you're connected.",
+                );
                 setTitle("");
                 setBody("");
                 setErrors({});
@@ -117,7 +126,14 @@ export function NoteComposer({
           options={MESSAGE_KINDS.map((entry) => ({ value: entry.kind, label: entry.label }))}
         />
         <Field label="Title" optional error={errors.title}>
-          <Input value={title} maxLength={120} onChange={(event) => setTitle(event.target.value)} />
+          <Input
+            value={title}
+            maxLength={120}
+            onChange={(event) => {
+              setTitle(event.target.value);
+              setJustSent(null);
+            }}
+          />
         </Field>
         <Field label="Your words" error={errors.body}>
           <Textarea
@@ -125,7 +141,10 @@ export function NoteComposer({
             maxLength={MAX}
             className="min-h-40"
             placeholder="Hey beautiful, I'm proud of you."
-            onChange={(event) => setBody(event.target.value)}
+            onChange={(event) => {
+              setBody(event.target.value);
+              setJustSent(null);
+            }}
           />
         </Field>
         <div className="-mt-1">
@@ -135,7 +154,10 @@ export function NoteComposer({
               <button
                 key={phrase}
                 type="button"
-                onClick={() => addPhrase(phrase)}
+                onClick={() => {
+                  setJustSent(null);
+                  addPhrase(phrase);
+                }}
                 className="rounded-full border border-border bg-card px-3 py-1 text-[0.8125rem] shadow-card transition-colors outline-none hover:bg-muted focus-visible:ring-4 focus-visible:ring-ring/35"
               >
                 {phrase}
@@ -148,6 +170,7 @@ export function NoteComposer({
           size="sm"
           className="-mt-2 justify-self-start"
           onClick={() => {
+            setJustSent(null);
             setBody(ideas[idea % ideas.length]);
             setIdea((current) => current + 1);
           }}
@@ -177,6 +200,12 @@ export function NoteComposer({
           <Send aria-hidden /> {when === "later" ? "Schedule note" : "Send note"}
         </Button>
       </form>
+      {justSent ? (
+        <div className="mt-5 flex items-center gap-3 rounded-2xl bg-linear-to-br from-blush to-lavender p-4">
+          <Panda3D mood="cheer" letter hint={false} spin={false} className="h-32 w-28 shrink-0" />
+          <p className="min-w-0 text-sm leading-snug font-medium">{justSent}</p>
+        </div>
+      ) : null}
     </Card>
   );
 }

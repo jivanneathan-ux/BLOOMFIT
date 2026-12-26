@@ -14,3 +14,29 @@ export function waterPandaMood(hour: number, sharePercent: number): PandaMood {
   if (sharePercent >= 100) return "cheer";
   return "idle";
 }
+
+export type PandaAccessory = "none" | "medal" | "hat" | "scarf";
+
+/** Badges whose win Pinky gets to wear. */
+const ACCESSORIES: Record<string, Exclude<PandaAccessory, "none">> = {
+  week_new_best: "medal",
+  week_powerful: "medal",
+  month_dozen: "medal",
+  rhythm_8: "medal",
+  rhythm_12: "medal",
+  week_hydration: "hat",
+  month_sunny: "hat",
+  rhythm_2: "scarf",
+  rhythm_4: "scarf",
+  week_habits: "scarf",
+  week_recovery: "scarf",
+};
+
+/** The accessory from her most recent qualifying badge, newest first. */
+export function accessoryForBadges(badges: { badge_key: string }[]): PandaAccessory {
+  for (const badge of badges) {
+    const accessory = ACCESSORIES[badge.badge_key];
+    if (accessory) return accessory;
+  }
+  return "none";
+}

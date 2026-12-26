@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { BadgeWall } from "@/components/garden/badge-wall";
 import { Flower3D } from "@/components/garden/flower-3d";
+import { Flowerbed3D } from "@/components/garden/flowerbed-3d";
+import { StageUpCelebration } from "@/components/garden/stage-up";
 import { StagePath } from "@/components/garden/stage-path";
 import { GrowthFlower } from "@/components/illustrations/flower";
 import { PageHeader } from "@/components/layout/page-header";
@@ -11,6 +13,7 @@ import { PageSkeleton } from "@/components/ui/skeleton";
 import { requirePrimary } from "@/lib/auth/viewer";
 import { getBadges, getGarden } from "@/lib/data/rewards";
 import { formatDate } from "@/lib/dates";
+import { accessoryForBadges } from "@/lib/panda-mood";
 import { GROWTH_SOURCES, stageInfo, stageProgress } from "@/lib/rewards";
 import { plural } from "@/lib/utils";
 
@@ -32,11 +35,19 @@ async function Garden() {
   const [{ current, months }, badges] = await Promise.all([getGarden(viewer), getBadges(viewer)]);
   const stage = stageInfo(current.stage);
   const past = months.filter((month) => month.month < current.month && month.points > 0);
+  const pastAsc = [...past].sort((a, b) => a.month.localeCompare(b.month));
+  const accessory = accessoryForBadges(badges);
   const toGo = current.next_at === null ? 0 : current.next_at - current.points;
 
   return (
     <div className="grid gap-4 lg:grid-cols-[23rem_minmax(0,1fr)] lg:items-start lg:gap-5">
       <div className="grid gap-4 lg:gap-5">
+        <StageUpCelebration
+          stage={current.stage}
+          progress={stageProgress(current)}
+          monthKey={current.month}
+          accessory={accessory}
+        />
         <Card className="bg-linear-to-b from-hero-from via-hero-via to-card text-center">
           <p className="text-sm font-semibold text-foreground">{formatDate(current.month, "month")}</p>
           <Flower3D
@@ -76,18 +87,30 @@ async function Garden() {
       <div className="grid gap-4 lg:gap-5">
         {past.length > 0 ? (
           <Card>
-            <CardHeader title="Flowers you grew" />
-            <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4">
-              {past.map((month) => (
-                <li key={month.month} className="text-center">
-                  <GrowthFlower stage={month.stage} still className="mx-auto h-24" />
-                  <span className="block text-sm font-semibold">{formatDate(month.month, "monthName")}</span>
-                  <span className="block text-xs text-muted-foreground">
-                    {plural(month.workouts, "workout")}
-                  </span>
-                </li>
-              ))}
-            </ul>
+            <CardHeader title="Flowers you grew" description="Drag to wander through her months" />
+            <Flowerbed3D
+              months={pastAsc.map((month) => ({
+                monthKey: month.month,
+                label: formatDate(month.month, "monthName"),
+                stage: month.stage,
+              }))}
+              fallback={
+                <ul className="grid grid-cols-3 gap-3 p-1 sm:grid-cols-4">
+                  {pastAsc.map((month) => (
+                    <li key={month.month} className="text-center">
+                      <GrowthFlower stage={month.stage} still className="mx-auto h-24" />
+                      <span className="block text-sm font-semibold">
+                        {formatDate(month.month, "monthName")}
+                      </span>
+                      <span className="block text-xs text-muted-foreground">
+                        {plural(month.workouts, "workout")}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              }
+              className="h-72 w-full"
+            />
           </Card>
         ) : null}
         <BadgeWall earned={badges} />

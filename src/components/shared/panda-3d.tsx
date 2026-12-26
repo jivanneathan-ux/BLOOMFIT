@@ -3,10 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import type { Euler, Group, Material, MeshStandardMaterial, Vector3 } from "three";
 import { Pinky } from "@/components/illustrations/pinky";
-import type { PandaMood } from "@/lib/panda-mood";
+import type { PandaAccessory, PandaMood } from "@/lib/panda-mood";
 import { cn } from "@/lib/utils";
 
-export type { PandaMood };
+export type { PandaAccessory, PandaMood };
 
 interface Scene {
   setRunning: (running: boolean) => void;
@@ -22,6 +22,7 @@ interface Scene {
  * Moods: "idle" (her usual wave-on-tap self), "cheer" (waves on her own
  * every few seconds), "sleepy" (nightcap on, heavy eyelids, slow nodding)
  * and "dance" (twirling, arms up, hearts — for celebrations).
+ * `letter` puts a sealed envelope in her paws; `accessory` is a badge win she wears.
  * `interactive={false}` is for decorative spots inside links: she still
  * sways and turns on her own, but taps pass through.
  */
@@ -30,6 +31,8 @@ export function Panda3D({
   mood = "idle",
   interactive = true,
   spin = true,
+  letter = false,
+  accessory = "none",
   hint,
 }: {
   className?: string;
@@ -37,6 +40,10 @@ export function Panda3D({
   interactive?: boolean;
   /** Slow auto-turn while idle. Turn off for small ambient placements, where she sways in place instead. */
   spin?: boolean;
+  /** She holds a sealed letter at her belly, arms folded around it. */
+  letter?: boolean;
+  /** A win from her badges, worn on every appearance. */
+  accessory?: PandaAccessory;
   /** Hint line under her; defaults to the drag/tap hint when interactive. */
   hint?: string | false;
 }) {
@@ -61,7 +68,7 @@ export function Panda3D({
       try {
         const THREE = await import("three");
         if (disposed || !host.isConnected) return;
-        scene = buildScene(THREE, host, latestMood.current, spin);
+        scene = buildScene(THREE, host, latestMood.current, spin, letter, accessory);
         sceneRef.current = scene;
         scene.setMood(latestMood.current);
         setReady(true);
@@ -143,7 +150,14 @@ const CREAM = 0xfdf3e7;
 const COCOA = 0xa9716a;
 const PINK = 0xf6b3c1;
 
-function buildScene(THREE: Three, host: HTMLDivElement, initialMood: PandaMood, spin: boolean): Scene {
+function buildScene(
+  THREE: Three,
+  host: HTMLDivElement,
+  initialMood: PandaMood,
+  spin: boolean,
+  letter: boolean,
+  accessory: PandaAccessory,
+): Scene {
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -253,6 +267,10 @@ function buildScene(THREE: Three, host: HTMLDivElement, initialMood: PandaMood, 
   const armRight = makeArm(1);
   const WAVE_BASE = 2.45;
   armRight.rotation.z = WAVE_BASE;
+  if (letter) {
+    armLeft.rotation.x = -0.85;
+    armRight.rotation.x = -0.85;
+  }
 
   /* Head */
   const head = new THREE.Group();
@@ -362,6 +380,25 @@ function buildScene(THREE: Three, host: HTMLDivElement, initialMood: PandaMood, 
   nightcap.visible = false;
   head.add(nightcap);
 
+  /* A straw sun hat, for sunny streaks */
+  const sunHat = new THREE.Group();
+  const straw = mat(0xeed9a8, 0.9);
+  const dome = ball(0.3, straw);
+  dome.scale.set(1, 0.55, 1);
+  dome.position.y = 0.03;
+  sunHat.add(dome);
+  const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.47, 0.47, 0.028, 28), straw);
+  brim.castShadow = true;
+  sunHat.add(brim);
+  const hatRibbon = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.035, 10, 28), mat(PINK, 0.8));
+  hatRibbon.rotation.x = Math.PI / 2;
+  hatRibbon.position.y = 0.02;
+  sunHat.add(hatRibbon);
+  sunHat.position.set(0, 0.42, 0);
+  sunHat.rotation.set(-0.06, 0, 0.1);
+  sunHat.visible = accessory === "hat";
+  head.add(sunHat);
+
   /* Lavender bow at her neck */
   const bow = new THREE.Group();
   const bowMat = mat(0xb3a1e6, 0.75);
@@ -382,6 +419,66 @@ function buildScene(THREE: Three, host: HTMLDivElement, initialMood: PandaMood, 
   bow.add(knot);
   bow.position.set(0, 1.16, 0.5);
   panda.add(bow);
+
+  /* A winner's medal */
+  const medal = new THREE.Group();
+  const ribbonMat = mat(0xd88ead, 0.7);
+  for (const side of [-1, 1] as const) {
+    const ribbon = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.24, 0.016), ribbonMat);
+    ribbon.position.set(side * 0.065, 0.11, 0);
+    ribbon.rotation.z = side * -0.38;
+    medal.add(ribbon);
+  }
+  const disc = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.09, 0.09, 0.028, 24),
+    new THREE.MeshStandardMaterial({ color: 0xe8b954, roughness: 0.35, metalness: 0.65 }),
+  );
+  disc.rotation.x = Math.PI / 2;
+  disc.position.set(0, -0.02, 0.01);
+  disc.castShadow = true;
+  medal.add(disc);
+  const discInner = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.034, 24), ribbonMat);
+  discInner.rotation.x = Math.PI / 2;
+  discInner.position.copy(disc.position);
+  medal.add(discInner);
+  medal.position.set(0, 1.0, 0.52);
+  medal.visible = accessory === "medal";
+  panda.add(medal);
+
+  /* A cozy scarf for steady weeks */
+  const scarf = new THREE.Group();
+  const scarfMat = mat(0xd88ead, 0.9);
+  const scarfKnot = ball(0.1, scarfMat, 16, 12);
+  scarfKnot.scale.set(1.3, 0.8, 0.7);
+  scarf.add(scarfKnot);
+  for (const side of [-1, 1] as const) {
+    const scarfTail = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.3, 0.04), scarfMat);
+    scarfTail.castShadow = true;
+    scarfTail.position.set(side * 0.09, -0.16, -0.01);
+    scarfTail.rotation.z = side * -0.18;
+    scarf.add(scarfTail);
+  }
+  scarf.position.set(0, 1.16, 0.52);
+  scarf.visible = accessory === "scarf";
+  panda.add(scarf);
+
+  /* The sealed letter she carries */
+  const envelope = new THREE.Group();
+  const paper = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.3, 0.035), mat(0xfffaf2, 0.85));
+  paper.castShadow = true;
+  envelope.add(paper);
+  const flap = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.16, 0.018), mat(0xf7ead9, 0.85));
+  flap.position.set(0, 0.13, 0.02);
+  flap.rotation.x = 0.5;
+  envelope.add(flap);
+  const seal = new THREE.Mesh(heartGeometryOf(THREE), mat(0xf28bb4, 0.6));
+  seal.scale.setScalar(0.34);
+  seal.position.set(0, 0.01, 0.035);
+  envelope.add(seal);
+  envelope.position.set(0, 0.8, 0.52);
+  envelope.rotation.x = -0.12;
+  envelope.visible = letter;
+  panda.add(envelope);
 
   /* Hearts for saying hello */
   const BURST = 14;
@@ -461,8 +558,8 @@ function buildScene(THREE: Three, host: HTMLDivElement, initialMood: PandaMood, 
   const applyMood = (next: PandaMood) => {
     mood = next;
     nightcap.visible = next === "sleepy";
-    armRightBase = next === "sleepy" ? 1.3 : WAVE_BASE;
-    armLeftBase = next === "sleepy" ? -0.3 : -0.55;
+    armRightBase = letter ? 1.15 : next === "sleepy" ? 1.3 : WAVE_BASE;
+    armLeftBase = letter ? -0.25 : next === "sleepy" ? -0.3 : -0.55;
     armRight.rotation.z = next === "dance" ? 2.55 : armRightBase;
     armLeft.rotation.z = next === "dance" ? -2.55 : armLeftBase;
     if (next === "cheer") nextCheerAt = elapsed + 0.25;

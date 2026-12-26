@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Plus } from "lucide-react";
 import { Panda3D } from "@/components/shared/panda-3d";
 import { useMounted } from "@/hooks/use-mounted";
-import { waterPandaMood } from "@/lib/panda-mood";
+import { waterPandaMood, type PandaAccessory } from "@/lib/panda-mood";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useAction } from "@/hooks/use-action";
@@ -32,11 +32,14 @@ export function WaterCard({
   total,
   goal,
   date,
+  accessory = "none",
   className,
 }: {
   total: number;
   goal: number;
   date: IsoDate;
+  /** A win she gets to wear, from her badges. */
+  accessory?: PandaAccessory;
   className?: string;
 }) {
   const { shown, add } = useWater(total, date);
@@ -48,7 +51,13 @@ export function WaterCard({
   return (
     <Card className={cn("bg-linear-to-br from-lavender to-card", className)}>
       <div className="flex items-center gap-5">
-        <Panda3D mood={mood} hint={false} spin={false} className="h-36 aspect-[2/3] w-24 shrink-0" />
+        <Panda3D
+          mood={mood}
+          hint={false}
+          spin={false}
+          accessory={accessory}
+          className="h-36 aspect-[2/3] w-24 shrink-0"
+        />
         <div className="min-w-0 flex-1">
           <h2 className="text-[1.45rem] leading-tight">
             <Link href="/water" className="underline-offset-4 hover:underline">
