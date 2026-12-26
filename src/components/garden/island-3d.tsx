@@ -138,9 +138,28 @@ function buildScene(THREE: Three, host: HTMLDivElement, months: IslandMonth[]): 
   const GRASS_Y = 0.62;
 
   /* The sea stays still while the island turns */
+  const fadeCanvas = document.createElement("canvas");
+  fadeCanvas.width = fadeCanvas.height = 256;
+  const fadeCtx = fadeCanvas.getContext("2d");
+  const waterFade = fadeCtx ? new THREE.CanvasTexture(fadeCanvas) : null;
+  if (fadeCtx) {
+    const gradient = fadeCtx.createRadialGradient(128, 128, 30, 128, 128, 128);
+    gradient.addColorStop(0, "#ffffff");
+    gradient.addColorStop(0.72, "#ffffff");
+    gradient.addColorStop(1, "#000000");
+    fadeCtx.fillStyle = gradient;
+    fadeCtx.fillRect(0, 0, 256, 256);
+  }
   const water = new THREE.Mesh(
     new THREE.CircleGeometry(R * 2.7, 48),
-    mat(0x9fd4e8, 0.25, { transparent: true, opacity: 0.8 }),
+    new THREE.MeshStandardMaterial({
+      color: 0x9fd4e8,
+      roughness: 0.25,
+      metalness: 0,
+      transparent: true,
+      opacity: 0.85,
+      ...(waterFade ? { alphaMap: waterFade } : {}),
+    }),
   );
   water.rotation.x = -Math.PI / 2;
   water.position.y = 0.03;
@@ -159,9 +178,9 @@ function buildScene(THREE: Three, host: HTMLDivElement, months: IslandMonth[]): 
   grass.receiveShadow = true;
   island.add(grass);
 
-  const foam = new THREE.Mesh(new THREE.TorusGeometry(R + 0.04, 0.055, 10, 64), mat(0xffffff, 0.6));
+  const foam = new THREE.Mesh(new THREE.TorusGeometry(R * 0.84, 0.06, 10, 64), mat(0xffffff, 0.6));
   foam.rotation.x = Math.PI / 2;
-  foam.position.y = 0.07;
+  foam.position.y = 0.05;
   island.add(foam);
 
   /* Rocks on the shore */
@@ -279,9 +298,10 @@ function buildScene(THREE: Three, host: HTMLDivElement, months: IslandMonth[]): 
     const tex = labelTexture(THREE, month.label);
     if (tex) {
       const sprite = new THREE.Sprite(
-        new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }),
+        new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, depthTest: false }),
       );
-      sprite.scale.set(0.62, 0.195, 1);
+      sprite.scale.set(0.84, 0.26, 1);
+      sprite.renderOrder = 10;
       sprite.position.set(x, GRASS_Y + plotHeight[plot] + 0.32, z);
       island.add(sprite);
     }
@@ -358,7 +378,8 @@ function buildScene(THREE: Three, host: HTMLDivElement, months: IslandMonth[]): 
   canvas.addEventListener("pointerup", onUp);
   canvas.addEventListener("pointercancel", onUp);
 
-  /* Sizing: fit the island in view */
+  /* Sizing: fit the island in view. The camera orbits in the loop below. */
+  let fitDistance = 8;
   const resize = () => {
     const width = host.clientWidth || 320;
     const height = host.clientHeight || 288;
@@ -367,8 +388,7 @@ function buildScene(THREE: Three, host: HTMLDivElement, months: IslandMonth[]): 
     const halfFovTan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
     const distV = 4.4 / (2 * halfFovTan);
     const distH = (2 * R + 2.4) / camera.aspect / (2 * halfFovTan);
-    camera.position.set(0, 2.1, Math.max(distV, distH));
-    camera.lookAt(0, 1.0, 0);
+    fitDistance = Math.max(distV, distH);
     camera.updateProjectionMatrix();
   };
   resize();
@@ -392,7 +412,14 @@ function buildScene(THREE: Three, host: HTMLDivElement, months: IslandMonth[]): 
     const ease = reduced ? 1 : 0.08;
     rotY += (targetY - rotY) * ease;
     rotX += (targetX - rotX) * ease;
-    island.rotation.set(rotX, rotY, 0);
+    /* The camera wanders around her; the island itself stays level in its sea. */
+    const elevation = 0.12 + rotX;
+    camera.position.set(
+      Math.sin(rotY) * Math.cos(elevation) * fitDistance,
+      1.0 + Math.sin(elevation) * fitDistance,
+      Math.cos(rotY) * Math.cos(elevation) * fitDistance,
+    );
+    camera.lookAt(0, 1.0, 0);
 
     if (!reduced) {
       for (const { group, phase } of frondGroups) {
@@ -427,11 +454,14 @@ function buildScene(THREE: Three, host: HTMLDivElement, months: IslandMonth[]): 
           (Array.isArray(material) ? material : [material]).forEach((entry) => {
             const withMap = entry as MeshStandardMaterial;
             withMap.map?.dispose();
+            withMap.alphaMap?.dispose();
             entry.dispose();
           });
         }
       });
       renderer.dispose();
+      /* Hand the WebGL context straight back: phones only allow a few at a time. */
+      renderer.forceContextLoss();
       renderer.domElement.remove();
     },
   };
@@ -448,7 +478,13 @@ function labelTexture(THREE: Three, text: string) {
   if (typeof ctx.roundRect === "function") ctx.roundRect(18, 12, 220, 56, 28);
   else ctx.rect(18, 12, 220, 56);
   ctx.fill();
-  ctx.font = "600 40px ui-rounded, system-ui, sans-serif";
+  /* Long month names ("September") shrink to fit inside the pill. */
+  let fontSize = 40;
+  ctx.font = `600 ${fontSize}px ui-rounded, system-ui, sans-serif`;
+  while (ctx.measureText(text).width > 196 && fontSize > 16) {
+    fontSize -= 2;
+    ctx.font = `600 ${fontSize}px ui-rounded, system-ui, sans-serif`;
+  }
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.fillStyle = "#8a4a63";

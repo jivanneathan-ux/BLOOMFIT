@@ -248,9 +248,10 @@ function buildScene(THREE: Three, host: HTMLDivElement, months: FlowerbedMonth[]
     const tex = labelTexture(THREE, month.label);
     if (tex) {
       const sprite = new THREE.Sprite(
-        new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }),
+        new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, depthTest: false }),
       );
       sprite.scale.set(0.78, 0.245, 1);
+      sprite.renderOrder = 10;
       sprite.position.set(x, SOIL_Y + stemH + 0.52, z);
       bed.add(sprite);
     }
@@ -386,6 +387,8 @@ function buildScene(THREE: Three, host: HTMLDivElement, months: FlowerbedMonth[]
         }
       });
       renderer.dispose();
+      /* Hand the WebGL context straight back: phones only allow a few at a time. */
+      renderer.forceContextLoss();
       renderer.domElement.remove();
     },
   };
@@ -402,7 +405,13 @@ function labelTexture(THREE: Three, text: string) {
   if (typeof ctx.roundRect === "function") ctx.roundRect(18, 12, 220, 56, 28);
   else ctx.rect(18, 12, 220, 56);
   ctx.fill();
-  ctx.font = "600 40px ui-rounded, system-ui, sans-serif";
+  /* Long month names ("September") shrink to fit inside the pill. */
+  let fontSize = 40;
+  ctx.font = `600 ${fontSize}px ui-rounded, system-ui, sans-serif`;
+  while (ctx.measureText(text).width > 196 && fontSize > 16) {
+    fontSize -= 2;
+    ctx.font = `600 ${fontSize}px ui-rounded, system-ui, sans-serif`;
+  }
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.fillStyle = "#8a4a63";

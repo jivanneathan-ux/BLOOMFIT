@@ -471,6 +471,8 @@ function buildScene(THREE: Three, host: HTMLDivElement): Scene {
         }
       });
       renderer.dispose();
+      /* Hand the WebGL context straight back: phones only allow a few at a time. */
+      renderer.forceContextLoss();
       renderer.domElement.remove();
     },
   };

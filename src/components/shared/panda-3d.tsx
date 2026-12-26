@@ -566,6 +566,21 @@ function buildScene(
     const holdX = letter ? -0.85 : 0;
     armRight.rotation.x = holdX;
     armLeft.rotation.x = holdX;
+    /* Resting poses for her workout loops — what reduced-motion players see. */
+    panda.position.y = 0;
+    panda.rotation.x = rotX;
+    if (next === "squat") {
+      armLeft.rotation.set(-0.75, 0, armLeftBase + 0.12);
+      armRight.rotation.set(-0.75, 0, armRightBase - 0.12);
+      panda.position.y = -0.2;
+      panda.rotation.x = rotX + 0.28;
+    } else if (next === "press") {
+      armLeft.rotation.set(-0.85, 0, -0.55);
+      armRight.rotation.set(-0.5, 0, 0.45);
+    } else if (next === "stretch") {
+      armLeft.rotation.set(0, 0, -2.5);
+      armRight.rotation.set(0, 0, 2.5);
+    }
     if (next === "cheer") nextCheerAt = elapsed + 0.25;
     if (next === "dance") nextDanceHeartsAt = elapsed + 0.4;
   };
@@ -786,6 +801,7 @@ function buildScene(
       canvas.removeEventListener("pointerup", onUp);
       canvas.removeEventListener("pointercancel", onUp);
       scene.traverse((object) => {
+        if (object instanceof THREE.InstancedMesh) object.dispose();
         if (object instanceof THREE.Mesh) {
           object.geometry.dispose();
           const material = object.material as Material | Material[];
@@ -793,6 +809,8 @@ function buildScene(
         }
       });
       renderer.dispose();
+      /* Hand the WebGL context straight back: phones only allow a few at a time. */
+      renderer.forceContextLoss();
       renderer.domElement.remove();
     },
   };

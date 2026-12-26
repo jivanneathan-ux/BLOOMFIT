@@ -38,6 +38,13 @@ async function Garden() {
   const stage = stageInfo(current.stage);
   const past = months.filter((month) => month.month < current.month && month.points > 0);
   const pastAsc = [...past].sort((a, b) => a.month.localeCompare(b.month));
+  const islandMonths = [...months]
+    .sort((a, b) => a.month.localeCompare(b.month))
+    .filter((month) => month.workouts > 0)
+    .map((month) => ({
+      label: formatDate(month.month, "monthName"),
+      workouts: month.workouts,
+    }));
   const accessory = accessoryForBadges(badges);
   const toGo = current.next_at === null ? 0 : current.next_at - current.points;
 
@@ -115,27 +122,23 @@ async function Garden() {
             />
           </Card>
         ) : null}
-        <Card>
-          <CardHeader title="Her island" description="Every strong month plants something new" />
-          <Island3D
-            months={[...months]
-              .sort((a, b) => a.month.localeCompare(b.month))
-              .filter((month) => month.workouts > 0)
-              .map((month) => ({
-                label: formatDate(month.month, "monthName"),
-                workouts: month.workouts,
-              }))}
-            fallback={
-              <div className="flex h-full flex-col items-center justify-center gap-2 p-6 text-center">
-                <Sprout className="size-10 text-sage-ink" aria-hidden />
-                <p className="text-sm text-muted-foreground">
-                  Her island grows here, one strong month at a time.
-                </p>
-              </div>
-            }
-            className="h-72 w-full"
-          />
-        </Card>
+        {islandMonths.length > 0 ? (
+          <Card>
+            <CardHeader title="Her island" description="Every strong month plants something new" />
+            <Island3D
+              months={islandMonths}
+              fallback={
+                <div className="flex h-full flex-col items-center justify-center gap-2 p-6 text-center">
+                  <Sprout className="size-10 text-sage-ink" aria-hidden />
+                  <p className="text-sm text-muted-foreground">
+                    Her island grows here, one strong month at a time.
+                  </p>
+                </div>
+              }
+              className="h-72 w-full"
+            />
+          </Card>
+        ) : null}
         <BadgeWall earned={badges} />
       </div>
     </div>
