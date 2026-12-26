@@ -1,3 +1,4 @@
+import { BadgeCard } from "@/components/garden/badge-card";
 import { BadgeIcon } from "@/components/shared/badge-icon";
 import { Card, CardHeader } from "@/components/ui/card";
 import type { EarnedBadge } from "@/lib/data/rewards";
@@ -23,7 +24,7 @@ export function BadgeWall({ earned }: { earned: EarnedBadge[] }) {
           title="Your badges"
           description={
             earned.length > 0
-              ? "Every one of them is yours to keep"
+              ? "Tap a badge to turn it over"
               : "Finish a workout, log your meals or care for a habit to earn your first"
           }
           className={earned.length > 0 ? undefined : "mb-0"}
@@ -31,19 +32,8 @@ export function BadgeWall({ earned }: { earned: EarnedBadge[] }) {
         {groups.size > 0 ? (
           <ul className="grid grid-cols-3 gap-x-2 gap-y-5 sm:grid-cols-4 lg:grid-cols-5">
             {[...groups].map(([key, badges]) => (
-              <li key={key} className="text-center">
-                <span className="relative inline-block">
-                  <BadgeIcon badgeKey={key} className="mx-auto size-18" />
-                  {badges.length > 1 ? (
-                    <span className="absolute -right-1 -bottom-1 rounded-full bg-primary px-1.5 py-0.5 text-xs font-bold text-primary-foreground ring-2 ring-card">
-                      ×{badges.length}
-                    </span>
-                  ) : null}
-                </span>
-                <h3 className="mt-2 font-sans text-sm leading-tight font-semibold tracking-normal">
-                  {badgeInfo(key).title}
-                </h3>
-                <p className="text-xs text-muted-foreground">{periodLabel(badges[0])}</p>
+              <li key={key}>
+                <BadgeCard badgeKey={key} count={badges.length} periodLabel={periodLabel(badges[0])} />
               </li>
             ))}
           </ul>

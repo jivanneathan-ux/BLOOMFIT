@@ -1,9 +1,10 @@
-import { GrowthFlower } from "@/components/illustrations/flower";
+import { Flower3D } from "@/components/garden/flower-3d";
 import { BadgeIcon } from "@/components/shared/badge-icon";
 import { MomentPrompts } from "@/components/supporter/moment-prompts";
 import { Card, CardHeader } from "@/components/ui/card";
 import type { SharedSummary } from "@/lib/data/notes";
 import type { CelebrationMoment } from "@/lib/moments";
+import { stageProgress } from "@/lib/rewards";
 import { formatDate } from "@/lib/dates";
 import { badgeInfo, stageInfo } from "@/lib/rewards";
 import { compactNumber, plainName, plural, wholeNumber } from "@/lib/utils";
@@ -61,7 +62,12 @@ export function SharedCard({ summary, moments }: { summary: SharedSummary; momen
       ) : null}
       {growth ? (
         <figure className="mb-5 rounded-2xl bg-linear-to-b from-hero-from to-hero-via py-5 text-center">
-          <GrowthFlower stage={growth.stage} className="mx-auto h-44" />
+          <Flower3D
+            stage={growth.stage}
+            progress={stageProgress(growth)}
+            interactive={false}
+            className="mx-auto h-44 w-full max-w-56"
+          />
           <figcaption>
             <span className="font-display block text-2xl font-semibold">{stageInfo(growth.stage).name}</span>
             <span className="text-sm text-muted-foreground">Her flower this month</span>

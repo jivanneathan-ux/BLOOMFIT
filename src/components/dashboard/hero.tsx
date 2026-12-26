@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { GrowthFlower } from "@/components/illustrations/flower";
+import { Flower3D } from "@/components/garden/flower-3d";
 import { HeaderActions } from "@/components/layout/page-header";
 import { Avatar } from "@/components/shared/avatar";
 import type { Viewer } from "@/lib/auth/viewer";
@@ -48,7 +48,12 @@ export function Hero({
           aria-label={`Your garden: ${stage.name}, ${stageProgress(growth)}% of the way to the next stage`}
           className="-mr-4 -mb-1.5 -ml-12 shrink-0 rounded-3xl outline-none focus-visible:ring-4 focus-visible:ring-ring/35 focus-visible:ring-inset lg:mr-6 lg:-mb-1 lg:-ml-8"
         >
-          <GrowthFlower stage={growth.stage} className="h-40 translate-x-4 lg:h-52 lg:translate-x-0" />
+          <Flower3D
+            stage={growth.stage}
+            progress={stageProgress(growth)}
+            interactive={false}
+            className="h-40 w-36 translate-x-4 lg:h-52 lg:w-44 lg:translate-x-0"
+          />
         </Link>
       </div>
     </header>

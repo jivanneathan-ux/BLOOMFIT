@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Trash2 } from "lucide-react";
-import { Pinky } from "@/components/illustrations/pinky";
+import { Panda3D } from "@/components/supporter/panda-3d";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
 import { useConfirm } from "@/components/ui/confirm";
@@ -35,11 +35,7 @@ export function SentNotes({
     <Card>
       <CardHeader title="Notes you sent" className="mb-1" />
       {notes.length === 0 ? (
-        <EmptyState
-          art={<Pinky variant="note" sizes="112px" className="h-36 aspect-[2/3] rounded-[2rem]" />}
-          title="Your first note"
-          className="py-5"
-        >
+        <EmptyState art={<Panda3D className="h-60 w-52" />} title="Your first note" className="py-5">
           A few honest words are more than enough.
         </EmptyState>
       ) : (

@@ -22,11 +22,14 @@ export function Flower3D({
   stage,
   progress,
   className,
+  interactive = true,
 }: {
   stage: GrowthStage;
   /** 0–100 through the current stage, as stageProgress reports. */
   progress: number;
   className?: string;
+  /** False where the flower sits inside a link: it still sways and turns on its own, but ignores touches. */
+  interactive?: boolean;
 }) {
   const hostRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<Scene | null>(null);
@@ -85,8 +88,12 @@ export function Flower3D({
   return (
     <div
       className={cn("relative touch-pan-y overflow-hidden select-none", className)}
-      role="img"
-      aria-label={`Her flower at the ${name} stage, in 3D. Drag to turn it, tap to water it.`}
+      {...(interactive
+        ? {
+            role: "img" as const,
+            "aria-label": `Her flower at the ${name} stage, in 3D. Drag to turn it, tap to water it.`,
+          }
+        : { "aria-hidden": true })}
     >
       <div
         aria-hidden
@@ -97,13 +104,21 @@ export function Flower3D({
       >
         <GrowthFlower stage={stage} className="h-full" />
       </div>
-      <div ref={hostRef} className="absolute inset-0 [&>canvas]:block [&>canvas]:h-full [&>canvas]:w-full" />
-      <p
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 bottom-1 text-center text-[0.8125rem] text-muted-foreground"
-      >
-        Drag to turn her · tap to water her
-      </p>
+      <div
+        ref={hostRef}
+        className={cn(
+          "absolute inset-0 [&>canvas]:block [&>canvas]:h-full [&>canvas]:w-full",
+          !interactive && "pointer-events-none",
+        )}
+      />
+      {interactive ? (
+        <p
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 bottom-1 text-center text-[0.8125rem] text-muted-foreground"
+        >
+          Drag to turn her · tap to water her
+        </p>
+      ) : null}
     </div>
   );
 }
