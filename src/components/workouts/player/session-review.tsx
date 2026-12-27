@@ -31,6 +31,7 @@ import {
 import { CARE_STEPS, CARE_STEP_INFO, careWhenLabel, type CareStep } from "@/lib/aftercare";
 import type { CareReminder, WorkoutSession } from "@/lib/data/workouts";
 import { formatDate } from "@/lib/dates";
+import type { PandaLook } from "@/lib/panda-look";
 import { describeSet, exerciseNoteFor, totalVolume } from "@/lib/workouts";
 import { compactNumber, wholeNumber } from "@/lib/utils";
 import { ENERGY_LABELS } from "./finish-sheet";
@@ -42,12 +43,14 @@ export function SessionReview({
   care,
   careRecent,
   name,
+  look,
 }: {
   session: WorkoutSession;
   finished: FinishedWorkout | null;
   care: CareReminder[];
   careRecent: boolean;
   name: string;
+  look?: PandaLook;
 }) {
   const confirm = useConfirm();
   const { run, pending } = useAction();
@@ -76,7 +79,7 @@ export function SessionReview({
     <>
       {finished ? (
         <header className="safe-top -mx-4 mb-5 bg-linear-to-b from-hero-from via-hero-via to-hero-to px-4 pt-8 pb-2 text-center sm:-mx-6 sm:px-6">
-          <Panda3D mood="dance" className="mx-auto h-60 w-52 -rotate-1" />
+          <Panda3D mood="dance" look={look} className="mx-auto h-60 w-52 -rotate-1" />
           <h1 className="mt-2 text-[2.6rem] leading-none">You did it, {name}!</h1>
           <p className="mx-auto mt-2 max-w-xs text-muted-foreground">
             {session.title} is done. Drink some water and be proud of yourself.

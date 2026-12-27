@@ -2,9 +2,10 @@
 
 import { useOptimistic, useState } from "react";
 import Link from "next/link";
-import { Plus } from "lucide-react";
+import { Plus, Shirt } from "lucide-react";
 import { Panda3D } from "@/components/shared/panda-3d";
 import { useMounted } from "@/hooks/use-mounted";
+import type { PandaLook } from "@/lib/panda-look";
 import { waterPandaMood, type PandaAccessory } from "@/lib/panda-mood";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -33,6 +34,7 @@ export function WaterCard({
   goal,
   date,
   accessory = "none",
+  look,
   className,
 }: {
   total: number;
@@ -40,6 +42,8 @@ export function WaterCard({
   date: IsoDate;
   /** A win she gets to wear, from her badges. */
   accessory?: PandaAccessory;
+  /** The outfit she picked for Pinky in the dressing room. */
+  look?: PandaLook;
   className?: string;
 }) {
   const { shown, add } = useWater(total, date);
@@ -56,6 +60,7 @@ export function WaterCard({
           hint={false}
           spin={false}
           accessory={accessory}
+          look={look}
           className="h-36 aspect-[2/3] w-24 shrink-0"
         />
         <div className="min-w-0 flex-1">
@@ -77,6 +82,12 @@ export function WaterCard({
                   ? "Halfway there."
                   : "One sip at a time."}
           </p>
+          <Link
+            href="/profile#dress-pinky"
+            className="mt-1.5 inline-flex items-center gap-1 text-[0.8125rem] font-semibold text-rose-ink underline-offset-4 hover:underline"
+          >
+            <Shirt className="size-3.5" aria-hidden /> Dress her up
+          </Link>
         </div>
       </div>
       <div className="mt-4 flex gap-2">

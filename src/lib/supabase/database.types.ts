@@ -537,6 +537,10 @@ export type Database = {
           id: string;
           lifestyle_note: string | null;
           lunch_budget: number;
+          panda_glasses: string;
+          panda_hat: string;
+          panda_outfit: string;
+          panda_prop: string;
           objectives: string[];
           primary_goal: string | null;
           protein_target_g: number;
@@ -569,6 +573,10 @@ export type Database = {
           id: string;
           lifestyle_note?: string | null;
           lunch_budget?: number;
+          panda_glasses?: string;
+          panda_hat?: string;
+          panda_outfit?: string;
+          panda_prop?: string;
           objectives?: string[];
           primary_goal?: string | null;
           protein_target_g?: number;
@@ -600,6 +608,10 @@ export type Database = {
           id?: string;
           lifestyle_note?: string | null;
           lunch_budget?: number;
+          panda_glasses?: string;
+          panda_hat?: string;
+          panda_outfit?: string;
+          panda_prop?: string;
           objectives?: string[];
           primary_goal?: string | null;
           protein_target_g?: number;

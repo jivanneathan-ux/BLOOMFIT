@@ -15,6 +15,7 @@ import { PageSkeleton } from "@/components/ui/skeleton";
 import { requirePrimary } from "@/lib/auth/viewer";
 import { getBadges, getGarden } from "@/lib/data/rewards";
 import { formatDate } from "@/lib/dates";
+import { pandaLookOf } from "@/lib/panda-look";
 import { flowerForMonthKey } from "@/lib/flower";
 import { accessoryForBadges } from "@/lib/panda-mood";
 import { GROWTH_SOURCES, stageInfo, stageProgress } from "@/lib/rewards";
@@ -58,6 +59,7 @@ async function Garden() {
           progress={stageProgress(current)}
           monthKey={current.month}
           accessory={accessory}
+          look={pandaLookOf(viewer.profile)}
         />
         <Card className="bg-linear-to-b from-hero-from via-hero-via to-card text-center">
           <p className="text-sm font-semibold text-foreground">{formatDate(current.month, "month")}</p>

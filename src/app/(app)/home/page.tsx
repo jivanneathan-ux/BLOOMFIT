@@ -16,6 +16,7 @@ import { getDiary, getPlannedMeals, targetsOf } from "@/lib/data/nutrition";
 import { getUnreadNotes } from "@/lib/data/notes";
 import { getAvatarUrl } from "@/lib/data/progress";
 import { getBadges, getGarden } from "@/lib/data/rewards";
+import { pandaLookOf } from "@/lib/panda-look";
 import { accessoryForBadges } from "@/lib/panda-mood";
 import { getNudge } from "@/lib/data/settings";
 import { getDailySummary, summarisePeriod } from "@/lib/data/summary";
@@ -97,6 +98,7 @@ async function Dashboard() {
           goal={targets.water_ml}
           date={today}
           accessory={accessoryForBadges(earned)}
+          look={pandaLookOf(viewer.profile)}
           className="lg:col-span-5"
         />
         <WorkoutCard day={workoutDay} active={active} className="lg:col-span-5" />

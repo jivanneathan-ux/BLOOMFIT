@@ -7,6 +7,7 @@ import { requirePrimary } from "@/lib/auth/viewer";
 import { getCareReminders, getLastPerformance, getProgramme, getSession } from "@/lib/data/workouts";
 import { withinLastHours } from "@/lib/aftercare";
 import { guideFor, swapCandidates } from "@/lib/exercise-library";
+import { pandaLookOf } from "@/lib/panda-look";
 import { plainName } from "@/lib/utils";
 import { uuid } from "@/lib/validation/common";
 
@@ -60,6 +61,7 @@ async function Session({ params }: { params: PageProps<"/workouts/session/[id]">
       care={care}
       careRecent={careRecent}
       name={plainName(viewer.profile.display_name)}
+      look={pandaLookOf(viewer.profile)}
     />
   );
 }

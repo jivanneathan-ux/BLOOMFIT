@@ -51,6 +51,7 @@ import {
   type SetDraft,
 } from "@/lib/session";
 import { estimateMinutes, formatClock, suggestProgression, topEndStreak, usesReps } from "@/lib/workouts";
+import type { PandaLook } from "@/lib/panda-look";
 import { plainName, plural } from "@/lib/utils";
 import { ExerciseCard, type SetProblem } from "./exercise-card";
 import { FinishSheet, type FinishAnswers } from "./finish-sheet";
@@ -78,7 +79,9 @@ export function Player({
   guides,
   swaps,
   onFinished,
+  look,
 }: {
+  look?: PandaLook;
   session: WorkoutSession;
   last: Record<string, LastTime>;
   guides: Record<string, Guide>;
@@ -478,6 +481,7 @@ export function Player({
         {exercises.map((exercise, position) => (
           <ExerciseCard
             key={position}
+            look={look}
             exercise={exercise}
             position={position}
             sets={drafts[position]}

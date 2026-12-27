@@ -8,6 +8,7 @@ import { PageSkeleton } from "@/components/ui/skeleton";
 import { requirePrimary } from "@/lib/auth/viewer";
 import { getConnection, getNotes } from "@/lib/data/notes";
 import { formatMoment } from "@/lib/dates";
+import { pandaLookOf } from "@/lib/panda-look";
 import { dailyMessage } from "@/lib/encouragement";
 
 export const metadata: Metadata = { title: "Little notes" };
@@ -36,6 +37,7 @@ async function Notes({ searchParams }: { searchParams: PageProps<"/notes">["sear
         {dailyMessage(viewer.today)}
       </p>
       <NoteBox
+        look={pandaLookOf(viewer.profile)}
         notes={notes.map((note) => ({
           ...note,
           sent: formatMoment(note.created_at, viewer.profile.timezone),

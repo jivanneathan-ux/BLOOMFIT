@@ -18,6 +18,7 @@ import { Card } from "@/components/ui/card";
 import { Field, Textarea } from "@/components/ui/field";
 import { Panda3D } from "@/components/shared/panda-3d";
 import { ExerciseFigure } from "@/components/workouts/exercise-figure";
+import type { PandaLook } from "@/lib/panda-look";
 import { buddyMoodFor } from "@/lib/panda-mood";
 import type { LastTime } from "@/lib/data/workouts";
 import { formatDate } from "@/lib/dates";
@@ -67,6 +68,7 @@ export function ExerciseCard({
   onHold,
   onAddSet,
   onRemoveSet,
+  look,
 }: {
   exercise: PlannedExercise;
   position: number;
@@ -86,6 +88,7 @@ export function ExerciseCard({
   onHold: (index: number) => void;
   onAddSet: () => void;
   onRemoveSet: () => void;
+  look?: PandaLook;
 }) {
   const complete = isExerciseDone(sets);
   const done = sets.filter((set) => set.done).length;
@@ -160,6 +163,7 @@ export function ExerciseCard({
                 <div aria-hidden className="absolute bottom-1 left-2">
                   <Panda3D
                     mood={buddyMoodFor(exercise.kind, exercise.muscles)}
+                    look={look}
                     spin={false}
                     hint={false}
                     className="h-28 w-24"

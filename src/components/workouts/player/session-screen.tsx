@@ -7,6 +7,7 @@ import type { Guide } from "@/components/workouts/exercise-guide";
 import { useMounted } from "@/hooks/use-mounted";
 import type { FinishedWorkout } from "@/lib/actions/workouts";
 import type { CareReminder, LastTime, WorkoutSession } from "@/lib/data/workouts";
+import type { PandaLook } from "@/lib/panda-look";
 import { Player } from "./player";
 import { SessionReview } from "./session-review";
 
@@ -31,6 +32,7 @@ export function SessionScreen({
   care,
   careRecent,
   name,
+  look,
 }: {
   session: WorkoutSession;
   last: Record<string, LastTime>;
@@ -39,6 +41,7 @@ export function SessionScreen({
   care: CareReminder[];
   careRecent: boolean;
   name: string;
+  look?: PandaLook;
 }) {
   const mounted = useMounted();
   const celebrate = useCelebrate();
@@ -46,12 +49,13 @@ export function SessionScreen({
 
   if (session.status === "completed")
     return (
-      <SessionReview session={session} finished={finished} care={care} careRecent={careRecent} name={name} />
+      <SessionReview session={session} finished={finished} care={care} careRecent={careRecent} name={name} look={look} />
     );
   // The clock and the sets kept on this phone only exist in the browser.
   if (!mounted || finished) return <SessionSkeleton />;
   return (
     <Player
+      look={look}
       session={session}
       last={last}
       guides={guides}

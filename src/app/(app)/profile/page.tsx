@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { ChevronRight, Flower2, Pencil, Settings } from "lucide-react";
+import { ChevronRight, Flower2, Pencil, Settings, Shirt } from "lucide-react";
 import { BloomMark } from "@/components/illustrations/flower";
 import { PageHeader } from "@/components/layout/page-header";
 import { AvatarPicker } from "@/components/profile/avatar-picker";
+import { DressUpStudio } from "@/components/profile/dress-up-studio";
 import { SignOutButton } from "@/components/profile/sign-out-button";
 import { TargetsCard } from "@/components/profile/targets-form";
 import { Button } from "@/components/ui/button";
@@ -13,6 +14,7 @@ import { PageSkeleton } from "@/components/ui/skeleton";
 import { requirePrimary } from "@/lib/auth/viewer";
 import { targetsOf } from "@/lib/data/nutrition";
 import { getAvatarUrl } from "@/lib/data/progress";
+import { pandaLookOf } from "@/lib/panda-look";
 import { compactNumber, plural } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Profile" };
@@ -74,6 +76,7 @@ async function Profile() {
         </Card>
       </div>
       <div className="grid gap-4 lg:gap-5">
+        <DressUpStudio initialLook={pandaLookOf(profile)} />
         <TargetsCard targets={targetsOf(viewer)} />
         {profile.objectives.length > 0 ? (
           <Card>
@@ -91,6 +94,12 @@ async function Profile() {
         <Card className="p-2 sm:p-2">
           <ul>
             {[
+              {
+                href: "#dress-pinky",
+                label: "Dress up Pinky",
+                note: "Hats, glasses and outfits for your panda",
+                icon: Shirt,
+              },
               {
                 href: "/garden",
                 label: "Your garden",

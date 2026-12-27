@@ -14,6 +14,7 @@ import { useAction } from "@/hooks/use-action";
 import { deleteNote, markNoteRead, setNoteFavourite } from "@/lib/actions/notes";
 import type { Note } from "@/lib/data/notes";
 import { messageKindLabel } from "@/lib/encouragement";
+import type { PandaLook } from "@/lib/panda-look";
 import { cn } from "@/lib/utils";
 
 export type DatedNote = Note & { sent: string };
@@ -24,11 +25,13 @@ export function NoteBox({
   from,
   openId,
   emptyAction,
+  look,
 }: {
   notes: DatedNote[];
   from: string | null;
   openId: string | null;
   emptyAction?: React.ReactNode;
+  look?: PandaLook;
 }) {
   const [reading, setReading] = useState<{ open: boolean; id: string | null }>({ open: false, id: null });
   const [show, setShow] = useState<"all" | "favourites">("all");
@@ -159,7 +162,7 @@ export function NoteBox({
       >
         {letter ? (
           <article>
-            <Panda3D mood="idle" letter hint={false} spin={false} className="mx-auto mb-3 h-36 w-28" />
+            <Panda3D mood="idle" letter hint={false} spin={false} look={look} className="mx-auto mb-3 h-36 w-28" />
             <p className="font-display rounded-2xl bg-linear-to-b from-blush to-peach px-6 py-7 text-[1.45rem] leading-[1.45] font-semibold break-words whitespace-pre-wrap">
               {letter.body}
             </p>

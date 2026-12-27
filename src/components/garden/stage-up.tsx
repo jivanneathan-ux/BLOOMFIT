@@ -7,6 +7,7 @@ import { PetalShower } from "@/components/shared/petals";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useMounted } from "@/hooks/use-mounted";
+import type { PandaLook } from "@/lib/panda-look";
 import type { PandaAccessory } from "@/lib/panda-mood";
 import { flowerForMonthKey } from "@/lib/flower";
 import { stageInfo, type GrowthStage } from "@/lib/rewards";
@@ -24,12 +25,14 @@ export function StageUpCelebration({
   progress,
   monthKey,
   accessory,
+  look,
 }: {
   stage: GrowthStage;
   /** 0–100 through the current stage, as stageProgress reports. */
   progress: number;
   monthKey: string;
   accessory?: PandaAccessory;
+  look?: PandaLook;
 }) {
   const mounted = useMounted();
   const [dismissed, setDismissed] = useState(false);
@@ -102,7 +105,7 @@ export function StageUpCelebration({
           interactive={false}
           className="h-44 w-40 shrink-0"
         />
-        <Panda3D mood="dance" interactive={false} accessory={accessory} className="h-36 w-28 shrink-0" />
+        <Panda3D mood="dance" interactive={false} accessory={accessory} look={look} className="h-36 w-28 shrink-0" />
       </div>
       <div className="relative px-6 pb-6 text-center">
         <h2 className="text-[1.7rem] leading-tight">Your flower grew!</h2>
