@@ -23,6 +23,7 @@ export const EXPORT_TABLES = [
   "saved_foods",
   "user_permissions",
   "water_logs",
+  "workout_care_reminders",
   "workout_exercises",
   "workout_logs",
   "workout_plans",

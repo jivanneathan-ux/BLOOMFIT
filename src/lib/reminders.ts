@@ -31,6 +31,7 @@ export const REMINDER_KINDS = [
   "weekly_measurement",
   "weekly_summary",
   "recovery",
+  "post_workout",
   "new_note",
 ] as const;
 
@@ -91,6 +92,13 @@ export const REMINDER_INFO: Record<ReminderKind, ReminderInfo> = {
     body: "Stretch, breathe or do nothing at all. It all counts.",
     url: "/habits",
   },
+  post_workout: {
+    label: "After workouts",
+    hint: "Shower, food and rest nudges once you finish training",
+    title: "Workout done 🌸",
+    body: "Time to look after yourself, beautiful.",
+    url: "/workouts",
+  },
   new_note: {
     label: "Little notes",
     hint: "When someone sends you a note",
@@ -135,7 +143,14 @@ export function dueReminder(
   const weekday = weekdayOf(today);
   let latest: { kind: ReminderKind; at: number } | null = null;
   for (const { kind, is_enabled, times, days } of reminders) {
-    if (!is_enabled || kind === "new_note" || done[kind] || !days.includes(weekday)) continue;
+    if (
+      !is_enabled ||
+      kind === "new_note" ||
+      kind === "post_workout" ||
+      done[kind] ||
+      !days.includes(weekday)
+    )
+      continue;
     for (const time of times) {
       const at = minutesOf(time);
       if (at <= minutes && minutes - at < FRESH_MINUTES && (!latest || at > latest.at)) latest = { kind, at };

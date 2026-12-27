@@ -274,6 +274,7 @@ export const reminderSchema = z.object({
     "weekly_measurement",
     "weekly_summary",
     "recovery",
+    "post_workout",
     "new_note",
   ]),
   is_enabled: z.boolean(),

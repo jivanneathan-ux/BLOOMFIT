@@ -3,6 +3,7 @@ import { z } from "zod";
 import type { Viewer } from "@/lib/auth/viewer";
 import { weekDates, weekdayOf, type IsoDate } from "@/lib/dates";
 import type { Database, Tables } from "@/lib/supabase/database.types";
+import { CARE_STEPS, type CareStep } from "@/lib/aftercare";
 import {
   exerciseNoteFor,
   normalizeExerciseNotes,
@@ -55,6 +56,29 @@ export interface WorkoutSession extends SessionSummary {
 }
 
 export type PersonalRecord = Database["public"]["Functions"]["personal_records"]["Returns"][number];
+
+export interface CareReminder {
+  step: CareStep;
+  due_at: string;
+  done_at: string | null;
+}
+
+/** Her aftercare steps for one finished workout, in sequence order. */
+export async function getCareReminders(viewer: Viewer, sessionId: string): Promise<CareReminder[]> {
+  const data = await rows(
+    viewer.supabase
+      .from("workout_care_reminders")
+      .select("step, due_at, done_at")
+      .eq("user_id", viewer.userId)
+      .eq("workout_log_id", sessionId),
+    "your aftercare steps",
+  );
+  const byStep = new Map(data.map((row) => [row.step, row]));
+  return CARE_STEPS.flatMap((step) => {
+    const row = byStep.get(step);
+    return row ? [{ step, due_at: row.due_at, done_at: row.done_at }] : [];
+  });
+}
 
 /** The snapshot is written by our own code, but it is still parsed on the way out. */
 export const snapshotSchema = z.array(

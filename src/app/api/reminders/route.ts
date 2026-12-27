@@ -1,4 +1,5 @@
 import { createHash, timingSafeEqual } from "node:crypto";
+import { announceDueAftercare } from "@/lib/due-aftercare";
 import { announceDueNotes } from "@/lib/due-notes";
 import { isPushConfigured, sendPush } from "@/lib/push";
 import { REMINDER_INFO } from "@/lib/reminders";
@@ -29,7 +30,14 @@ export async function POST(request: Request) {
     }),
   );
   const notes = await announceDueNotes();
-  return answer({ sent: result.sent + notes.sent, expired: result.expired + notes.expired }, 200);
+  const aftercare = await announceDueAftercare();
+  return answer(
+    {
+      sent: result.sent + notes.sent + aftercare.sent,
+      expired: result.expired + notes.expired + aftercare.expired,
+    },
+    200,
+  );
 }
 
 const answer = (body: object, status: number) =>

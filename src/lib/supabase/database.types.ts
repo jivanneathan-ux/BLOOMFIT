@@ -884,6 +884,58 @@ export type Database = {
           },
         ];
       };
+      workout_care_reminders: {
+        Row: {
+          created_at: string;
+          done_at: string | null;
+          due_at: string;
+          id: string;
+          sent_at: string | null;
+          step: string;
+          updated_at: string;
+          user_id: string;
+          workout_log_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          done_at?: string | null;
+          due_at: string;
+          id?: string;
+          sent_at?: string | null;
+          step: string;
+          updated_at?: string;
+          user_id: string;
+          workout_log_id: string;
+        };
+        Update: {
+          created_at?: string;
+          done_at?: string | null;
+          due_at?: string;
+          id?: string;
+          sent_at?: string | null;
+          step?: string;
+          updated_at?: string;
+          user_id?: string;
+          workout_log_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "workout_care_reminders_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "workout_care_reminders_workout_log_id_fkey";
+            columns: ["workout_log_id"];
+            isOneToOne: false;
+            referencedRelation: "workout_logs";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       workout_exercises: {
         Row: {
           created_at: string;
@@ -1274,6 +1326,7 @@ export type Database = {
         | "weekly_measurement"
         | "weekly_summary"
         | "recovery"
+        | "post_workout"
         | "new_note";
       workout_status: "in_progress" | "completed";
     };
@@ -1404,6 +1457,7 @@ export const Constants = {
         "weekly_measurement",
         "weekly_summary",
         "recovery",
+        "post_workout",
         "new_note",
       ],
       workout_status: ["in_progress", "completed"],

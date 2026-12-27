@@ -45,7 +45,7 @@ export function ReminderList({ reminders: saved }: { reminders: Reminder[] }) {
       <ul className="mt-3 divide-y divide-border">
         {reminders.map((reminder) => {
           const { label, hint } = REMINDER_INFO[reminder.kind];
-          const timed = reminder.kind !== "new_note";
+          const timed = reminder.kind !== "new_note" && reminder.kind !== "post_workout";
           const when =
             timed && reminder.times.length > 0
               ? `${reminder.times.map(timeLabel).join(", ")}. ${daysLabel(reminder.days)}`

@@ -7,6 +7,7 @@ import { getConnection } from "@/lib/data/notes";
 import { getSession, toSnapshot } from "@/lib/data/workouts";
 import { EXERCISE_LIBRARY, exerciseKeyFromName } from "@/lib/exercise-library";
 import type { PlannedExercise } from "@/lib/workouts";
+import { CARE_STEPS, careDueAt, isCareStep } from "@/lib/aftercare";
 import { adaptForReadiness, normalizeExerciseNotes } from "@/lib/workouts";
 import { uuid } from "@/lib/validation/common";
 import {
@@ -219,11 +220,12 @@ export async function finishWorkout(
   const failed = cleared.find((result) => result.error);
   if (failed?.error) return databaseFailure(failed.error, "clear unticked sets");
 
+  const finishedAt = new Date();
   const finished = await viewer.supabase
     .from("workout_logs")
     .update({
       status: "completed",
-      completed_at: new Date().toISOString(),
+      completed_at: finishedAt.toISOString(),
       duration_seconds: parsed.data.duration_seconds,
       energy: parsed.data.energy,
       note: parsed.data.note,
@@ -248,9 +250,40 @@ export async function finishWorkout(
     return previous && heaviest > previous ? [{ name: exercise.name, weight_kg: heaviest }] : [];
   });
 
+  // The aftercare sequence (shower, eat, water, rest) starts now. Best effort:
+  // a failed schedule must never spoil a finished workout.
+  const care = await viewer.supabase.from("workout_care_reminders").insert(
+    CARE_STEPS.map((step) => ({
+      user_id: viewer.userId,
+      workout_log_id: session.id,
+      step,
+      due_at: careDueAt(finishedAt, step).toISOString(),
+    })),
+  );
+  if (care.error) console.error("[bloomfit] schedule aftercare", care.error.code, care.error.message);
+
   const earned = await collectRewards(viewer);
   refreshApp();
   return success({ records }, earned);
+}
+
+/** Ticks an aftercare step off her card (or unticks it). Hers alone, like the workout. */
+export async function setCareStepDone(
+  sessionId: string,
+  stepInput: string,
+  doneStep: boolean,
+): Promise<ActionResult> {
+  const viewer = await requirePrimary();
+  const parsed = z.tuple([uuid, z.string(), z.boolean()]).safeParse([sessionId, stepInput, doneStep]);
+  if (!parsed.success || !isCareStep(parsed.data[1])) return failure(STALE);
+  const [id, step, isDone] = parsed.data;
+  const { error } = await viewer.supabase
+    .from("workout_care_reminders")
+    .update({ done_at: isDone ? new Date().toISOString() : null })
+    .eq("user_id", viewer.userId)
+    .eq("workout_log_id", id)
+    .eq("step", step);
+  return error ? databaseFailure(error, "save aftercare step") : done();
 }
 
 /** Saves (or clears) the reminder against one exercise in a session. */

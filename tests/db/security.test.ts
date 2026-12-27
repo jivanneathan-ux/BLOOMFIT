@@ -25,6 +25,7 @@ const PRIVATE_TABLES = [
   "habit_definitions",
   "habit_logs",
   "notification_preferences",
+  "workout_care_reminders",
   "achievements",
   "push_subscriptions",
 ];
@@ -74,6 +75,11 @@ beforeAll(async () => {
   await db.as(
     her,
     `insert into workout_set_logs (user_id, workout_log_id, exercise_key, exercise_name, set_number, reps, weight_kg, performed_on) select $1, id, 'leg-press', 'Leg press', 1, 12, 40, ${today} from workout_logs limit 1`,
+    [her],
+  );
+  await db.as(
+    her,
+    "insert into workout_care_reminders (user_id, workout_log_id, step, due_at) select $1, id, 'shower', now() from workout_logs where user_id = $1 limit 1",
     [her],
   );
   await db.as(her, "select register_push_device('https://push.example/1', 'key', 'auth', 'test')");
@@ -314,6 +320,29 @@ describe("what the supporter can see", () => {
 
     await db.as(her, "update user_permissions set share_live_workout = false");
     expect(await live(him)).toBeNull();
+    await db.as(her, "delete from workout_logs where id = $1", [id]);
+  });
+
+  it("keeps her aftercare steps hers alone, even from him", async () => {
+    const [{ id }] = await db.as<{ id: string }>(
+      her,
+      "insert into workout_logs (user_id, title, performed_on, status, completed_at) values ($1, 'Care test', current_date, 'completed', now()) returning id",
+      [her],
+    );
+    await db.as(
+      her,
+      "insert into workout_care_reminders (user_id, workout_log_id, step, due_at) values ($1, $2, 'eat', now() + interval '30 minutes')",
+      [her, id],
+    );
+    const stepsFor = async (who: string) =>
+      db.as(who, "select step, done_at from workout_care_reminders where workout_log_id = $1", [id]);
+    expect(await stepsFor(her)).toEqual([{ step: "eat", done_at: null }]);
+    expect(await stepsFor(him)).toEqual([]);
+    expect(await stepsFor(stranger)).toEqual([]);
+
+    await db.as(him, "update workout_care_reminders set done_at = now() where workout_log_id = $1", [id]);
+    expect(await stepsFor(her)).toEqual([{ step: "eat", done_at: null }]);
+
     await db.as(her, "delete from workout_logs where id = $1", [id]);
   });
 

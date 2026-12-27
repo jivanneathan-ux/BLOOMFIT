@@ -2,7 +2,17 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, ChevronLeft, Trash2, Trophy } from "lucide-react";
+import {
+  Armchair,
+  ArrowRight,
+  Check,
+  ChevronLeft,
+  GlassWater,
+  ShowerHead,
+  Trash2,
+  Trophy,
+  UtensilsCrossed,
+} from "lucide-react";
 import { HabitFlower } from "@/components/illustrations/flower";
 import { Panda3D } from "@/components/shared/panda-3d";
 import { Button } from "@/components/ui/button";
@@ -14,10 +24,12 @@ import { useAction } from "@/hooks/use-action";
 import {
   deleteWorkout,
   saveExerciseNote,
+  setCareStepDone,
   saveSessionNote,
   type FinishedWorkout,
 } from "@/lib/actions/workouts";
-import type { WorkoutSession } from "@/lib/data/workouts";
+import { CARE_STEPS, CARE_STEP_INFO, careWhenLabel, type CareStep } from "@/lib/aftercare";
+import type { CareReminder, WorkoutSession } from "@/lib/data/workouts";
 import { formatDate } from "@/lib/dates";
 import { describeSet, exerciseNoteFor, totalVolume } from "@/lib/workouts";
 import { compactNumber, wholeNumber } from "@/lib/utils";
@@ -27,10 +39,14 @@ import { ENERGY_LABELS } from "./finish-sheet";
 export function SessionReview({
   session,
   finished,
+  care,
+  careRecent,
   name,
 }: {
   session: WorkoutSession;
   finished: FinishedWorkout | null;
+  care: CareReminder[];
+  careRecent: boolean;
   name: string;
 }) {
   const confirm = useConfirm();
@@ -88,6 +104,8 @@ export function SessionReview({
           </div>
         ))}
       </dl>
+
+      <AftercareCard session={session} finished={finished} care={care} careRecent={careRecent} />
 
       {finished && finished.records.length > 0 ? (
         <Card className="mb-4 bg-linear-to-br from-blush to-lavender">
@@ -174,6 +192,104 @@ export function SessionReview({
         </Button>
       )}
     </>
+  );
+}
+
+const CARE_ICONS: Record<CareStep, typeof ShowerHead> = {
+  shower: ShowerHead,
+  eat: UtensilsCrossed,
+  water: GlassWater,
+  rest: Armchair,
+};
+
+/**
+ * The boyfriend-to-do list after a workout: shower, eat, water, rest.
+ * Appears the moment she finishes (and for a few hours after, so a reload
+ * still finds it). Ticking a step saves it on her care reminders.
+ */
+function AftercareCard({
+  session,
+  finished,
+  care,
+  careRecent,
+}: {
+  session: WorkoutSession;
+  finished: FinishedWorkout | null;
+  care: CareReminder[];
+  careRecent: boolean;
+}) {
+  const { run } = useAction();
+  const steps: CareReminder[] =
+    care.length > 0 ? care : finished ? CARE_STEPS.map((step) => ({ step, due_at: "", done_at: null })) : [];
+  const [ticked, setTicked] = useState<Record<CareStep, boolean>>(
+    () =>
+      Object.fromEntries(steps.map((row) => [row.step, row.done_at !== null])) as Record<CareStep, boolean>,
+  );
+  if (steps.length === 0 || (!finished && !careRecent)) return null;
+
+  const doneCount = CARE_STEPS.filter((step) => ticked[step]).length;
+  const toggle = (step: CareStep) => {
+    const next = !ticked[step];
+    setTicked((current) => ({ ...current, [step]: next }));
+    run(() => setCareStepDone(session.id, step, next), {
+      onError: () => {
+        setTicked((current) => ({ ...current, [step]: !next }));
+      },
+    });
+  };
+
+  return (
+    <Card className="mb-4 bg-linear-to-b from-lavender to-card">
+      <CardHeader
+        title="Now look after yourself"
+        description="A little sequence from him, via Pinky — roughly an hour, all in. Tick each one off as you go."
+        className="mb-3"
+      />
+      <ul className="grid gap-2">
+        {CARE_STEPS.map((step) => {
+          const info = CARE_STEP_INFO[step];
+          const Icon = CARE_ICONS[step];
+          const on = ticked[step] === true;
+          return (
+            <li key={step} className="flex items-center gap-3 rounded-2xl bg-card/80 p-3">
+              <span
+                className="flex size-11 shrink-0 items-center justify-center rounded-full bg-blush text-rose-ink"
+                aria-hidden
+              >
+                <Icon className="size-5" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="flex flex-wrap items-baseline gap-x-2 font-semibold">
+                  <span className={on ? "text-muted-foreground line-through" : undefined}>{info.label}</span>
+                  <span className="text-[0.8125rem] font-normal text-muted-foreground">
+                    {careWhenLabel(step)}
+                  </span>
+                </span>
+                <span className="block text-sm text-muted-foreground">{info.blurb}</span>
+              </span>
+              <button
+                type="button"
+                aria-pressed={on}
+                aria-label={on ? `${info.label} done — tap to untick` : `Tick off ${info.label}`}
+                onClick={() => toggle(step)}
+                className={`flex size-11 shrink-0 items-center justify-center rounded-full border-2 transition-colors outline-none focus-visible:ring-4 focus-visible:ring-ring/35 ${
+                  on
+                    ? "border-primary bg-primary text-primary-foreground"
+                    : "border-border bg-card text-transparent"
+                }`}
+              >
+                <Check className="size-5" aria-hidden />
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      <p className="mt-3 text-sm font-medium" role="status">
+        {doneCount === CARE_STEPS.length
+          ? "All cared for. Shower, food, water, rest — that's exactly how it's done, beautiful. 🌷"
+          : `${doneCount} of ${CARE_STEPS.length} done. Nicely does it.`}
+      </p>
+    </Card>
   );
 }
 

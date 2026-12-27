@@ -144,7 +144,7 @@ export async function saveReminder(input: ReminderInput): Promise<ActionResult> 
   if (!parsed.success) return invalid(parsed.error);
   const { kind, is_enabled } = parsed.data;
   const times = [...new Set(parsed.data.times)].sort();
-  if (is_enabled && kind !== "new_note" && times.length === 0)
+  if (is_enabled && kind !== "new_note" && kind !== "post_workout" && times.length === 0)
     return failure("Choose at least one time first.");
   const { error } = await viewer.supabase
     .from("notification_preferences")
