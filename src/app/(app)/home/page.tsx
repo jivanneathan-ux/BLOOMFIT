@@ -74,7 +74,7 @@ async function Dashboard() {
 
   return (
     <>
-      <Hero viewer={viewer} avatarUrl={avatarUrl} growth={garden.current} />
+      <Hero viewer={viewer} avatarUrl={avatarUrl} growth={garden.current} monthKey={garden.current.month} />
       <div className="grid gap-4 lg:grid-cols-12 lg:gap-5">
         {viewer.profile.welcomed_at === null ? (
           <div className="lg:col-span-12">

@@ -1,9 +1,10 @@
 import { GrowthFlower } from "@/components/illustrations/flower";
+import type { MonthFlower } from "@/lib/flower";
 import { GROWTH_STAGES, type GrowthStage } from "@/lib/rewards";
 import { cn } from "@/lib/utils";
 
 /** The five stages from seed to full bloom, with the current one marked. */
-export function StagePath({ stage }: { stage: GrowthStage }) {
+export function StagePath({ stage, flower }: { stage: GrowthStage; flower?: MonthFlower }) {
   const reached = GROWTH_STAGES.findIndex((entry) => entry.stage === stage);
   return (
     <ol className="grid grid-cols-5 gap-1">
@@ -17,6 +18,7 @@ export function StagePath({ stage }: { stage: GrowthStage }) {
           >
             <GrowthFlower
               stage={entry.stage}
+              flower={flower}
               still
               className={cn("h-16", index > reached && "opacity-35 saturate-50")}
             />

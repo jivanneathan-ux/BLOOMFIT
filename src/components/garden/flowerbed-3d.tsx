@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import type { Group, Material, MeshStandardMaterial, SphereGeometry } from "three";
-import { flowerPose } from "@/lib/flower";
+import type { Group, Material, Mesh, MeshStandardMaterial, SphereGeometry } from "three";
+import { flowerPose, type MonthFlower } from "@/lib/flower";
 import type { GrowthStage } from "@/lib/rewards";
 import { cn } from "@/lib/utils";
 
@@ -10,6 +10,8 @@ export interface FlowerbedMonth {
   monthKey: string;
   label: string;
   stage: GrowthStage;
+  /** That month's species, so past months keep the flower they grew. */
+  species: MonthFlower;
 }
 
 interface Scene {
@@ -127,7 +129,7 @@ function buildScene(THREE: Three, host: HTMLDivElement, months: FlowerbedMonth[]
   fill.position.set(-4, 2.5, -2);
   scene.add(fill);
 
-  const mat = (color: number, roughness = 0.9) =>
+  const mat = (color: number | string, roughness = 0.9) =>
     new THREE.MeshStandardMaterial({ color, roughness, metalness: 0 });
 
   const n = months.length;
@@ -160,15 +162,10 @@ function buildScene(THREE: Three, host: HTMLDivElement, months: FlowerbedMonth[]
   ground.receiveShadow = true;
   scene.add(ground);
 
-  /* Shared geometry and materials across every flower in the bed */
+  /* Leaves are shared; each flower's head is built from its own species. */
   const leafGeometry = petalGeometry(THREE, 0.26, 0.45, 0.06);
-  const outerGeo = petalGeometry(THREE, 0.44, 0.62, 0.12);
-  const innerGeo = petalGeometry(THREE, 0.32, 0.48, 0.1);
   const stemMat = mat(0x69a97b, 0.7);
   const leafMat = mat(0x7fb98a, 0.75);
-  const centreMat = mat(0xf3b57e, 0.55);
-  const outerMat = mat(0xefaac6, 0.55);
-  const innerMat = mat(0xf8c8da, 0.55);
 
   const heads: { group: Group; phase: number }[] = [];
 
@@ -201,13 +198,32 @@ function buildScene(THREE: Three, host: HTMLDivElement, months: FlowerbedMonth[]
       flower.add(holder);
     }
 
+    const species = month.species;
     const head = new THREE.Group();
     head.position.y = stemH;
-    head.rotation.x = 0.5;
+    head.rotation.x = species.headTilt;
     head.scale.setScalar(Math.max(0.001, pose.head));
-    const centre = new THREE.Mesh(new THREE.SphereGeometry(0.2, 20, 14), centreMat);
     const centreScale = 0.35 + 0.65 * pose.open;
-    centre.scale.set(centreScale, 0.62 * centreScale, centreScale);
+    const centreMat = mat(species.centre, 0.6);
+    let centre: Mesh;
+    if (species.key === "lavender") {
+      centre = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.6, 12), mat(species.petal[0], 0.6));
+      centre.position.y = 0.28;
+    } else if (species.centreKind === "disc") {
+      centre = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.09, 20), centreMat);
+      centre.position.y = 0.04;
+    } else if (species.centreKind === "cone") {
+      centre = new THREE.Mesh(new THREE.ConeGeometry(0.15, 0.3, 14), centreMat);
+      centre.position.y = 0.08;
+    } else if (species.centreKind === "stamens") {
+      centre = new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 10), centreMat);
+    } else {
+      centre = new THREE.Mesh(new THREE.SphereGeometry(0.2, 20, 14), centreMat);
+      centre.scale.set(1, 0.62, 1);
+    }
+    centre.scale.x *= centreScale;
+    centre.scale.z *= centreScale;
+    centre.scale.y *= species.centreKind === "dome" ? centreScale : Math.max(centreScale, 0.55);
     centre.castShadow = true;
     head.add(centre);
 
@@ -232,8 +248,18 @@ function buildScene(THREE: Three, host: HTMLDivElement, months: FlowerbedMonth[]
         head.add(yaw);
       }
     };
-    ring(8, outerGeo, outerMat, 0.13, 0.02, 0.16 + pose.open * 1.14);
-    ring(5, innerGeo, innerMat, 0.09, 0.09, 0.08 + Math.max(0, pose.open - 0.16) * 1.08);
+    const openTilt = (closed: number) => closed + pose.open * (species.tiltOpen - closed);
+    /* Normalise petal size so neighbours in the bed stay comparable. */
+    const petalScale = Math.min(1.15, Math.max(0.7, 0.62 / species.petalLength));
+    const bedLen = species.petalLength * petalScale;
+    const outerGeo = petalGeometry(THREE, species.petalWidth * petalScale, bedLen, species.petalCurl);
+    const innerGeo = petalGeometry(THREE, species.petalWidth * 0.72 * petalScale, bedLen * 0.72, species.petalCurl);
+    if (species.outerCount > 0) {
+      ring(species.outerCount, outerGeo, mat(species.petal[0], 0.55), bedLen * 0.2, 0.02, openTilt(species.tiltClosed));
+    }
+    if (species.innerCount > 0) {
+      ring(species.innerCount, innerGeo, mat(species.petal[1], 0.55), bedLen * 0.14, 0.09, openTilt(species.tiltClosed * 0.5));
+    }
     flower.add(head);
     heads.push({ group: head, phase });
 
@@ -250,7 +276,8 @@ function buildScene(THREE: Three, host: HTMLDivElement, months: FlowerbedMonth[]
       const sprite = new THREE.Sprite(
         new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, depthTest: false }),
       );
-      sprite.scale.set(0.78, 0.245, 1);
+      const labelScale = n > 6 ? 0.78 * (6 / n) + 0.18 : 0.78;
+      sprite.scale.set(labelScale, labelScale * 0.314, 1);
       sprite.renderOrder = 10;
       sprite.position.set(x, SOIL_Y + stemH + 0.52, z);
       bed.add(sprite);

@@ -6,6 +6,7 @@ import type { SharedSummary } from "@/lib/data/notes";
 import type { CelebrationMoment } from "@/lib/moments";
 import { stageProgress } from "@/lib/rewards";
 import { formatDate } from "@/lib/dates";
+import { flowerForMonthKey } from "@/lib/flower";
 import { badgeInfo, stageInfo } from "@/lib/rewards";
 import { compactNumber, plainName, plural, wholeNumber } from "@/lib/utils";
 
@@ -65,12 +66,15 @@ export function SharedCard({ summary, moments }: { summary: SharedSummary; momen
           <Flower3D
             stage={growth.stage}
             progress={stageProgress(growth)}
+            flower={flowerForMonthKey(summary.today)}
             interactive={false}
             className="mx-auto h-44 w-full max-w-56"
           />
           <figcaption>
             <span className="font-display block text-2xl font-semibold">{stageInfo(growth.stage).name}</span>
-            <span className="text-sm text-muted-foreground">Her flower this month</span>
+            <span className="text-sm text-muted-foreground">
+              Her {flowerForMonthKey(summary.today).name.toLowerCase()} this month
+            </span>
           </figcaption>
         </figure>
       ) : null}

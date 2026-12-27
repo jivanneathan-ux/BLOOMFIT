@@ -4,6 +4,7 @@ import { HeaderActions } from "@/components/layout/page-header";
 import { Avatar } from "@/components/shared/avatar";
 import type { Viewer } from "@/lib/auth/viewer";
 import { formatDate, greetingFor } from "@/lib/dates";
+import { flowerForMonthKey } from "@/lib/flower";
 import { dailyMessage } from "@/lib/encouragement";
 import { stageInfo, stageProgress, type Growth } from "@/lib/rewards";
 
@@ -11,12 +12,15 @@ export function Hero({
   viewer,
   avatarUrl,
   growth,
+  monthKey,
 }: {
   viewer: Viewer;
   avatarUrl: string | null;
   growth: Growth;
+  monthKey?: string;
 }) {
   const stage = stageInfo(growth.stage);
+  const flower = flowerForMonthKey(monthKey ?? viewer.today);
   return (
     <header className="relative lg:mt-8 lg:mb-6 lg:overflow-hidden lg:rounded-3xl lg:bg-linear-to-r lg:from-hero-from lg:via-hero-via lg:to-hero-to lg:px-10 lg:pt-2 lg:shadow-card">
       <div
@@ -45,12 +49,13 @@ export function Hero({
         </div>
         <Link
           href="/garden"
-          aria-label={`Your garden: ${stage.name}, ${stageProgress(growth)}% of the way to the next stage`}
+          aria-label={`Your garden: a ${flower.name.toLowerCase()} at the ${stage.name} stage, ${stageProgress(growth)}% of the way to the next stage`}
           className="-mr-4 -mb-1.5 -ml-12 shrink-0 rounded-3xl outline-none focus-visible:ring-4 focus-visible:ring-ring/35 focus-visible:ring-inset lg:mr-6 lg:-mb-1 lg:-ml-8"
         >
           <Flower3D
             stage={growth.stage}
             progress={stageProgress(growth)}
+            flower={flower}
             interactive={false}
             className="h-40 w-36 translate-x-4 lg:h-52 lg:w-44 lg:translate-x-0"
           />

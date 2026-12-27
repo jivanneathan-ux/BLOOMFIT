@@ -15,6 +15,7 @@ import { PageSkeleton } from "@/components/ui/skeleton";
 import { requirePrimary } from "@/lib/auth/viewer";
 import { getBadges, getGarden } from "@/lib/data/rewards";
 import { formatDate } from "@/lib/dates";
+import { flowerForMonthKey } from "@/lib/flower";
 import { accessoryForBadges } from "@/lib/panda-mood";
 import { GROWTH_SOURCES, stageInfo, stageProgress } from "@/lib/rewards";
 import { plural } from "@/lib/utils";
@@ -45,6 +46,7 @@ async function Garden() {
       label: formatDate(month.month, "monthName"),
       workouts: month.workouts,
     }));
+  const flower = flowerForMonthKey(current.month);
   const accessory = accessoryForBadges(badges);
   const toGo = current.next_at === null ? 0 : current.next_at - current.points;
 
@@ -62,9 +64,13 @@ async function Garden() {
           <Flower3D
             stage={current.stage}
             progress={stageProgress(current)}
+            flower={flower}
             className="mx-auto my-3 h-64 w-full max-w-sm"
           />
           <h2 className="text-[2rem] leading-tight">{stage.name}</h2>
+          <p className="text-sm font-semibold text-rose-ink">
+            This month: a {flower.name.toLowerCase()}
+          </p>
           <p className="text-sm text-muted-foreground">{stage.note}</p>
           <ProgressBar
             value={stageProgress(current)}
@@ -78,7 +84,7 @@ async function Garden() {
               : `${plural(toGo, "point")} until the next stage`}
           </p>
           <div className="mt-6 border-t border-border/70 pt-5">
-            <StagePath stage={current.stage} />
+            <StagePath stage={current.stage} flower={flower} />
           </div>
         </Card>
         <Card>
@@ -102,12 +108,18 @@ async function Garden() {
                 monthKey: month.month,
                 label: formatDate(month.month, "monthName"),
                 stage: month.stage,
+                species: flowerForMonthKey(month.month),
               }))}
               fallback={
                 <ul className="grid grid-cols-3 gap-3 p-1 sm:grid-cols-4">
                   {pastAsc.map((month) => (
                     <li key={month.month} className="text-center">
-                      <GrowthFlower stage={month.stage} still className="mx-auto h-24" />
+                      <GrowthFlower
+                        stage={month.stage}
+                        flower={flowerForMonthKey(month.month)}
+                        still
+                        className="mx-auto h-24"
+                      />
                       <span className="block text-sm font-semibold">
                         {formatDate(month.month, "monthName")}
                       </span>

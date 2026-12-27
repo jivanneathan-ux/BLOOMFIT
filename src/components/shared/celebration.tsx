@@ -1,10 +1,11 @@
 "use client";
 
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Dialog } from "radix-ui";
 import { Button } from "@/components/ui/button";
 import { badgeInfo, stageInfo, type Badge, type GrowthStage } from "@/lib/rewards";
 import { Flower3D } from "@/components/garden/flower-3d";
+import { flowerForMonthKey, type MonthFlower } from "@/lib/flower";
 import { Panda3D } from "@/components/shared/panda-3d";
 import { BadgeIcon } from "./badge-icon";
 import { PetalShower } from "./petals";
@@ -31,7 +32,13 @@ const STAGE_BADGES: Record<string, GrowthStage> = {
   month_bloom: "bloom",
 };
 
+const noSubscribe = () => () => {};
+const clientMonth = () => new Date().toISOString().slice(0, 7);
+
 export function CelebrationProvider({ children }: { children: ReactNode }) {
+  // Her stage dialog shows this month's species; the server snapshot is December's tulip.
+  const monthKey = useSyncExternalStore(noSubscribe, clientMonth, () => "2026-12");
+  const flower: MonthFlower = flowerForMonthKey(monthKey);
   const [queue, setQueue] = useState<Badge[]>([]);
   const [shower, setShower] = useState(0);
   const current = queue[0];
@@ -63,7 +70,7 @@ export function CelebrationProvider({ children }: { children: ReactNode }) {
           <Dialog.Overlay className="fixed inset-0 z-60 bg-[#3a2432]/45 data-[state=open]:animate-in data-[state=open]:fade-in-0 dark:bg-black/60" />
           <Dialog.Content className="fixed top-1/2 left-1/2 z-60 w-[calc(100%-2.5rem)] max-w-sm -translate-x-1/2 -translate-y-1/2 rounded-3xl bg-popover p-7 text-center text-popover-foreground shadow-lift outline-none data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-90">
             {stage ? (
-              <Flower3D stage={stage} progress={50} interactive={false} className="mx-auto h-44 w-40" />
+              <Flower3D stage={stage} progress={50} flower={flower} interactive={false} className="mx-auto h-44 w-40" />
             ) : current ? (
               <div className="flex items-end justify-center gap-2">
                 <Panda3D mood="dance" interactive={false} className="h-32 w-28 shrink-0" />

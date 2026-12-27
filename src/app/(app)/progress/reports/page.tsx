@@ -10,6 +10,7 @@ import { BadgeIcon } from "@/components/shared/badge-icon";
 import { Card, CardHeader } from "@/components/ui/card";
 import { PageSkeleton } from "@/components/ui/skeleton";
 import { requirePrimary, type Viewer } from "@/lib/auth/viewer";
+import { flowerForMonthKey } from "@/lib/flower";
 import { targetsOf } from "@/lib/data/nutrition";
 import { getMeasurements } from "@/lib/data/progress";
 import { getBadges, getGarden } from "@/lib/data/rewards";
@@ -109,7 +110,12 @@ async function Report({ searchParams }: { searchParams: PageProps<"/progress/rep
               </div>
               {view === "month" && month && month.points > 0 ? (
                 <figure className="shrink-0 text-center">
-                  <GrowthFlower stage={month.stage} still className="mx-auto h-28" />
+                  <GrowthFlower
+                    stage={month.stage}
+                    flower={flowerForMonthKey(month.month)}
+                    still
+                    className="mx-auto h-28"
+                  />
                   <figcaption className="text-xs font-semibold">{stageInfo(month.stage).name}</figcaption>
                 </figure>
               ) : null}

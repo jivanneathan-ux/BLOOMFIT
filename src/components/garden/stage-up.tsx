@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useMounted } from "@/hooks/use-mounted";
 import type { PandaAccessory } from "@/lib/panda-mood";
+import { flowerForMonthKey } from "@/lib/flower";
 import { stageInfo, type GrowthStage } from "@/lib/rewards";
 
 const ORDER: GrowthStage[] = ["seed", "sprout", "plant", "bud", "bloom"];
@@ -97,6 +98,7 @@ export function StageUpCelebration({
         <Flower3D
           stage={bloomStage}
           progress={bloomProgress}
+          flower={flowerForMonthKey(monthKey)}
           interactive={false}
           className="h-44 w-40 shrink-0"
         />

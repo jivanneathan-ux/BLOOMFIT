@@ -3,7 +3,12 @@
 import { useEffect, useRef, useState } from "react";
 import type { Euler, Group, Material, MeshStandardMaterial, SphereGeometry, Vector3 } from "three";
 import { GrowthFlower } from "@/components/illustrations/flower";
-import { flowerPose, type FlowerPose } from "@/lib/flower";
+import {
+  TULIP_FLOWER,
+  flowerPose,
+  type FlowerPose,
+  type MonthFlower,
+} from "@/lib/flower";
 import { stageInfo, type GrowthStage } from "@/lib/rewards";
 import { cn } from "@/lib/utils";
 
@@ -21,12 +26,15 @@ interface Scene {
 export function Flower3D({
   stage,
   progress,
+  flower = TULIP_FLOWER,
   className,
   interactive = true,
 }: {
   stage: GrowthStage;
   /** 0–100 through the current stage, as stageProgress reports. */
   progress: number;
+  /** This month's species; December's tulip everywhere it is not passed. */
+  flower?: MonthFlower;
   className?: string;
   /** False where the flower sits inside a link: it still sways and turns on its own, but ignores touches. */
   interactive?: boolean;
@@ -51,7 +59,7 @@ export function Flower3D({
       try {
         const THREE = await import("three");
         if (disposed || !host.isConnected) return;
-        scene = buildScene(THREE, host);
+        scene = buildScene(THREE, host, flower);
         sceneRef.current = scene;
         scene.applyPose(flowerPose(initialRef.current.stage, initialRef.current.progress / 100));
         setReady(true);
@@ -82,7 +90,7 @@ export function Flower3D({
       scene?.dispose();
       sceneRef.current = null;
     };
-  }, []);
+  }, [flower]);
 
   const name = stageInfo(stage).name;
   return (
@@ -91,7 +99,7 @@ export function Flower3D({
       {...(interactive
         ? {
             role: "img" as const,
-            "aria-label": `Her flower at the ${name} stage, in 3D. Drag to turn it, tap to water it.`,
+            "aria-label": `Her ${flower.name.toLowerCase()} at the ${name} stage, in 3D. Drag to turn it, tap to water it.`,
           }
         : { "aria-hidden": true })}
     >
@@ -102,7 +110,7 @@ export function Flower3D({
           ready && "pointer-events-none opacity-0",
         )}
       >
-        <GrowthFlower stage={stage} className="h-full" />
+        <GrowthFlower stage={stage} flower={flower} className="h-full" />
       </div>
       <div
         ref={hostRef}
@@ -125,7 +133,7 @@ export function Flower3D({
 
 type Three = typeof import("three");
 
-function buildScene(THREE: Three, host: HTMLDivElement): Scene {
+function buildScene(THREE: Three, host: HTMLDivElement, species: MonthFlower): Scene {
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -156,7 +164,7 @@ function buildScene(THREE: Three, host: HTMLDivElement): Scene {
   fill.position.set(-4, 3, -2);
   scene.add(fill);
 
-  const mat = (color: number, roughness = 0.65) =>
+  const mat = (color: number | string, roughness = 0.65) =>
     new THREE.MeshStandardMaterial({ color, roughness, metalness: 0 });
 
   /* Pot and soil */
@@ -223,30 +231,106 @@ function buildScene(THREE: Three, host: HTMLDivElement): Scene {
   };
   const leaves = [makeLeaf(-0.6, 0.98, 0.95), makeLeaf(Math.PI + 0.6, 1.32, 1.1)];
 
-  /* Flower head, tilted toward her so the bloom faces up and out */
+  /* Flower head: this month's species, tilted toward her so the bloom
+     faces up and out. Petal counts, shapes and colours come from the
+     species; the growth pose still only decides how open it is. */
   const head = new THREE.Group();
-  head.rotation.x = 0.55;
+  head.rotation.x = species.headTilt;
   plant.add(head);
-  const centre = new THREE.Mesh(new THREE.SphereGeometry(0.22, 28, 20), mat(0xf3b57e, 0.55));
-  centre.castShadow = true;
-  head.add(centre);
+  head.position.y = STEM_TOP;
 
-  const petalOuterGeo = petalGeometry(THREE, 0.5, 0.72, 0.14);
-  const petalInnerGeo = petalGeometry(THREE, 0.36, 0.55, 0.12);
-  const outerMat = mat(0xefaac6, 0.55);
-  const innerMat = mat(0xf8c8da, 0.55);
+  const centreGroup = new THREE.Group();
+  head.add(centreGroup);
+  const outerMat = mat(species.petal[0], 0.55);
+  const innerMat = mat(species.petal[1], 0.55);
 
+  if (species.key === "lavender") {
+    /* A spike of buds climbing the stem, widest at the bottom. */
+    const budGeo = new THREE.SphereGeometry(0.11, 12, 10);
+    budGeo.scale(0.85, 1.35, 0.85);
+    for (let i = 0; i < 12; i++) {
+      const rowT = i / 11;
+      const bud = new THREE.Mesh(budGeo, i % 2 ? innerMat : outerMat);
+      const angle = i * 2.4;
+      const radius = 0.09 * (1 - rowT * 0.55);
+      bud.position.set(Math.cos(angle) * radius, 0.16 + i * 0.062, Math.sin(angle) * radius);
+      bud.castShadow = true;
+      centreGroup.add(bud);
+    }
+    const tip = new THREE.Mesh(budGeo, outerMat);
+    tip.position.y = 0.98;
+    tip.scale.setScalar(0.8);
+    centreGroup.add(tip);
+  } else if (species.centreKind === "disc") {
+    /* Sunflower: a seeded disc the rays sit behind. */
+    const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.1, 28), mat(species.centre, 0.8));
+    disc.position.y = 0.05;
+    disc.castShadow = true;
+    centreGroup.add(disc);
+    const seedMat = mat(0x5d3a17, 0.85);
+    for (let i = 0; i < 14; i++) {
+      const angle = (i / 14) * Math.PI * 2;
+      const seed = new THREE.Mesh(new THREE.SphereGeometry(0.035, 8, 6), seedMat);
+      seed.position.set(Math.cos(angle) * 0.22, 0.11, Math.sin(angle) * 0.22);
+      centreGroup.add(seed);
+    }
+    const heart = new THREE.Mesh(new THREE.SphereGeometry(0.09, 12, 10), seedMat);
+    heart.position.y = 0.11;
+    centreGroup.add(heart);
+  } else if (species.centreKind === "cone") {
+    /* Rose heart / orchid throat: a little cone at the middle. */
+    const cone = new THREE.Mesh(new THREE.ConeGeometry(0.17, 0.34, 20), mat(species.centre, 0.55));
+    cone.position.y = 0.1;
+    cone.castShadow = true;
+    centreGroup.add(cone);
+  } else if (species.centreKind === "stamens") {
+    /* Lily: stamens leaning out, tipped with pollen. */
+    const stalkMat = mat(0xf3e3d3, 0.6);
+    const tipMat = mat(species.centre, 0.6);
+    for (let i = 0; i < 6; i++) {
+      const angle = (i / 6) * Math.PI * 2;
+      const holder = new THREE.Group();
+      holder.rotation.y = angle;
+      const stalk = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.42, 6), stalkMat);
+      stalk.position.set(0, 0.2, 0.16);
+      stalk.rotation.x = 0.7;
+      holder.add(stalk);
+      const tip = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 8), tipMat);
+      tip.position.set(0, 0.36, 0.3);
+      tip.scale.set(1, 0.7, 1.6);
+      holder.add(tip);
+      centreGroup.add(holder);
+    }
+  } else {
+    /* dome: the soft peachy heart the tulip had, tinted per species */
+    const dome = new THREE.Mesh(new THREE.SphereGeometry(0.22, 28, 20), mat(species.centre, 0.55));
+    dome.scale.set(1, 0.62, 1);
+    dome.castShadow = true;
+    centreGroup.add(dome);
+  }
+
+  const petalOuterGeo = petalGeometry(THREE, species.petalWidth, species.petalLength, species.petalCurl);
+  const petalInnerGeo = petalGeometry(
+    THREE,
+    species.petalWidth * 0.72,
+    species.petalLength * 0.72,
+    species.petalCurl,
+  );
+
+  interface Ring { tilts: Group[]; closed: number; openTilt: number }
+  const rings: Ring[] = [];
   const makePetals = (
     count: number,
     geometry: SphereGeometry,
     material: MeshStandardMaterial,
     offset: number,
     lift: number,
+    phase: number,
   ) => {
     const tilts: Group[] = [];
     for (let i = 0; i < count; i++) {
       const yaw = new THREE.Group();
-      yaw.rotation.y = (i / count) * Math.PI * 2;
+      yaw.rotation.y = (i / count) * Math.PI * 2 + phase;
       const tilt = new THREE.Group();
       const petal = new THREE.Mesh(geometry, material);
       petal.position.set(0, lift, offset);
@@ -258,14 +342,33 @@ function buildScene(THREE: Three, host: HTMLDivElement): Scene {
     }
     return tilts;
   };
-  const outerTilts = makePetals(8, petalOuterGeo, outerMat, 0.13, 0.02);
-  const innerTilts = makePetals(5, petalInnerGeo, innerMat, 0.09, 0.09);
+  if (species.outerCount > 0) {
+    rings.push({
+      tilts: makePetals(species.outerCount, petalOuterGeo, outerMat, species.petalLength * 0.2, 0.02, 0),
+      closed: species.tiltClosed,
+      openTilt: species.tiltOpen,
+    });
+  }
+  if (species.innerCount > 0) {
+    rings.push({
+      tilts: makePetals(
+        species.innerCount,
+        petalInnerGeo,
+        innerMat,
+        species.petalLength * 0.14,
+        0.1,
+        Math.PI / Math.max(1, species.innerCount),
+      ),
+      closed: species.tiltClosed * 0.5,
+      openTilt: species.tiltOpen,
+    });
+  }
 
   /* Petal burst for watering */
   const BURST = 26;
   const burstMesh = new THREE.InstancedMesh(
     petalGeometry(THREE, 0.16, 0.22, 0.05),
-    new THREE.MeshStandardMaterial({ color: 0xf2a9c6, roughness: 0.6, side: THREE.DoubleSide }),
+    new THREE.MeshStandardMaterial({ color: species.petal[0], roughness: 0.6, side: THREE.DoubleSide }),
     BURST,
   );
   burstMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -295,11 +398,15 @@ function buildScene(THREE: Three, host: HTMLDivElement): Scene {
     head.position.x = 0.06 * pose.stem;
     head.scale.setScalar(Math.max(0.0001, pose.head));
     const centreScale = 0.35 + 0.65 * pose.open;
-    centre.scale.set(centreScale, 0.62 * centreScale, centreScale);
-    const outerTilt = 0.16 + pose.open * 1.14;
-    const innerTilt = 0.08 + Math.max(0, pose.open - 0.16) * 1.08;
-    outerTilts.forEach((tilt) => (tilt.rotation.x = outerTilt));
-    innerTilts.forEach((tilt) => (tilt.rotation.x = innerTilt));
+    if (species.key === "lavender") {
+      centreGroup.scale.set(centreScale, 0.3 + 0.7 * pose.open, centreScale);
+    } else {
+      centreGroup.scale.setScalar(centreScale);
+    }
+    for (const ring of rings) {
+      const tilt = ring.closed + pose.open * (ring.openTilt - ring.closed);
+      ring.tilts.forEach((group) => (group.rotation.x = tilt));
+    }
     leaves[0].position.y = STEM_BASE + 0.3 * pose.stem * (STEM_TOP - STEM_BASE);
     leaves[1].position.y = STEM_BASE + 0.52 * pose.stem * (STEM_TOP - STEM_BASE);
     const leafScale = Math.max(0.0001, pose.leaf);
