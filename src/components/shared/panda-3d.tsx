@@ -147,9 +147,9 @@ export function Panda3D({
 
 type Three = typeof import("three");
 
-const CREAM = 0xfdf3e7;
-const COCOA = 0xa9716a;
-const PINK = 0xf6b3c1;
+const CREAM = 0xfff8ee;
+const PINK = 0xe7549c;
+const PINK_SOFT = 0xf6b3c1;
 
 function buildScene(
   THREE: Three,
@@ -170,8 +170,8 @@ function buildScene(
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 60);
   const DISTANCE = 4.8;
-  camera.position.set(0, 1.55, DISTANCE);
-  camera.lookAt(0, 1.12, 0);
+  camera.position.set(0, 1.35, DISTANCE);
+  camera.lookAt(0, 0.98, 0);
 
   scene.add(new THREE.HemisphereLight(0xfff3e4, 0xe3b3c9, 1.05));
   const sun = new THREE.DirectionalLight(0xffffff, 1.6);
@@ -191,6 +191,16 @@ function buildScene(
 
   const mat = (color: number, roughness = 0.9) =>
     new THREE.MeshStandardMaterial({ color, roughness, metalness: 0 });
+  /* Fur with a soft sheen rim, so she reads plush rather than plastic. */
+  const fur = (color: number) =>
+    new THREE.MeshPhysicalMaterial({
+      color,
+      roughness: 1,
+      metalness: 0,
+      sheen: 0.7,
+      sheenRoughness: 0.85,
+      sheenColor: new THREE.Color(0xffe3f0),
+    });
   const ball = (r: number, material: MeshStandardMaterial, w = 28, h = 22) => {
     const mesh = new THREE.Mesh(new THREE.SphereGeometry(r, w, h), material);
     mesh.castShadow = true;
@@ -209,28 +219,37 @@ function buildScene(
   const panda = new THREE.Group();
   scene.add(panda);
 
-  const cream = mat(CREAM, 0.95);
-  const cocoa = mat(COCOA, 0.9);
+  const cream = fur(CREAM);
+  const pink = fur(PINK);
 
-  /* Body, legs, feet, tail */
-  const body = ball(0.62, cream);
-  body.scale.set(1, 1.02, 0.88);
-  body.position.y = 0.78;
-  panda.add(body);
+  /* Chibi proportions, like the reference mascots: a huge head over a small
+     round body, short pink legs and big feet turned out at the front. The
+     `hips` group carries everything above the legs, so a squat can bend at
+     the hips while her feet stay planted. */
+  const HIPS_Y = 0.36;
+  const hips = new THREE.Group();
+  hips.position.y = HIPS_Y;
+  panda.add(hips);
+
+  const body = ball(0.52, cream);
+  body.scale.set(1.04, 1.08, 0.92);
+  body.position.y = 0.26;
+  hips.add(body);
 
   for (const side of [-1, 1] as const) {
-    const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.16, 0.22, 6, 14), cocoa);
+    const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.15, 0.14, 6, 14), pink);
     leg.castShadow = true;
-    leg.position.set(side * 0.27, 0.34, 0.02);
-    leg.rotation.x = -0.12;
+    leg.position.set(side * 0.26, 0.2, 0.1);
+    leg.rotation.set(-0.7, 0, side * -0.25);
     panda.add(leg);
-    const foot = ball(0.17, cocoa);
-    foot.scale.set(1.05, 0.55, 1.3);
-    foot.position.set(side * 0.27, 0.1, 0.12);
+    const foot = ball(0.19, pink);
+    foot.scale.set(1.1, 0.55, 1.35);
+    foot.position.set(side * 0.33, 0.09, 0.3);
+    foot.rotation.y = side * 0.4;
     panda.add(foot);
   }
-  const tail = ball(0.17, cream);
-  tail.position.set(0, 0.62, -0.52);
+  const tail = ball(0.14, cream);
+  tail.position.set(0, 0.34, -0.44);
   panda.add(tail);
 
   /* A tiny tulip stitched on her belly, like the paintings */
@@ -247,98 +266,123 @@ function buildScene(
   stemPart.scale.set(0.6, 2.2, 0.4);
   stemPart.position.set(0.01, -0.07, -0.01);
   bellyFlower.add(stemPart);
-  bellyFlower.position.set(0.2, 0.52, 0.53);
+  bellyFlower.position.set(0.18, 0.14, 0.47);
   bellyFlower.rotation.x = -0.25;
-  panda.add(bellyFlower);
+  hips.add(bellyFlower);
 
-  /* Arms on shoulder pivots so the right one can wave */
-  const armGeometry = new THREE.CapsuleGeometry(0.135, 0.26, 6, 14);
-  armGeometry.translate(0, -0.21, 0);
-  const makeArm = (side: 1 | -1) => {
-    const pivot = new THREE.Group();
-    pivot.position.set(side * 0.55, 1.14, 0.04);
-    const arm = new THREE.Mesh(armGeometry, cocoa);
-    arm.castShadow = true;
-    pivot.add(arm);
-    panda.add(pivot);
-    return pivot;
+  /* Arms in two pieces — shoulder and elbow — so waves bend, punches extend
+     and dance arms really dance, instead of one rigid stick rotating. */
+  interface Arm {
+    shoulder: Group;
+    elbow: Group;
+  }
+  const upperGeometry = new THREE.CapsuleGeometry(0.145, 0.16, 6, 14);
+  upperGeometry.translate(0, -0.15, 0);
+  const foreGeometry = new THREE.CapsuleGeometry(0.125, 0.14, 6, 14);
+  foreGeometry.translate(0, -0.13, 0);
+  const makeArm = (side: 1 | -1): Arm => {
+    const shoulder = new THREE.Group();
+    shoulder.position.set(side * 0.52, 0.5, 0.08);
+    const upper = new THREE.Mesh(upperGeometry, pink);
+    upper.castShadow = true;
+    shoulder.add(upper);
+    const elbow = new THREE.Group();
+    elbow.position.y = -0.3;
+    const fore = new THREE.Mesh(foreGeometry, pink);
+    fore.castShadow = true;
+    elbow.add(fore);
+    const paw = ball(0.135, pink);
+    paw.scale.set(1, 0.9, 1);
+    paw.position.y = -0.27;
+    elbow.add(paw);
+    shoulder.add(elbow);
+    hips.add(shoulder);
+    return { shoulder, elbow };
   };
-  const armLeft = makeArm(-1);
-  armLeft.rotation.set(-0.35, 0, -0.55);
-  const armRight = makeArm(1);
-  const WAVE_BASE = 2.45;
+  const leftArm = makeArm(-1);
+  const armLeft = leftArm.shoulder;
+  const elbowLeft = leftArm.elbow;
+  leftArm.shoulder.rotation.set(-0.3, 0, -0.5);
+  const rightArm = makeArm(1);
+  const armRight = rightArm.shoulder;
+  const elbowRight = rightArm.elbow;
+  const WAVE_BASE = 2.5;
   armRight.rotation.z = WAVE_BASE;
+  elbowRight.rotation.z = -0.45;
   if (letter) {
-    armLeft.rotation.x = -0.85;
-    armRight.rotation.x = -0.85;
+    armLeft.rotation.x = -0.8;
+    armRight.rotation.x = -0.8;
   }
 
-  /* Head */
+  /* Head: big and low over the body, neckless like the reference mascots.
+     Ears sit on pivots so they can lag and flop with secondary motion. */
   const head = new THREE.Group();
-  head.position.y = 1.58;
-  panda.add(head);
-  const skull = ball(0.58, cream);
-  skull.scale.set(1.06, 0.94, 0.92);
+  head.position.y = 0.9;
+  hips.add(head);
+  const skull = ball(0.72, cream, 36, 28);
+  skull.scale.set(1.04, 0.94, 0.9);
   head.add(skull);
 
+  const earPivots: Group[] = [];
   for (const side of [-1, 1] as const) {
-    const ear = ball(0.2, cocoa);
-    ear.scale.set(1, 1, 0.6);
-    ear.position.set(side * 0.44, 0.44, -0.02);
-    head.add(ear);
-    const inner = ball(0.11, mat(0xe8a7a0, 0.9), 18, 14);
+    const pivot = new THREE.Group();
+    pivot.position.set(side * 0.5, 0.52, -0.08);
+    pivot.rotation.z = side * -0.18;
+    const ear = ball(0.185, cream);
+    ear.scale.set(1, 1, 0.55);
+    ear.position.y = 0.07;
+    pivot.add(ear);
+    const inner = ball(0.115, pink, 18, 14);
     inner.scale.set(1, 1, 0.4);
-    inner.position.set(side * 0.44, 0.44, 0.08);
-    head.add(inner);
+    inner.position.set(0, 0.07, 0.07);
+    pivot.add(inner);
+    head.add(pivot);
+    earPivots.push(pivot);
   }
 
   const eyeGroups: Group[] = [];
   for (const side of [-1, 1] as const) {
-    const patch = ball(0.16, cocoa, 20, 16);
-    patch.scale.set(0.95, 1.32, 0.4);
-    patch.position.set(side * 0.22, 0.05, 0.46);
-    patch.rotation.z = side * -0.28;
+    /* The big pink eye-patches are the signature: large ovals angled
+       diagonally, wider at the top, with a tiny beady eye low inside. */
+    const patch = ball(0.27, pink, 24, 18);
+    patch.scale.set(1.02, 1.28, 0.34);
+    patch.position.set(side * 0.28, 0.0, 0.55);
+    patch.rotation.z = side * 0.5;
     head.add(patch);
 
     const eyeGroup = new THREE.Group();
-    eyeGroup.position.set(side * 0.22, 0.06, 0.52);
+    eyeGroup.position.set(side * 0.25, -0.05, 0.66);
     const eye = new THREE.Mesh(
-      new THREE.SphereGeometry(0.088, 20, 16),
-      new THREE.MeshStandardMaterial({ color: 0x46281f, roughness: 0.18 }),
+      new THREE.SphereGeometry(0.052, 18, 14),
+      new THREE.MeshStandardMaterial({ color: 0x2e1a22, roughness: 0.15 }),
     );
     eyeGroup.add(eye);
     const shine = new THREE.Mesh(
-      new THREE.SphereGeometry(0.03, 10, 8),
+      new THREE.SphereGeometry(0.017, 10, 8),
       new THREE.MeshBasicMaterial({ color: 0xffffff }),
     );
-    shine.position.set(0.03, 0.035, 0.07);
+    shine.position.set(0.018, 0.02, 0.042);
     eyeGroup.add(shine);
-    const shine2 = new THREE.Mesh(
-      new THREE.SphereGeometry(0.015, 8, 6),
-      new THREE.MeshBasicMaterial({ color: 0xffffff }),
-    );
-    shine2.position.set(-0.028, -0.032, 0.075);
-    eyeGroup.add(shine2);
     head.add(eyeGroup);
     eyeGroups.push(eyeGroup);
 
-    const blush = ball(0.095, mat(PINK, 0.95), 16, 12);
-    blush.scale.set(1.25, 0.75, 0.3);
-    blush.position.set(side * 0.34, -0.13, 0.45);
+    const blush = ball(0.085, mat(PINK_SOFT, 0.95), 16, 12);
+    blush.scale.set(1.3, 0.7, 0.28);
+    blush.position.set(side * 0.46, -0.24, 0.44);
     blush.castShadow = false;
     head.add(blush);
   }
 
-  const muzzle = ball(0.16, mat(0xfffaf2, 0.95), 20, 16);
-  muzzle.scale.set(1.15, 0.75, 0.6);
-  muzzle.position.set(0, -0.14, 0.49);
+  const muzzle = ball(0.19, mat(0xfffaf2, 0.95), 20, 16);
+  muzzle.scale.set(1.2, 0.72, 0.55);
+  muzzle.position.set(0, -0.22, 0.56);
   head.add(muzzle);
-  const nose = ball(0.055, mat(0x7c4a3c, 0.5), 16, 12);
-  nose.scale.set(1.25, 0.8, 0.7);
-  nose.position.set(0, -0.07, 0.62);
+  const nose = ball(0.047, mat(0x8a3b5e, 0.5), 16, 12);
+  nose.scale.set(1.3, 0.75, 0.6);
+  nose.position.set(0, -0.16, 0.68);
   head.add(nose);
-  const mouth = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.012, 8, 20, Math.PI), mat(0x7c4a3c, 0.6));
-  mouth.position.set(0, -0.145, 0.6);
+  const mouth = new THREE.Mesh(new THREE.TorusGeometry(0.045, 0.011, 8, 20, Math.PI), mat(0x8a3b5e, 0.6));
+  mouth.position.set(0, -0.225, 0.66);
   mouth.rotation.set(-0.25, 0, Math.PI);
   head.add(mouth);
 
@@ -356,19 +400,20 @@ function buildScene(
   earLeaf.position.set(0.09, -0.03, -0.01);
   earLeaf.rotation.z = -0.5;
   earFlower.add(earLeaf);
-  earFlower.position.set(0.52, 0.5, 0.14);
+  earFlower.position.set(0.48, 0.42, 0.3);
+  earFlower.scale.setScalar(0.55);
   earFlower.rotation.z = -0.3;
   head.add(earFlower);
 
   /* Her nightcap, for when she is sleepy */
   const nightcap = new THREE.Group();
   const capMat = mat(0xb3a1e6, 0.85);
-  const band = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.075, 10, 28), cream);
+  const band = new THREE.Mesh(new THREE.TorusGeometry(0.47, 0.085, 10, 28), cream);
   band.castShadow = true;
   band.rotation.x = Math.PI / 2;
   band.scale.set(1.08, 0.95, 1);
   nightcap.add(band);
-  const cone = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.52, 20), capMat);
+  const cone = new THREE.Mesh(new THREE.ConeGeometry(0.3, 0.6, 20), capMat);
   cone.castShadow = true;
   cone.position.set(0.12, 0.2, -0.02);
   cone.rotation.z = -0.8;
@@ -376,7 +421,7 @@ function buildScene(
   const pompom = ball(0.09, cream, 14, 12);
   pompom.position.set(0, 0.29, 0);
   cone.add(pompom);
-  nightcap.position.set(0, 0.48, 0);
+  nightcap.position.set(0, 0.6, 0);
   nightcap.rotation.z = 0.12;
   nightcap.visible = false;
   head.add(nightcap);
@@ -384,18 +429,18 @@ function buildScene(
   /* A straw sun hat, for sunny streaks */
   const sunHat = new THREE.Group();
   const straw = mat(0xeed9a8, 0.9);
-  const dome = ball(0.3, straw);
+  const dome = ball(0.38, straw);
   dome.scale.set(1, 0.55, 1);
   dome.position.y = 0.03;
   sunHat.add(dome);
-  const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.47, 0.47, 0.028, 28), straw);
+  const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.58, 0.58, 0.028, 28), straw);
   brim.castShadow = true;
   sunHat.add(brim);
-  const hatRibbon = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.035, 10, 28), mat(PINK, 0.8));
+  const hatRibbon = new THREE.Mesh(new THREE.TorusGeometry(0.38, 0.04, 10, 28), mat(PINK, 0.8));
   hatRibbon.rotation.x = Math.PI / 2;
   hatRibbon.position.y = 0.02;
   sunHat.add(hatRibbon);
-  sunHat.position.set(0, 0.42, 0);
+  sunHat.position.set(0, 0.55, 0);
   sunHat.rotation.set(-0.06, 0, 0.1);
   sunHat.visible = accessory === "hat";
   head.add(sunHat);
@@ -418,8 +463,11 @@ function buildScene(
   }
   const knot = ball(0.055, bowMat, 14, 12);
   bow.add(knot);
-  bow.position.set(0, 1.16, 0.5);
-  panda.add(bow);
+  bow.position.set(0, 0.4, 0.44);
+  bow.scale.setScalar(0.9);
+  /* A badge win sits where the bow would, so she never wears both at once. */
+  bow.visible = accessory === "none";
+  hips.add(bow);
 
   /* A winner's medal */
   const medal = new THREE.Group();
@@ -442,9 +490,9 @@ function buildScene(
   discInner.rotation.x = Math.PI / 2;
   discInner.position.copy(disc.position);
   medal.add(discInner);
-  medal.position.set(0, 1.0, 0.52);
+  medal.position.set(0, 0.5, 0.54);
   medal.visible = accessory === "medal";
-  panda.add(medal);
+  hips.add(medal);
 
   /* A cozy scarf for steady weeks */
   const scarf = new THREE.Group();
@@ -459,9 +507,9 @@ function buildScene(
     scarfTail.rotation.z = side * -0.18;
     scarf.add(scarfTail);
   }
-  scarf.position.set(0, 1.16, 0.52);
+  scarf.position.set(0, 0.58, 0.48);
   scarf.visible = accessory === "scarf";
-  panda.add(scarf);
+  hips.add(scarf);
 
   /* The sealed letter she carries */
   const envelope = new THREE.Group();
@@ -476,10 +524,11 @@ function buildScene(
   seal.scale.setScalar(0.34);
   seal.position.set(0, 0.01, 0.035);
   envelope.add(seal);
-  envelope.position.set(0, 0.8, 0.52);
+  envelope.position.set(0, 0.24, 0.5);
+  envelope.scale.setScalar(1.25);
   envelope.rotation.x = -0.12;
   envelope.visible = letter;
-  panda.add(envelope);
+  hips.add(envelope);
 
   /* Hearts for saying hello */
   const BURST = 14;
@@ -511,11 +560,10 @@ function buildScene(
   hideSparks();
 
   /* Interaction: drag to turn, tap to wave */
-  let targetY = 0.35;
+  let targetY = -0.3;
   let targetX = 0.08;
   let rotY = targetY;
   let rotX = targetX;
-  let lastTouch = performance.now();
   let elapsed = 0;
   let waveAt = -10;
   let nextBlink = 2.4;
@@ -528,7 +576,7 @@ function buildScene(
   let armRightBase = WAVE_BASE;
 
   const burstHearts = () => {
-    const origin = new THREE.Vector3(0.4, 1.95, 0.3);
+    const origin = new THREE.Vector3(0.55, 1.8, 0.35);
     sparks = Array.from({ length: BURST }, () => {
       const angle = Math.random() * Math.PI * 2;
       const speed = 0.5 + Math.random() * 0.8;
@@ -559,27 +607,39 @@ function buildScene(
   const applyMood = (next: PandaMood) => {
     mood = next;
     nightcap.visible = next === "sleepy";
-    armRightBase = letter ? 1.15 : next === "sleepy" ? 1.3 : WAVE_BASE;
-    armLeftBase = letter ? -0.25 : next === "sleepy" ? -0.3 : -0.55;
-    armRight.rotation.z = next === "dance" ? 2.55 : armRightBase;
-    armLeft.rotation.z = next === "dance" ? -2.55 : armLeftBase;
-    const holdX = letter ? -0.85 : 0;
+    armRightBase = letter ? 0.3 : next === "sleepy" ? 1.3 : WAVE_BASE;
+    armLeftBase = letter ? -0.3 : next === "sleepy" ? -0.3 : -0.55;
+    armRight.rotation.z = next === "dance" ? 2.7 : armRightBase;
+    armLeft.rotation.z = next === "dance" ? -2.7 : armLeftBase;
+    const holdX = letter ? -0.7 : 0;
     armRight.rotation.x = holdX;
     armLeft.rotation.x = holdX;
-    /* Resting poses for her workout loops — what reduced-motion players see. */
+    /* Holding the letter: forearms bend up and in, paws at its front corners. */
+    elbowRight.rotation.set(letter ? -1.1 : 0, 0, letter ? -0.55 : -0.45);
+    elbowLeft.rotation.set(letter ? -1.1 : 0, 0, letter ? 0.55 : 0.05);
+    /* Resting poses for her workout loops — what reduced-motion players see.
+       Squats bend at the hips (feet planted); presses chamber the elbows. */
     panda.position.y = 0;
     panda.rotation.x = rotX;
+    hips.position.y = HIPS_Y;
+    hips.rotation.x = 0;
     if (next === "squat") {
-      armLeft.rotation.set(-0.75, 0, armLeftBase + 0.12);
-      armRight.rotation.set(-0.75, 0, armRightBase - 0.12);
-      panda.position.y = -0.2;
-      panda.rotation.x = rotX + 0.28;
+      armLeft.rotation.set(-0.9, 0, -0.3);
+      armRight.rotation.set(-0.9, 0, 0.3);
+      elbowLeft.rotation.set(-0.8, 0, 0.15);
+      elbowRight.rotation.set(-0.8, 0, -0.15);
+      hips.position.y = HIPS_Y - 0.14;
+      hips.rotation.x = 0.2;
     } else if (next === "press") {
       armLeft.rotation.set(-0.85, 0, -0.55);
       armRight.rotation.set(-0.5, 0, 0.45);
+      elbowLeft.rotation.set(-0.95, 0, 0.1);
+      elbowRight.rotation.set(-0.95, 0, -0.1);
     } else if (next === "stretch") {
-      armLeft.rotation.set(0, 0, -2.5);
-      armRight.rotation.set(0, 0, 2.5);
+      armLeft.rotation.set(0, 0, -2.8);
+      armRight.rotation.set(0, 0, 2.8);
+      elbowLeft.rotation.set(0, 0, 0.35);
+      elbowRight.rotation.set(0, 0, -0.35);
     }
     if (next === "cheer") nextCheerAt = elapsed + 0.25;
     if (next === "dance") nextDanceHeartsAt = elapsed + 0.4;
@@ -600,7 +660,6 @@ function buildScene(
     dragStart = performance.now();
     lastX = event.clientX;
     lastY = event.clientY;
-    lastTouch = dragStart;
     canvas.setPointerCapture(event.pointerId);
   };
   const onMove = (event: PointerEvent) => {
@@ -612,7 +671,6 @@ function buildScene(
     dragMoved += Math.abs(dx) + Math.abs(dy);
     targetY += dx * 0.008;
     targetX = Math.min(0.35, Math.max(-0.15, targetX + dy * 0.005));
-    lastTouch = performance.now();
   };
   const onUp = (event: PointerEvent) => {
     if (!dragging) return;
@@ -636,9 +694,9 @@ function buildScene(
     const height = host.clientHeight || 192;
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
-    const fitHeight = Math.max(3.1, 2.0 / camera.aspect);
+    const fitHeight = Math.max(2.5, 1.95 / camera.aspect);
     camera.position.z = fitHeight / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
-    camera.lookAt(0, 1.12, 0);
+    camera.lookAt(0, 0.98, 0);
     camera.updateProjectionMatrix();
   };
   resize();
@@ -660,24 +718,17 @@ function buildScene(
     elapsed += delta;
     const t = elapsed;
 
-    if (
-      spin &&
-      !reduced &&
-      !dragging &&
-      mood !== "sleepy" &&
-      mood !== "dance" &&
-      mood !== "squat" &&
-      mood !== "press" &&
-      mood !== "stretch" &&
-      performance.now() - lastTouch > 3500
-    ) {
-      targetY += delta * 0.2;
-    }
     if (!reduced && !dragging && mood === "dance") targetY += delta * 0.7;
     const ease = reduced ? 1 : 0.08;
     rotY += (targetY - rotY) * ease;
     rotX += (targetX - rotX) * ease;
-    panda.rotation.y = rotY + (!spin && mood !== "dance" && !reduced ? Math.sin(t * 0.45) * 0.1 : 0);
+    /* She sways around the way you left her instead of spinning away: the
+       dance twirl above is the only full turn now. */
+    const sway =
+      reduced || dragging || mood === "dance"
+        ? 0
+        : Math.sin(t * 0.42) * (spin ? 0.5 : 0.1) * (mood === "sleepy" ? 0.25 : 1);
+    panda.rotation.y = rotY + sway;
     panda.rotation.x = rotX;
 
     if (!reduced) {
@@ -685,8 +736,19 @@ function buildScene(
       const breatheFreq = sleepy ? 0.8 : 1.5;
       const breatheAmp = sleepy ? 0.02 : 0.012;
       const breathe = 1 + Math.sin(t * breatheFreq) * breatheAmp;
-      body.scale.set(breathe, 1.02 * (1 - (breathe - 1) * 0.6), 0.88 * breathe);
-      head.position.y = 1.58 + Math.sin(t * breatheFreq) * breatheAmp;
+      body.scale.set(1.04 * breathe, 1.08 * (1 - (breathe - 1) * 0.6), 0.92 * breathe);
+      head.position.y = 0.9 + Math.sin(t * breatheFreq) * breatheAmp * 1.4;
+      if (mood !== "squat") hips.position.y = HIPS_Y + Math.sin(t * breatheFreq) * 0.012;
+      /* Ears lag behind the head's rhythm — small, but it is what makes
+         movement feel plush instead of mechanical. */
+      earPivots.forEach((pivot, index) => {
+        const side = index === 0 ? -1 : 1;
+        pivot.rotation.z =
+          side * -0.18 +
+          Math.sin(t * 2.3 - index * 0.9) * 0.07 +
+          (mood === "dance" ? Math.sin(t * 6 - index) * 0.13 : 0);
+        pivot.rotation.x = Math.sin(t * 1.9 - index * 1.1) * 0.07;
+      });
 
       if (mood === "dance") {
         head.rotation.z = Math.sin(t * 3) * 0.09;
@@ -722,35 +784,52 @@ function buildScene(
       const waveAge = t - waveAt;
       const wave = waveAge < 1.8 ? Math.sin((waveAge / 1.8) * Math.PI) : 0;
       if (mood === "dance") {
-        armRight.rotation.z = 2.55 + Math.sin(t * 6) * 0.35 + Math.sin(waveAge * 11) * 0.38 * wave;
-        armLeft.rotation.z = -2.55 + Math.sin(t * 6 + Math.PI) * 0.35;
+        const beat = Math.sin(t * 6);
+        armRight.rotation.z = 2.7 + beat * 0.22 + Math.sin(waveAge * 11) * 0.3 * wave;
+        armLeft.rotation.z = -2.7 + Math.sin(t * 6 + Math.PI) * 0.22;
+        elbowRight.rotation.z = -0.28 + Math.sin(t * 6 + 0.8) * 0.3;
+        elbowLeft.rotation.z = 0.28 + Math.sin(t * 6 + Math.PI + 0.8) * 0.3;
+        /* Squash as she lands from each bounce. */
+        const squash = Math.max(0, Math.sin(t * 6 - 1.2)) * 0.07;
+        body.scale.set(1.04 * (1 + squash * 0.5), 1.08 * (1 - squash), 0.92 * (1 + squash * 0.5));
       } else if (mood === "squat") {
         const bend = Math.pow((Math.sin(t * 2.6) + 1) / 2, 1.4);
-        armLeft.rotation.x = -bend * 0.85;
-        armRight.rotation.x = -bend * 0.85;
-        armLeft.rotation.z = armLeftBase + bend * 0.15;
-        armRight.rotation.z = armRightBase - bend * 0.15;
-        panda.position.y = -bend * 0.26;
-        panda.rotation.x = rotX + bend * 0.3;
-        head.rotation.x = bend * 0.18;
+        armLeft.rotation.x = -0.35 - bend * 0.55;
+        armRight.rotation.x = -0.35 - bend * 0.55;
+        armLeft.rotation.z = -(0.3 + bend * 0.18);
+        armRight.rotation.z = 0.3 + bend * 0.18;
+        elbowLeft.rotation.x = -0.25 - bend * 0.55;
+        elbowRight.rotation.x = -0.25 - bend * 0.55;
+        /* Feet stay planted: hips drop and lean, body squashes at the bottom. */
+        hips.position.y = HIPS_Y - bend * 0.15;
+        hips.rotation.x = bend * 0.22;
+        head.rotation.x = bend * 0.1;
+        body.scale.set(1.04 * (1 + bend * 0.09), 1.08 * (1 - bend * 0.13), 0.92 * (1 + bend * 0.07));
       } else if (mood === "press") {
         const punchRight = (Math.sin(t * 3.4) + 1) / 2;
         const punchLeft = (Math.sin(t * 3.4 + Math.PI) + 1) / 2;
-        armRight.rotation.x = -0.5 - punchRight * 0.85;
-        armLeft.rotation.x = -0.5 - punchLeft * 0.85;
+        armRight.rotation.x = -0.5 - punchRight * 0.4;
+        armLeft.rotation.x = -0.5 - punchLeft * 0.4;
         armRight.rotation.z = 0.45 + punchRight * 0.3;
         armLeft.rotation.z = -0.45 - punchLeft * 0.3;
-        panda.position.y = Math.abs(Math.sin(t * 3.4)) * 0.04;
-        panda.rotation.y = rotY + Math.sin(t * 3.4) * 0.09;
+        /* The elbow extends to throw the punch, then chambers again. */
+        elbowRight.rotation.x = -0.15 - punchRight * 0.95;
+        elbowLeft.rotation.x = -0.15 - punchLeft * 0.95;
+        hips.position.y = HIPS_Y + Math.abs(Math.sin(t * 3.4)) * 0.03;
       } else if (mood === "stretch") {
         armRight.rotation.x = 0;
         armLeft.rotation.x = 0;
-        armRight.rotation.z = 2.5 + Math.sin(t * 1.5) * 0.35;
-        armLeft.rotation.z = -2.5 + Math.sin(t * 1.5 + Math.PI) * 0.35;
-        panda.position.y = Math.abs(Math.sin(t * 1.5)) * 0.03;
+        armRight.rotation.z = 2.8 + Math.sin(t * 1.5) * 0.2;
+        armLeft.rotation.z = -2.8 + Math.sin(t * 1.5 + Math.PI) * 0.2;
+        elbowRight.rotation.z = -0.35 + Math.sin(t * 1.5) * 0.3;
+        elbowLeft.rotation.z = 0.35 + Math.sin(t * 1.5 + Math.PI) * 0.3;
+        hips.position.y = HIPS_Y + Math.abs(Math.sin(t * 1.5)) * 0.035;
       } else {
-        armRight.rotation.z = armRightBase + Math.sin(t * 1.8) * 0.07 + Math.sin(waveAge * 11) * 0.38 * wave;
+        armRight.rotation.z = armRightBase + Math.sin(t * 1.8) * 0.07 + Math.sin(waveAge * 11) * 0.3 * wave;
         armLeft.rotation.z = armLeftBase;
+        /* The wave lives in the elbow now: forearm flaps, shoulder stays soft. */
+        elbowRight.rotation.z = (letter ? -0.55 : -0.45) + Math.sin(waveAge * 11) * 0.6 * wave;
+        elbowLeft.rotation.z = (letter ? 0.55 : 0.05) + Math.sin(t * 1.8) * 0.05;
       }
       const waveHop = waveAge < 0.9 ? Math.abs(Math.sin(waveAge * 5.2)) * 0.14 * wave : 0;
       const danceBounce = mood === "dance" ? Math.abs(Math.sin(t * 6)) * 0.09 : 0;
