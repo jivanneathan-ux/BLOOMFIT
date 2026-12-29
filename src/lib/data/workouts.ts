@@ -1,7 +1,12 @@
 import "server-only";
 import { z } from "zod";
 import type { Viewer } from "@/lib/auth/viewer";
-import { weekDates, weekdayOf, type IsoDate } from "@/lib/dates";
+import { addDays, startOfWeek, weekDates, weekdayOf, type IsoDate } from "@/lib/dates";
+import {
+  summarizeWeightProgress,
+  WEIGHT_REVIEW_WEEKS,
+  type WeightProgressSummary,
+} from "@/lib/weight-progress";
 import type { Database, Tables } from "@/lib/supabase/database.types";
 import { CARE_STEPS, type CareStep } from "@/lib/aftercare";
 import {
@@ -368,6 +373,32 @@ export async function getExerciseHistory(viewer: Viewer, key: string) {
     sessions.set(row.workout_log_id, session);
   }
   return [...sessions.values()].sort((a, b) => b.date.localeCompare(a.date));
+}
+
+/**
+ * Every logged set of the last six calendar weeks, summed up as: total kg she
+ * carried each week, and for each weighted exercise her heaviest set this
+ * week against last week. The hard sums live in `weight-progress` so they can
+ * be tested without a database.
+ */
+export async function getWeightProgress(viewer: Viewer, today: IsoDate): Promise<WeightProgressSummary> {
+  const thisWeekStart = startOfWeek(today);
+  const from = addDays(thisWeekStart, -7 * (WEIGHT_REVIEW_WEEKS - 1));
+  const data = await rows(
+    viewer.supabase
+      .from("workout_set_logs")
+      .select(
+        "exercise_key, exercise_name, kind, performed_on, reps, weight_kg, workout_log_id, exercise_position, workout_logs!inner(status)",
+      )
+      .eq("user_id", viewer.userId)
+      .eq("workout_logs.status", "completed")
+      .gte("performed_on", from)
+      .lte("performed_on", addDays(thisWeekStart, 6))
+      .order("performed_on")
+      .limit(2500),
+    "your recent weights",
+  );
+  return summarizeWeightProgress(data, today);
 }
 
 /** Her version of an exercise from the programme, which may differ from the library. */
