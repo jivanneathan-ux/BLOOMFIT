@@ -8,9 +8,16 @@ import { NoteComposer } from "@/components/supporter/note-composer";
 import { SentNotes } from "@/components/supporter/sent-notes";
 import { SharedCard } from "@/components/supporter/shared-card";
 import { SupporterSettings } from "@/components/supporter/supporter-settings";
+import { TodayCard } from "@/components/supporter/today-card";
 import { PageSkeleton } from "@/components/ui/skeleton";
 import { requireSupporter } from "@/lib/auth/viewer";
-import { getConnection, getLiveWorkout, getSentNotes, getSharedSummary } from "@/lib/data/notes";
+import {
+  getConnection,
+  getLiveWorkout,
+  getSentNotes,
+  getSharedSummary,
+  getTodayActivity,
+} from "@/lib/data/notes";
 import { formatMoment } from "@/lib/dates";
 import { celebrationMoments } from "@/lib/moments";
 import { themeSchema } from "@/lib/validation/schemas";
@@ -27,11 +34,12 @@ export default function SupporterPage({ searchParams }: PageProps<"/supporter">)
 
 async function Supporter({ searchParams }: Pick<PageProps<"/supporter">, "searchParams">) {
   const viewer = await requireSupporter();
-  const [connection, notes, summary, live, params] = await Promise.all([
+  const [connection, notes, summary, live, today, params] = await Promise.all([
     getConnection(viewer),
     getSentNotes(viewer),
     getSharedSummary(viewer),
     getLiveWorkout(viewer),
+    getTodayActivity(viewer),
     searchParams,
   ]);
   const draft = typeof params.note === "string" ? params.note.trim().slice(0, 4000) : "";
@@ -45,6 +53,7 @@ async function Supporter({ searchParams }: Pick<PageProps<"/supporter">, "search
       <div className="grid gap-4 lg:grid-cols-2 lg:items-start lg:gap-5">
         <div className="grid gap-4 lg:gap-5">
           {connection ? null : <ConnectCard />}
+          {connection ? <TodayCard activity={today} /> : null}
           {connection ? <LiveCheerCard initialLive={live} name={partner ?? "her"} /> : null}
           <NoteComposer
             key={draft || "blank"}

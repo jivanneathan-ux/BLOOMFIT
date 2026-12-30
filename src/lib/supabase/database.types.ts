@@ -1267,6 +1267,7 @@ export type Database = {
       };
       get_connection: { Args: Record<PropertyKey, never>; Returns: Json };
       get_shared_summary: { Args: Record<PropertyKey, never>; Returns: Json };
+      today_activity: { Args: Record<PropertyKey, never>; Returns: Json };
       habit_history: {
         Args: { p_from: string; p_to: string };
         Returns: {

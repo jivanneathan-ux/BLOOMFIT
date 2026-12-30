@@ -18,7 +18,7 @@ export const SHARE_INFO: Record<ShareKey, { label: string; description: string }
   },
   share_workouts: {
     label: "Workout count",
-    description: "How many sessions you finished this week, no details",
+    description: "Workouts finished this week and today, with the day's totals",
   },
   share_live_workout: {
     label: "Live training",
@@ -26,12 +26,15 @@ export const SHARE_INFO: Record<ShareKey, { label: string; description: string }
   },
   share_habits: {
     label: "Habit total",
-    description: "How many habits you completed this week, not which ones",
+    description: "How many habits you completed, not which ones",
   },
-  share_water: { label: "Water days", description: "On how many days you reached your goal" },
+  share_water: {
+    label: "Water days",
+    description: "Days you reached your water goal, and today's water total",
+  },
   share_nutrition: {
     label: "Weekly food averages",
-    description: "Average calories and protein, never your diary",
+    description: "Weekly food averages and today's totals, never your diary",
   },
   share_weight: {
     label: "Latest weight",

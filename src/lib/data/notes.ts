@@ -154,3 +154,34 @@ export async function getSharedSummary(viewer: Viewer): Promise<SharedSummary | 
   if (error) throw new Error(`Could not load the shared summary: ${error.message}`);
   return data ? sharedSummarySchema.parse(data) : null;
 }
+
+const todayActivitySchema = z.object({
+  name: z.string(),
+  today: z.string(),
+  workout: z
+    .object({
+      completed: z.number(),
+      titles: z.array(z.string()),
+      minutes: z.number(),
+      sets: z.number(),
+      volume_kg: z.number(),
+    })
+    .optional(),
+  water: z.object({ ml: z.number(), goal_ml: z.number() }).optional(),
+  nutrition: z.object({ meals_logged: z.number(), calories: z.number(), protein_g: z.number() }).optional(),
+  habits: z.object({ done: z.number(), possible: z.number() }).optional(),
+  weight: z.object({ latest_kg: z.number(), measured_on: z.string() }).optional(),
+  badges_today: z.array(z.string()).optional(),
+});
+export type TodayActivity = z.infer<typeof todayActivitySchema>;
+
+/**
+ * Today's totals for the switches she turned on — workouts finished, water,
+ * meals logged, habits, a weigh-in today, a badge today. Never diary entries.
+ * The switches she left off simply are not in the answer.
+ */
+export async function getTodayActivity(viewer: Viewer): Promise<TodayActivity | null> {
+  const { data, error } = await viewer.supabase.rpc("today_activity");
+  if (error) throw new Error(`Could not load today for her: ${error.message}`);
+  return data ? todayActivitySchema.parse(data) : null;
+}

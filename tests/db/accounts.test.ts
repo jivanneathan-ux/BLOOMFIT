@@ -157,6 +157,57 @@ describe("linking the two accounts", () => {
   });
 });
 
+describe("today's activity for her supporter", () => {
+  it("shares today's totals only for the switches she turned on", async () => {
+    const pair = randomUUID();
+    const her = await db.signUp(await db.invite("primary", {}, pair), "Her");
+    const him = await db.signUp(await db.invite("supporter", {}, pair), "Him");
+    const today = "(now() at time zone 'Asia/Kuala_Lumpur')::date";
+    await db.as(her, `insert into water_logs (user_id, logged_on, amount_ml) values ($1, ${today}, 750)`, [
+      her,
+    ]);
+    await db.as(
+      her,
+      `insert into body_measurements (user_id, measured_on, weight_kg) values ($1, ${today}, 61.5)`,
+      [her],
+    );
+
+    type Today = {
+      name: string;
+      today: string;
+      workout?: { completed: number; titles: string[]; minutes: number; sets: number; volume_kg: number };
+      water?: { ml: number; goal_ml: number };
+      nutrition?: unknown;
+      habits?: unknown;
+      weight?: { latest_kg: number; measured_on: string };
+    };
+    const see = async (who: string): Promise<Today | null> => {
+      const [row] = await db.as<{ a: Today | null }>(who, "select today_activity() as a");
+      return row.a;
+    };
+
+    // Every switch off: her name and the date, and nothing she did.
+    const off = await see(him);
+    expect(off && Object.keys(off).sort()).toEqual(["name", "today"]);
+
+    await db.as(
+      her,
+      "update user_permissions set share_workouts = true, share_water = true, share_weight = true where owner_id = $1",
+      [her],
+    );
+    const on = await see(him);
+    expect(on?.workout).toEqual({ completed: 0, titles: [], minutes: 0, sets: 0, volume_kg: 0 });
+    expect(on?.water?.ml).toBe(750);
+    expect(Number(on?.weight?.latest_kg)).toBe(61.5);
+    expect(on).not.toHaveProperty("nutrition");
+    expect(on).not.toHaveProperty("habits");
+
+    // Someone she is not connected to sees nothing at all.
+    const stranger = await db.signUp(await db.invite("supporter"), "Stranger");
+    expect(await see(stranger)).toBeNull();
+  });
+});
+
 describe("gentle limits", () => {
   it("refuses crash-diet targets", async () => {
     const id = await db.signUp(await db.invite("primary"));
